@@ -16,7 +16,7 @@ Questa cartella serve a chi modifica l'app. Per usarla non ti serve niente di qu
 2. Lancia `python3 sorgenti/costruisci.py`: scrive `index.html` con dentro tutto.
 3. Lancia `python3 sorgenti/prove/tutte.py`. Pubblica solo se finisce con "TUTTO A POSTO".
 4. Scrivi che cosa cambia in `CHANGELOG.md` e aggiorna la guida.
-5. Pubblica, poi crea l'etichetta della versione e la pagina in Releases.
+5. Metti in `archivio` lo zip della versione, poi pubblica.
 
 ## Regole da non rompere
 

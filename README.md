@@ -111,7 +111,7 @@ La versione che usi è scritta nell'app: **Strumenti**, poi **Aggiorna l'app**. 
 | Usare un altro dispositivo | Fai la parte 2. Poi premi **Collega GitHub**, salta il punto 1 e crea una chiave nuova. I dati arrivano da soli |
 | Passare l'app a un amico | Mandagli il link di questa pagina: farà la sua copia |
 | Sapere che cosa è cambiato | Apri il [registro delle modifiche](CHANGELOG.md) |
-| Riavere una versione vecchia | Apri **Releases**, a destra in questa pagina, e scarica il file di quella versione |
+| Riavere una versione vecchia | Apri la cartella [archivio](archivio) e scarica il file di quella versione |
 | Riavere i dati com'erano un giorno | In `dati-spese` apri `dati.json`, poi **History**: ogni salvataggio resta |
 
 ## Se qualcosa non va

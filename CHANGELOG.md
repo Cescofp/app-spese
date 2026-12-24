@@ -1,6 +1,6 @@
 # Registro delle modifiche
 
-Ogni versione ha un'etichetta e una pagina in **Releases**, con il file dell'app di allora. Qui trovi che cosa cambia, che cosa è stato corretto e che cosa manca ancora.
+Qui trovi che cosa cambia in ogni versione, che cosa è stato corretto e che cosa manca ancora. La cartella [archivio](archivio) conserva ogni versione: il file dell'app e i suoi sorgenti. Ogni riga cambiata si vede in **Commits**, in alto nella prima pagina.
 
 | Versione | Data | In breve | Formato dei dati |
 | --- | --- | --- | --- |
