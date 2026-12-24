@@ -1,0 +1,33 @@
+from base import *
+V=lambda n,c,a: verifica(n, (abs(c-a)<0.006 if isinstance(a,(int,float)) and not isinstance(a,bool) else c==a),(c,a))
+with sync_playwright() as pw:
+    b=pw.chromium.launch(); d=Disp(b,Hub()); e=d.ev
+    r=e("ritmo(800,229.40,'2026-12-15','2027-01-14','2026-12-23')"); V('1 giorni',r['totale'],31);V('1 passati',r['passati'],9);V('1 atteso',r['atteso'],232.26);V('1 restano',r['restano'],570.60);V('1 stato',r['stato'],'in linea')
+    r=e("ritmo(800,291.90,'2026-12-15','2027-01-14','2026-12-23')"); V('2 scarto',round(r['scarto']*100),26);V('2',r['stato'],'sopra');V('2 al giorno',r['alGiorno'],23.10)
+    V('3',e("[settimanaEccessiva(800,31,234),settimanaEccessiva(800,31,236)]"),[False,True])
+    V('4',e("alloStipendio(2314.95,137.89,0,570.60)"),1606.46);V('5',e("quotaPerMese(3000,1200,24)"),75);V('6',e("ricarica(500,100,15)"),475)
+    V('7',e("chiudiBuste([{quota:40,busta:0,speso:0},{quota:60,busta:0,speso:80}])"),[20,0]);V('8',e("chiudiBuste([{quota:40,busta:0,speso:0},{quota:60,busta:0,speso:120}])"),[0,0])
+    m="[{dal:'2026-12-15',al:'2027-01-14'},{dal:'2026-11-13',al:'2026-12-14'}]"
+    V('9',e(f"cambiaMese({m},0,'dal','2026-12-17','2026-12-23')[1].al"),'2026-12-16');V('10',e(f"cambiaMese({m},0,'al','2026-12-20','2026-12-23')"),None)
+    V('11',e("[leggiImporto('1.234,5'),leggiImporto('62.50'),leggiImporto('1.000')]"),[1234.5,62.5,1000]);V('12',e("pulisci('Bonifico a favore di Mario Rossi')"),'Bonifico a favore di [persona]')
+    B="{cap:0,ver:0,freq:1,aum:0,anni:10,fix:0,pct:0,can:0,bol:0,inf:0,neg:0,per:0,str:[]}"
+    def sim(o,s): return e(f"simula({{...{B},...{o},str:[{s}]}}).netto")
+    p=lambda **k:"{w:100,r:%s,d:0,t:%s,x:%s,p:'acc'}"%(k.get('r',0),k.get('t',0),k.get('x',0))
+    V('13',sim('{ver:100,anni:10}',p(r=4)),14717.62);V('14',sim('{cap:10000,anni:20}',p(r=5,x=26)),22234.40);V('15',sim('{cap:10000,anni:20}',p(r=5,t=0.5)),24002.01);V('16',sim('{cap:10000,anni:20,bol:0.2}',p(r=5)),25491.58);V('17',sim('{cap:10000,anni:3,neg:2,per:-30}',p(r=5)),7717.50);V('18',sim('{cap:1000,anni:1,fix:5,pct:1}',p()),970.15)
+    r=e("simula({cap:1000,ver:100,freq:1,aum:0,anni:15,fix:1,pct:0,can:0,bol:0.2,inf:2,neg:0,per:0,str:[{w:70,r:6,d:2,t:0.2,x:26,p:'rei'},{w:30,r:3,d:2.5,t:0.1,x:12.5,p:'acc'}]})"); V('19 versato',r['vers'],19000);V('19 netto',r['netto'],25347.62);V('19 tir',r['tir'],3.54)
+    V('23',[round(x) for x in e("[15000,28000,32000,60000].map(x=>irpefLorda(x,IRPEF[2026].scaglioni))")],[3450,6440,7760,18000])
+    r=e("stimaConguaglio({imponibileAnno:22900,irpefAnno:2310,imponibileMese:2036.47,irpefMese:205,mesi:1,extra:1,giorni:365},IRPEF[2026])")
+    for k,v in dict(reddito=26972.94,lorda=6203.78,detrazioni=3069.02,dovuta=3134.76,trattenuta=2983.39,conguaglio=-151.37).items(): V('24 '+k,r[k],v)
+    V('25',e("stima730({mediche:600,altre:0,detrazioni:0,deduzioni:0},26972.94,3134.76,IRPEF[2026])"),89.47);V('25b',e("stima730({mediche:0,altre:0,detrazioni:0,deduzioni:1000},26972.94,3134.76,IRPEF[2026])"),230)
+    V('26',e("[annoFiscale('2027-01-12'),annoFiscale('2027-01-13')]"),[2026,2027])
+    P=lambda a,g,r:e(f"prossimoStipendio('{a}',{g},'{r}').data")
+    V('28',[P('2026-10-15',15,'prima'),P('2026-11-13',15,'prima')],['2026-11-13','2026-12-15']);V('29',[P('2027-04-15',15,'prima'),P('2027-04-15',15,'dopo')],['2027-05-14','2027-05-17']);V('30',P('2027-01-29',31,'prima'),'2027-02-26')
+    V('nome mese',e("[nomeMese('2026-12-15'),nomeMese('2026-12-27')]"),['Dicembre 2026','Gennaio 2027'])
+    V('avanza fine mese',e("[avanza('2027-01-31',1,31),avanza('2027-02-28',1,31),avanza('2026-12-27',2,27),avanza('2026-11-30',3,30)]"),['2027-02-28','2027-03-31','2027-02-27','2027-02-28'])
+    V('soldi',e("['-4.99 EUR','1.234,56','(12,00)','-1,234.56','100','1.000','-10 EUR','+3,5','','abc'].map(leggiSoldi)"),[-499,123456,-1200,-123456,10000,100000,-1000,350,None,None])
+    V('date',e("[46014,'2026-12-19 00:00:00','19/12/2026','1/2/26','31/02/2026','3 dic 2026',''].map(leggiData)"),['2025-12-23','2026-12-19','2026-12-19','2026-02-01','','2026-12-03',''])
+    V('categorie',e("['Supermercato Rossi','Barbiere','Bar Sport','POS 4471','Distributore','Gasolio Q8','La luce','Lucertola'].map(x=>proponiCategoria(x,'',[]))"),['cibo','','ristoranti','','auto','auto','casa',''])
+    V('due uguali nel file',e("impronte([{conto:'a',data:'d',centesimi:1,tipo:'s',descrizione:'x'},{conto:'a',data:'d',centesimi:1,tipo:'s',descrizione:'x'}])"),['a|d|1|s|x','a|d|1|s|x#2'])
+    V('iban coperto',e("pulisci('Ricarica (IT*****4971)')"),'Ricarica ([iban])')
+    V('csv',e("leggiCsv('a;b\\n\"x;1\";\"dice \"\"ok\"\"\"\\n')"),[['a','b'],['x;1','dice "ok"']])
+    b.close(); print('errori:',verifica.no)

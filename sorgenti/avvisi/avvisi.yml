@@ -1,0 +1,132 @@
+# File: .github/workflows/avvisi.yml
+# Versione 1.2: conosce spese fisse, rate, F24 e quote nuove
+name: Avvisi della sera
+on:
+  schedule:
+    - cron: '17 20 * * *'
+      timezone: "Europe/Rome"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  avvisi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Controlla i dati e avvisa
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          UTENTE: ${{ github.repository_owner }}
+          PROVA: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          cat > avvisi.mjs <<'FINE'
+          // AVVISI DELLA SERA. Gira su GitHub, nel repository privato dei dati. Legge dati.json e non lo modifica mai.
+          const { TOKEN, REPO, UTENTE, PROVA, GITHUB_API_URL: API = 'https://api.github.com' } = process.env;
+          const GIORNO = 86400000;
+          const giorni = (da, a) => Math.round((Date.parse(a) - Date.parse(da)) / GIORNO);
+          const aggiungi = (d, n) => new Date(Date.parse(d) + n * GIORNO).toISOString().slice(0, 10);
+          const it = (d) => d.slice(8) + '/' + d.slice(5, 7);
+          const euro = (c) => (c / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+,)/g, '.') + ' €';
+
+          const pulito = (t) => String(t).replace(/[@#<>`\[\]]/g, ''); // un nome non può citare altre persone o inserire collegamenti
+
+          // Restituisce [{ chiave, testo }]. La chiave evita di ripetere lo stesso avviso.
+          export function calcolaAvvisi(dati, oggi) {
+            const vivi = (l) => (l || []).filter((x) => !x.via), imp = dati.impostazioni || {};
+            const n = { ritmo: true, settimana: true, ricariche: true, scadenze: true, stipendio: true, importi: false, ...imp.notifiche };
+            const mov = vivi(dati.movimenti), esito = [], con = (testo) => (n.importi ? ' ' + testo : '');
+            const nuovo = dati.formato >= 2, sin = nuovo ? dati.sintesi : null, tra = (g) => (g <= 0 ? 'oggi' : g === 1 ? 'domani' : 'tra ' + g + ' giorni');
+
+            const fermo = giorni((dati.aggiornato || oggi).slice(0, 10), oggi);
+            if (fermo >= 7) return [{ chiave: 'fermo-' + dati.aggiornato.slice(0, 10) + '-' + Math.floor(fermo / 7), testo: 'I dati sono fermi da ' + fermo + ' giorni: apri l\'app e aggiorna. Gli altri avvisi sono sospesi.' }];
+
+            // scadenze: una volta dentro il preavviso e una volta il giorno prima
+            if (n.scadenze) for (const s of vivi(dati.scadenze)) {
+              const g = giorni(oggi, s.data);
+              if (g === 1) esito.push({ chiave: 'scadenza-' + s.id + '-' + s.data + '-1', testo: 'Domani scade: ' + pulito(s.nome) + '.' });
+              else if (g > 1 && g <= s.preavviso) esito.push({ chiave: 'scadenza-' + s.id + '-' + s.data, testo: pulito(s.nome) + ': tra ' + g + ' giorni, il ' + it(s.data) + '.' });
+            }
+
+            // spese che si ripetono, rate e F24: le prossime le ha già calcolate l'app
+            if (n.scadenze && sin) for (const r of sin.prossime || []) {
+              const g = giorni(oggi, r.data);
+              if (g >= 0 && g <= (imp.preavviso ?? 2)) esito.push({ chiave: 'ric-' + r.nome.replace(/[^\p{L}\d]+/gu, '_').slice(0, 30) + '-' + r.data, testo: (r.chi === 'io' ? 'Da pagare ' : 'Esce da sola ') + tra(g) + ': ' + pulito(r.nome) + '.' + con(euro(r.centesimi) + '.') });
+            }
+            if (n.scadenze) for (const f of vivi(dati.f24).filter((x) => !x.pagato)) {
+              const g = giorni(oggi, f.scadenza), tot = f.righe.reduce((t, r) => t + r.centesimi, 0);
+              if (g <= 30) esito.push({ chiave: 'f24-' + f.id + '-' + (g < 0 ? 'tardi' : g <= 2 ? '2' : '30'), testo: 'F24 ' + pulito(f.nome) + ': ' + (g < 0 ? 'è scaduto il ' + it(f.scadenza) + '.' : 'da pagare ' + tra(g) + ', entro il ' + it(f.scadenza) + '.') + con(euro(tot) + '.') });
+            }
+
+            const mese = vivi(dati.mesi).sort((a, b) => (a.dal < b.dal ? 1 : -1))[0];
+            if (mese && mese.al < oggi) {
+              if (n.stipendio) esito.push({ chiave: 'stipendio-' + mese.al, testo: 'Lo stipendio era previsto il ' + it(aggiungi(mese.al, 1)) + '. Registralo, oppure correggi le date del mese.' });
+            } else if (mese) {
+              const quotidiane = new Set(vivi(dati.categorie).filter((c) => c.quotidiana && c.attiva !== false).map((c) => c.id));
+              const budget = sin && sin.dal === mese.dal ? sin.budget : vivi(dati.buste).filter((b) => quotidiane.has(b.categoria)).reduce((t, b) => t + b.quota, 0); // con la 1.2 è già tolta la parte fissa
+              const conta = (m) => (!m.categoria || quotidiane.has(m.categoria)) && !(nuovo && (m.ricorrenza || m.finanziamento || m.una || m.tassa));
+              const speso = (dal, al) => {
+                let t = 0;
+                for (const s of mov.filter((m) => m.tipo === 'spesa' && conta(m))) {
+                  if (s.data >= dal && s.data <= al) t += s.quotaPersonale ?? s.centesimi;
+                  let altri = s.quotaPersonale == null ? 0 : s.centesimi - s.quotaPersonale;
+                  for (const r of mov.filter((m) => m.tipo === 'rimborso' && m.collegato === s.id).sort((a, b) => (a.data < b.data ? -1 : 1))) {
+                    const riduce = Math.max(0, r.centesimi - altri);
+                    altri = Math.max(0, altri - r.centesimi);
+                    if (r.data >= dal && r.data <= al) t -= riduce;
+                  }
+                }
+                return t;
+              };
+              const totale = giorni(mese.dal, mese.al) + 1, passati = Math.min(totale, giorni(mese.dal, oggi) + 1);
+              const s = speso(mese.dal, oggi), atteso = budget * passati / totale, scarto = atteso ? s / atteso - 1 : 0;
+              if (n.ritmo && passati >= 3 && scarto > (imp.avvisoMese ?? 15) / 100) esito.push({
+                chiave: 'ritmo-' + mese.dal + '-' + Math.floor((passati - 1) / 7),
+                testo: 'La spesa del mese è sopra il ritmo.' + con('+' + Math.round(scarto * 100) + '%. Per rientrare: ' + euro(Math.max(0, budget - s) / Math.max(1, totale - passati)) + ' al giorno fino al ' + it(mese.al) + '.')
+              });
+              const s7 = speso(aggiungi(oggi, -6), oggi);
+              if (n.settimana && budget && s7 > budget / totale * 7 * (1 + (imp.avvisoSettimana ?? 30) / 100)) esito.push({
+                chiave: 'settimana-' + aggiungi(oggi, -((new Date(oggi).getUTCDay() + 6) % 7)),
+                testo: 'Negli ultimi 7 giorni hai speso più del solito.' + con('In tutto ' + euro(s7) + '.')
+              });
+            }
+
+            // ricariche: il saldo basta per le uscite dei prossimi 7 giorni?
+            if (n.ricariche) for (const c of vivi(dati.conti).filter((x) => x.seguito)) {
+              const uscite = sin ? (sin.prossime || []).filter((r) => r.conto === c.id && r.data >= oggi && r.data <= aggiungi(oggi, 7)).map((r) => ({ prossima: r.data, centesimi: r.centesimi })) : vivi(dati.ricorrenze).filter((r) => r.conto === c.id && r.tipo === 'spesa' && r.prossima >= oggi && r.prossima <= aggiungi(oggi, 7) && (!r.fine || r.prossima <= r.fine));
+              if (!uscite.length) continue;
+              const saldo = mov.filter((m) => m.data >= c.dataSaldo && m.fermo !== 'entra' && m.fermo !== 'libera').reduce((t, m) => t
+                + (m.conto === c.id ? (m.tipo === 'entrata' || m.tipo === 'rimborso' ? m.centesimi : -m.centesimi) : 0)
+                + (m.tipo === 'giroconto' && m.versoConto === c.id ? m.centesimi : 0), c.saldoIniziale);
+              const manca = Math.ceil(uscite.reduce((t, r) => t + r.centesimi, 0) * (1 + (imp.margineRicarica ?? 15) / 100) - saldo);
+              if (manca > 0) esito.push({ chiave: 'ricarica-' + c.id + '-' + uscite.map((r) => r.prossima).sort()[0], testo: pulito(c.nome) + ': il saldo non basta per le uscite dei prossimi 7 giorni.' + con('Ricarica ' + euro(manca) + '.') });
+            }
+            return esito;
+          }
+
+          async function chiama(percorso, opz = {}, grezzo) {
+            const r = await fetch(API + '/repos/' + REPO + percorso, { ...opz, headers: { Authorization: 'Bearer ' + TOKEN, Accept: grezzo ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+            if (!r.ok) throw new Error('GitHub ha risposto ' + r.status);
+            return grezzo ? r.text() : r.json();
+          }
+          const invia = (percorso, corpo) => chiama(percorso, { method: 'POST', body: JSON.stringify(corpo) });
+
+          async function sera() {
+            const TITOLO = 'Avvisi dell\'app spese', oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+            if (!(await chiama('')).private) throw new Error('Il repository è pubblico: rendilo privato. Nessun avviso inviato.');
+            let filo = (await chiama('/issues?state=all&per_page=100&sort=created&direction=asc')).find((x) => x.title === TITOLO && x.user.login === 'github-actions[bot]');
+            if (!filo) filo = await invia('/issues', { title: TITOLO, body: 'Qui arrivano gli avvisi della sera. Non chiudere questa pagina.', assignees: [UTENTE] });
+            const passati = await chiama('/issues/' + filo.number + '/comments?per_page=100&since=' + aggiungi(oggi, -70) + 'T00:00:00Z');
+            const usate = new Set(passati.flatMap((c) => ((c.body.match(/<!-- chiavi: (.*?) -->/) || [])[1] || '').split(' ')));
+            let dati;
+            try { dati = JSON.parse(await chiama('/contents/dati.json', {}, true)); } catch { dati = null; }
+            const nuovi = dati ? calcolaAvvisi(dati, oggi).filter((a) => !usate.has(a.chiave)) : [];
+            const righe = nuovi.map((a) => '- ' + a.testo);
+            if (PROVA === 'true') righe.unshift('- Prova riuscita: le notifiche funzionano.' + (dati ? '' : ' Non trovo ancora dati.json.'));
+            if (righe.length) await invia('/issues/' + filo.number + '/comments', { body: righe.join('\n') + '\n\n@' + UTENTE + '\n<!-- chiavi: ' + nuovi.map((a) => a.chiave).join(' ') + ' -->' });
+            console.log('Avvisi nuovi: ' + nuovi.length); // nel registro non finiscono mai dati
+          }
+          if (REPO) sera().catch((e) => { console.error(e.message); process.exit(1); });
+          FINE
+          node avvisi.mjs

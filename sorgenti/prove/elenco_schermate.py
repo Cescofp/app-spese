@@ -1,0 +1,1 @@
+SCH=['home','movimenti','risparmi','analisi','tasse','strumenti','stip','reso','finanz','finnuovo','fin','s730','paga','busta','f24','f24nuovo','f24uno','github','importa','avvio','investi','calendario','ricorr','conticat','imposta','prove','copia','aggiorna','guida']

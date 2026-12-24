@@ -1,0 +1,765 @@
+<template id="schermate">
+<div class="app" style="--bg: {{v.bg}}; --card: {{v.card}}; --ink: {{v.ink}}; --mute: {{v.mute}}; --line: {{v.line}}; --acc: {{v.acc}}; --on: {{v.on}}; --ros: {{v.ros}}; --ver: {{v.ver}}; color-scheme: {{schema}}">
+<sc-if value="{{chiusa}}"><usa pezzo="porta"></usa></sc-if>
+<sc-if value="{{aperta}}">
+<sc-if value="{{pc}}"><nav aria-label="Sezioni" class="menu"><div style="padding: 0 12px 18px; font-size: 20px; font-weight: 800; letter-spacing: -0.02em">Le mie spese</div>
+<sc-for list="{{nav}}" as="n"><button onClick="{{n.go}}" aria-current="{{n.cur}}" style="min-height: 46px; border: 0; border-radius: 14px; background: {{n.bg}}; color: {{n.fg}}; font: inherit; font-weight: 600; text-align: left; padding: 0 12px; display: flex; align-items: center; gap: 12px; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.d}}"></path></svg>{{n.n}}</button></sc-for>
+<button onClick="{{go.github}}" style="margin-top: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: inherit; font: inherit; text-align: left; padding: 12px; cursor: pointer"><span class="blp">Collegamento a GitHub</span><strong class="bl">{{gh.stato}}</strong><span class="blp">{{gh.quando}}</span></button></nav></sc-if>
+<div class="colonna">
+<header><div style="display: flex; align-items: center; gap: 8px; min-width: 0"><sc-if value="{{is.sub}}"><button aria-label="{{torna}}" onClick="{{go.indietro}}" style="width: 44px; height: 44px; margin-left: -12px; border: 0; background: none; color: var(--ink); cursor: pointer; display: grid; place-items: center"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></button></sc-if><h1>{{titolo}}</h1></div>
+<sc-if value="{{tel}}"><button onClick="{{go.github}}" style="min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 7px; white-space: nowrap; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{gh.icona}}"></path></svg>{{gh.breve}}</button></sc-if>
+<sc-if value="{{pc}}"><div style="display: flex; gap: 10px"><button onClick="{{me.apri}}" class="b3">Dal {{me.dal}} al {{me.al}} · Cambia</button><button onClick="{{apriNuovo}}" class="b1" style="min-height: 44px; padding: 0 16px; font-size: 14px">+ Nuovo movimento</button></div></sc-if></header>
+<main style="max-width: {{dim.mw}}; display: {{dim.d}}; align-items: {{dim.al}}; padding-bottom: {{dim.pb}}">
+<sc-if value="{{is.homeTel}}">
+<usa pezzo="inizio"></usa>
+<button onClick="{{me.apri}}" style="align-self: stretch; min-height: 44px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: inherit; font: inherit; font-size: 14px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer"><span>Dal {{me.dal}} al {{me.al}}</span><span style="font-weight: 700; text-decoration: underline; text-underline-offset: 3px">Cambia</span></button>
+<button onClick="{{apriSaldo}}" style="text-align: left; border: 0; background: none; color: inherit; font: inherit; padding: 4px 0 8px; cursor: pointer">
+<span style="display: block; font-size: 15px; font-weight: 600">Disponibile</span>
+<span class="gran bl">{{di.disp}} €</span>
+<span style="display: block; margin-top: 6px; color: var(--mute); font-size: 14px">Sul conto {{tot}} €<sc-if value="{{di.conVia}}">, di cui {{di.via}} € già destinati</sc-if></span>
+<span style="display: block; margin-top: 4px; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Vedi dove sono i soldi</span>
+</button>
+<usa pezzo="avvisi2"></usa>
+<usa pezzo="potenza"></usa>
+<section class="sch">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><h2 class="t4">Spese quotidiane: restano</h2></div>
+<sc-if value="{{senzaBudget}}"><p class="p14">Speso finora: <strong>{{speso}} €</strong>. Scrivi una quota per ogni categoria: qui vedrai quanto ti resta.</p><button onClick="{{go.conticat}}" class="b3">Scrivi le quote</button></sc-if><sc-if value="{{conBudget}}"><div class="num">{{restano}} €</div>
+<div role="img" aria-label="Speso confrontato con il ritmo atteso" style="position: relative; height: 12px; border-radius: 6px; background: var(--line)"><div style="height: 12px; border-radius: 6px; background: var(--ink); width: {{pSpeso}}%"></div><div style="position: absolute; top: -5px; left: {{pAtteso}}%; width: 3px; height: 22px; border-radius: 2px; background: var(--acc)"></div></div>
+<div style="display: flex; justify-content: space-between; gap: 8px; color: var(--mute); font-size: 13px"><span>Speso {{speso}} € di {{budget}} €</span><span>giorno {{me.g}} di {{me.n}}</span></div>
+<div style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ritmo.d}}"></path></svg>{{ritmo.t}}</div></sc-if>
+</section>
+<usa pezzo="avvisi"></usa>
+<sc-if value="{{fun.previsione}}"><section class="sch">
+<div class="rb"><h2 class="t4">Allo stipendio</h2></div>
+<div class="num">{{stip}} €</div>
+<p style="margin: 0; color: var(--mute); font-size: 13px">Disponibile previsto il {{me.al}}, tolte le prossime uscite e le spese quotidiane che restano.</p>
+<h3 style="margin: 6px 0 0; font-size: 14px; font-weight: 700">Prossime uscite</h3>
+<sc-for list="{{uscite}}" as="u"><div style="display: flex; gap: 12px; font-size: 14px"><span style="width: 52px; color: var(--mute)">{{u.g}}</span><span class="f1">{{u.n}}</span><span class="s6 ros nw">− {{u.i}} €</span></div></sc-for><sc-if value="{{senzaUscite}}"><p class="nota">Nessuna. Aggiungi affitto, abbonamenti e rate in Strumenti, Ricorrenze.</p></sc-if>
+</section></sc-if>
+<section class="sch2">
+<div class="rb"><h2 class="t4">Risparmi</h2></div>
+<sc-for list="{{salv}}" as="s"><div style="display: flex; flex-direction: column; gap: 5px; font-size: 14px"><div class="rs"><span>{{s.n}}</span><span class="mu">{{s.p}}%</span></div><div style="height: 6px; border-radius: 3px; background: var(--line)"><div style="height: 6px; border-radius: 3px; background: var(--ink); width: {{s.p}}%"></div></div></div></sc-for><sc-if value="{{senzaSalv}}"><p class="nota">Nessun salvadanaio. Aggiungine uno in Risparmi.</p></sc-if>
+</section>
+<sc-if value="{{fun.revisione}}"><section style="border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px">
+<div class="rb"><h2 class="t4">Revisione della settimana</h2></div>
+<sc-for list="{{rev}}" as="x"><button onClick="{{x.apri}}" style="min-height: 40px; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; text-align: left; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer"><span>{{x.n}}</span><span aria-hidden="true">›</span></button></sc-for>
+</section></sc-if>
+</sc-if>
+<sc-if value="{{is.homePc}}">
+<usa pezzo="inizio"></usa>
+<div class="gri" style="--min: 340px; gap: 16px"><usa pezzo="avvisi2"></usa></div>
+<div class="gri" style="--min: 290px; gap: 16px">
+<button onClick="{{apriSaldo}}" style="text-align: left; border: 0; background: none; color: inherit; font: inherit; padding: 6px 0; cursor: pointer; display: flex; flex-direction: column; gap: 4px"><span class="t4">Disponibile</span><span style="font-size: 52px; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em">{{di.disp}} €</span><sc-for list="{{conti}}" as="c"><span class="rs" style="margin-top: 4px"><span>{{c.n}}</span><strong>{{c.s}} €</strong></span></sc-for><span class="rs" style="border-top: 1px solid var(--line); padding-top: 4px; margin-top: 4px"><span>Totale sul conto</span><strong>{{tot}} €</strong></span><sc-if value="{{di.conVia}}"><span class="rs"><span>Già destinati</span><strong>− {{di.via}} €</strong></span></sc-if><span style="font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Vedi dove sono i soldi</span></button>
+<section class="sch2" style="border-radius: 22px; padding: 22px"><h2 class="t4">Spese quotidiane: restano</h2>
+<sc-if value="{{senzaBudget}}"><p class="p14">Speso finora: <strong>{{speso}} €</strong>. Scrivi una quota per ogni categoria: qui vedrai quanto ti resta.</p><button onClick="{{go.conticat}}" class="b3">Scrivi le quote</button></sc-if>
+<sc-if value="{{conBudget}}"><div style="font-size: 34px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em">{{restano}} €</div><div role="img" aria-label="Speso confrontato con il ritmo atteso" style="position: relative; height: 12px; border-radius: 6px; background: var(--line)"><div style="height: 12px; border-radius: 6px; background: var(--ink); width: {{pSpeso}}%"></div><div style="position: absolute; top: -5px; left: {{pAtteso}}%; width: 3px; height: 22px; border-radius: 2px; background: var(--acc)"></div></div><div class="rs pic"><span>Speso {{speso}} € di {{budget}} €</span><span>giorno {{me.g}} di {{me.n}}</span></div><strong>{{ritmo.t}}</strong></sc-if></section>
+<sc-if value="{{fun.previsione}}"><section class="sch" style="border-radius: 22px; padding: 22px"><h2 class="t4">Allo stipendio</h2><div style="font-size: 34px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em">{{stip}} €</div><p class="nota">Disponibile previsto il {{me.al}}, tolte le prossime uscite e le spese quotidiane che restano.</p><sc-for list="{{uscite}}" as="u"><div class="rr"><span>{{u.g}} · {{u.n}}</span><span class="ros nw">− {{u.i}} €</span></div></sc-for></section></sc-if>
+</div>
+<section class="riq"><div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px"><div><h2 class="t4">Potenza di spesa</h2><sc-if value="{{sp.conStip}}"><span class="num">{{sp.pot}} €</span> <span class="mu">{{sp.sett}} € alla settimana, {{sp.giorno}} € al giorno</span></sc-if><sc-if value="{{sp.senzaStip}}"><span class="mu">Registra lo stipendio per vederla</span></sc-if></div><button onClick="{{go.stip}}" class="b3">Apri Stipendio</button></div><sc-if value="{{sp.conStip}}"><usa pezzo="barra" lista="{{sp.barra}}" h="56"></usa></sc-if></section>
+<div role="group" aria-label="Nuova spesa" data-modulo="1" style="border: 1px solid var(--line); border-radius: 22px; padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end">
+<label class="eti" style="flex: 1 1 110px; display: flex; flex-direction: column; gap: 4px">Importo in euro<input value="{{vel.imp}}" onChange="{{vel.setI}}" inputmode="decimal" placeholder="0,00" autocomplete="off" class="dt" style="font-size: 18px; font-weight: 700"></label>
+<label class="eti" style="flex: 3 1 220px; display: flex; flex-direction: column; gap: 4px">Dove hai speso<input value="{{vel.chi}}" onChange="{{vel.setC}}" placeholder="Es. pizzeria" autocomplete="off" class="dt" style="font-size: 16px"></label>
+<button onClick="{{vel.salva}}" data-invio="1" class="b1" style="padding: 0 22px">Aggiungi spesa</button><button onClick="{{apriNuovo}}" class="b2" style="padding: 0 18px; min-height: 52px">Altro movimento</button>
+<span role="status" class="pic" style="flex: 1 1 100%">{{vel.esito}}</span></div>
+<div class="gri" style="--min: 330px; gap: 12px 16px"><usa pezzo="avvisi"></usa></div>
+<div class="gri" style="--min: 340px; gap: 32px; align-items: start">
+<section class="c14"><h2 class="t1">Soglie per area</h2><span class="pic" style="margin-top: -10px">In grigio la parte fissa, in scuro quella di ogni giorno.</span><sc-for list="{{aree}}" as="a"><div style="display: flex; flex-direction: column; gap: 5px"><div class="rr"><span><strong>{{a.n}}</strong> <span class="mu">{{a.breve}}</span></span><span>{{a.s}} di {{a.q}} €</span></div><div style="display: flex; gap: 2px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden"><div style="display: {{a.vf}}; background: var(--mute); width: {{a.pf}}%"></div><div style="background: var(--ink); width: {{a.p}}%"></div></div></div></sc-for></section>
+<div class="c14"><section class="c14"><h2 class="t1">Risparmi</h2><sc-for list="{{salv}}" as="s"><div style="display: flex; flex-direction: column; gap: 5px"><div class="rr"><strong>{{s.n}}</strong><span>{{s.a}} di {{s.o}} €</span></div><div style="height: 8px; border-radius: 4px; background: var(--line)"><div style="height: 8px; border-radius: 4px; background: var(--ink); width: {{s.p}}%"></div></div><span class="pic">{{s.q}} € al mese {{s.e}}</span></div></sc-for><sc-if value="{{senzaSalv}}"><p class="nota">Nessun salvadanaio. Aggiungine uno in Risparmi.</p></sc-if></section>
+<sc-if value="{{fun.revisione}}"><section style="border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px"><h2 class="t4">Revisione della settimana</h2><sc-for list="{{rev}}" as="x"><button onClick="{{x.apri}}" class="voceb"><span>{{x.n}}</span><span aria-hidden="true">›</span></button></sc-for></section></sc-if></div>
+</div>
+</sc-if>
+<sc-if value="{{is.movimenti}}">
+<usa pezzo="campi" lista="{{ricerca}}" n="1"></usa>
+<usa pezzo="scelte" lista="{{filtri}}"></usa>
+<sc-if value="{{daRic}}"><div style="background: var(--card); border-radius: 16px; padding: 12px 16px; display: flex; justify-content: space-between; font-size: 14px"><span>Da ricevere dagli altri</span><strong>{{daRic}} €</strong></div></sc-if>
+<sc-if value="{{elenco}}"><sc-for list="{{giorni}}" as="g">
+<section style="display: flex; flex-direction: column">
+<h2 style="margin: 6px 0 4px; font-size: 13px; font-weight: 600; color: var(--mute)">{{g.g}}</h2>
+<sc-for list="{{g.m}}" as="m">
+<div style="border-bottom: 1px solid var(--line)">
+<button onClick="{{m.apri}}" aria-expanded="{{m.aperto}}" style="width: 100%; min-height: 60px; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 8px 0; display: flex; align-items: center; gap: 12px; cursor: pointer">
+<span class="f0"><span style="display: block; font-weight: 600">{{m.n}}</span><span class="blp">{{m.sotto}}</span></span>
+<span style="font-weight: 700; white-space: nowrap; color: {{m.col}}">{{m.segno}} {{m.i}} €</span></button>
+<sc-if value="{{m.aperto}}">
+<usa pezzo="movimento" m="{{m}}"></usa>
+</sc-if>
+</div>
+</sc-for>
+</section>
+</sc-for></sc-if>
+<sc-if value="{{tabella}}"><div><div aria-hidden="true" class="rigat pic s6"><span>Data</span><span>Descrizione</span><span>Categoria</span><span>Conto</span><span class="dx">Importo</span></div>
+<sc-for list="{{giorni}}" as="g"><sc-for list="{{g.m}}" as="m"><div style="border-top: 1px solid var(--line)"><button onClick="{{m.apri}}" aria-expanded="{{m.aperto}}" class="rigat rigab"><span>{{m.g}}</span><span><strong>{{m.n}}</strong><sc-if value="{{m.altro}}"><span class="blp">{{m.altro}}</span></sc-if></span><span>{{m.cat}}</span><span>{{m.conto}}</span><strong class="dx nw" style="color: {{m.col}}">{{m.segno}} {{m.i}} €</strong></button><sc-if value="{{m.aperto}}"><usa pezzo="movimento" m="{{m}}"></usa></sc-if></div></sc-for></sc-for></div></sc-if>
+<sc-if value="{{vuoto}}"><p style="margin: 24px 0; text-align: center; color: var(--mute)">{{vuotoTesto}}</p></sc-if>
+<sc-if value="{{altri}}"><button onClick="{{piuRighe}}" class="b3">Mostra altri movimenti ({{altri}})</button></sc-if>
+</sc-if>
+<sc-if value="{{is.risparmi}}">
+<div><span class="s6">Messi da parte</span><div style="font-size: 40px; line-height: 1.1; font-weight: 800; letter-spacing: -0.035em">{{totSalv}} €</div><span style="color: var(--mute); font-size: 14px">{{srMese}}</span></div>
+<sc-for list="{{salv}}" as="s">
+<section style="background: {{s.bg}}; border: 1px solid {{s.bd}}; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 8px"><h2 class="t3">{{s.n}}</h2><span class="s7">{{s.p}}%</span></div>
+<div style="height: 10px; border-radius: 5px; background: var(--line)"><div style="height: 10px; border-radius: 5px; background: var(--ink); width: {{s.p}}%"></div></div>
+<div style="display: flex; justify-content: space-between; color: var(--mute); font-size: 13px"><span>{{s.a}} € di {{s.o}} €</span><span>{{s.e}}</span></div>
+<div class="m14">{{s.qt}} <strong>{{s.qv}}</strong></div>
+<p class="nota">{{s.dv}}</p>
+<div class="bot"><button onClick="{{s.mod}}" class="b3">Modifica</button><button onClick="{{s.leva}}" aria-pressed="{{s.on}}" class="b3">{{s.nomeL}}</button><sc-if value="{{s.sposta}}"><button onClick="{{s.sposta}}" class="b3">Li ho spostati</button></sc-if></div>
+</section></sc-for>
+<sc-if value="{{senzaSalv}}"><p class="p14m">Un salvadanaio è una cifra da raggiungere entro una data: l'app calcola quanto mettere da parte ogni mese.</p></sc-if>
+<sc-if value="{{sa.no}}"><button onClick="{{sa.nuovo}}" class="b2">+ Nuovo salvadanaio</button></sc-if>
+<sc-if value="{{sa.on}}"><section class="riq2" data-modulo="1"><h2 class="t2">{{sa.titolo}}</h2><usa pezzo="campi" lista="{{sa.nome}}" n="1"></usa><usa pezzo="campi" lista="{{sa.campi}}" n="2"></usa><span class="eti">Dove sono i soldi</span><usa pezzo="scelte" lista="{{sa.dove}}"></usa><p class="nota">{{sa.doveN}}</p><sc-if value="{{sa.esce}}"><div class="avv">{{sa.esceN}}</div><usa pezzo="scelte" lista="{{sa.esceV}}"></usa></sc-if><div role="status" class="m14">{{sa.quota}}</div><button onClick="{{sa.salva}}" data-invio="1" class="b1">Salva il salvadanaio</button><div style="display: flex; flex-wrap: wrap; gap: 8px"><button onClick="{{sa.chiudi}}" class="b3">Lascia stare</button><sc-if value="{{sa.vecchio}}"><button onClick="{{sa.via}}" class="b3">Elimina</button></sc-if></div></section></sc-if>
+<sc-if value="{{fun.investimenti}}"><section style="border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<div class="rb"><h2 class="t3">Investimenti</h2></div>
+<span style="font-size: 14px; color: var(--mute)">{{inv.frase}}</span>
+<div style="font-size: 26px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">{{inv.netto}} €</div>
+<span style="font-size: 14px; color: var(--mute)">netti, tolti costi e tasse</span>
+<button onClick="{{go.investi}}" style="margin-top: 6px; min-height: 48px; border: 1px solid var(--ink); border-radius: 16px; background: var(--bg); color: inherit; font: inherit; font-weight: 700; cursor: pointer">Apri e personalizza</button>
+</section></sc-if>
+</sc-if>
+<sc-if value="{{is.investi}}">
+<section class="sch">
+<div class="rb"><h2 class="t4">Netto dopo {{inv.anni}} anni</h2></div>
+<div style="font-size: 40px; line-height: 1.05; font-weight: 800; letter-spacing: -0.035em">{{inv.netto}} €</div>
+<sc-for list="{{inv.sintesi}}" as="x"><div class="rr"><span>{{x.n}}</span><strong class="nw">{{x.v}}</strong></div></sc-for>
+<svg role="img" aria-label="Soldi versati e valore netto, anno per anno" viewBox="0 0 314 170" style="width: 100%; height: auto; display: block; margin-top: 4px"><path d="M0 20H314M0 80H314M0 140H314" fill="none" stroke="var(--line)" stroke-width="1"></path><path d="{{inv.g.v}}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"></path><path d="{{inv.g.n}}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"></path><text x="0" y="15" font-size="11" fill="var(--mute)">{{inv.g.max}} €</text><text x="0" y="158" font-size="11" fill="var(--mute)">oggi</text><text x="314" y="158" text-anchor="end" font-size="11" fill="var(--mute)">{{inv.anni}} anni</text></svg>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px"><span style="display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="22" height="6"><path d="M0 3H22" stroke="var(--acc)" stroke-width="3"></path></svg>Netto se vendi</span><span style="display: flex; align-items: center; gap: 6px"><svg aria-hidden="true" width="22" height="6"><path d="M0 3H22" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"></path></svg>Versato</span></div>
+<button onClick="{{inv.apriTab}}" aria-expanded="{{inv.tab}}" style="min-height: 44px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: inherit; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{inv.tabNome}}</button>
+<sc-if value="{{inv.tab}}"><div role="table" style="font-size: 14px"><div role="row" class="rigai s7"><span role="columnheader">Anno</span><span role="columnheader" class="dx">Versato</span><span role="columnheader" class="dx">Netto</span></div><sc-for list="{{inv.righe}}" as="x"><div role="row" class="rigai"><span role="cell">{{x.a}}</span><span role="cell" class="dx">{{x.v}} €</span><strong role="cell" class="dx">{{x.n}} €</strong></div></sc-for></div></sc-if>
+</section>
+<section style="background: var(--card); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px"><h2 class="t2">Quanto tolgono costi e tasse</h2>
+<sc-for list="{{inv.costi}}" as="x"><div class="r10"><span>{{x.n}}</span><span class="nw">{{x.v}} €</span></div></sc-for>
+<div style="display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 8px; font-weight: 800"><span>In tutto</span><span>{{inv.perso}} €</span></div>
+</section>
+<section class="riq"><h2 class="t2">1. Quanto investi</h2>
+<usa pezzo="campi" lista="{{inv.c1}}" n="2"></usa>
+<span class="eti">Ogni quanto versi</span>
+<usa pezzo="scelte" lista="{{inv.freq}}"></usa>
+</section>
+<section class="riq"><h2 class="t2">2. In che cosa investi</h2>
+<p class="nota">Aggiungi tutti i prodotti che vuoi, ognuno con i suoi valori.</p>
+<sc-for list="{{inv.str}}" as="q"><div style="background: var(--card); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: flex-end; gap: 8px"><label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Nome<input value="{{q.nome}}" onChange="{{q.setN}}" placeholder="Es. ETF mondo" style="height: 48px; width: 100%; box-sizing: border-box; border: 1px solid var(--mute); border-radius: 14px; background: var(--bg); color: inherit; font: inherit; font-size: 16px; font-weight: 700; padding: 0 12px"></label><button onClick="{{q.via}}" aria-label="Togli {{q.nome}}" style="width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: inherit; cursor: pointer; display: grid; place-items: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></div>
+<usa pezzo="campi" lista="{{q.campi}}" n="2"></usa>
+<span class="eti">Dividendi</span>
+<usa pezzo="scelte" lista="{{q.div}}"></usa>
+<span class="pic">{{q.spiega}}</span>
+</div></sc-for>
+<sc-if value="{{inv.pesiNo}}"><div role="status" style="border: 2px solid var(--ink); border-radius: 14px; padding: 12px; font-size: 14px"><strong>! I pesi fanno {{inv.pesi}}%.</strong> Correggili fino a 100%. Per ora il calcolo li usa in proporzione.</div></sc-if>
+<button onClick="{{inv.piu}}" class="b2">+ Aggiungi prodotto</button>
+</section>
+<section class="riq"><h2 class="t2">3. Costi della banca e bollo</h2>
+<usa pezzo="campi" lista="{{inv.c3}}" n="2"></usa>
+<p class="nota">Li trovi nel foglio informativo della banca. La commissione vale per ogni acquisto e per la vendita finale.</p>
+</section>
+<section class="riq"><h2 class="t2">4. Inflazione e anno difficile</h2>
+<usa pezzo="campi" lista="{{inv.c4}}" n="2"></usa>
+<p class="nota">Il rendimento medio nasconde gli anni negativi. Scegli un anno e guarda che cosa cambia.</p>
+</section>
+<section class="riq"><h2 class="t2">Le tue simulazioni</h2>
+<div style="display: flex; align-items: flex-end; gap: 8px"><label style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600">Nome<input value="{{inv.nome}}" onChange="{{inv.setNome}}" placeholder="Es. Banca A" style="height: 48px; width: 100%; box-sizing: border-box; border: 1px solid var(--mute); border-radius: 14px; background: var(--bg); color: inherit; font: inherit; font-size: 16px; padding: 0 12px"></label><button onClick="{{inv.salva}}" style="height: 48px; border: 0; border-radius: 14px; background: var(--acc); color: var(--on); font: inherit; font-weight: 700; padding: 0 18px; cursor: pointer">Salva</button></div>
+<sc-for list="{{inv.sal}}" as="x"><div style="border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; font-size: 14px"><div class="r10"><strong>{{x.n}}</strong><strong class="nw">{{x.netto}} €</strong></div><span style="color: var(--mute); font-size: 13px">{{x.d}}</span><div style="display: flex; gap: 8px"><button onClick="{{x.apri}}" style="min-height: 44px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: inherit; font: inherit; font-weight: 600; cursor: pointer">Riapri</button><button onClick="{{x.via}}" style="min-height: 44px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: inherit; font: inherit; font-weight: 600; cursor: pointer">Elimina</button></div></div></sc-for>
+<sc-if value="{{inv.nienteSal}}"><p class="nota">Salva una simulazione, cambia i valori e salvane un'altra: qui le confronti.</p></sc-if>
+<button onClick="{{inv.azzera}}" style="min-height: 48px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: inherit; font: inherit; font-weight: 600; cursor: pointer">Svuota tutti i valori</button>
+<p class="nota">I valori iniziali sono solo un esempio. Il risultato è una stima, non una previsione né un consiglio finanziario.</p>
+</section>
+</sc-if>
+<sc-if value="{{is.analisi}}">
+<section style="background: var(--card); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px">
+<div class="rb"><h2 class="t3">Riepilogo del mese</h2></div>
+<div class="rs"><span>Entrate</span><strong class="ver">+ {{an.e}} €</strong></div>
+<div class="rs"><span>Spese</span><strong class="ros">− {{an.s}} €</strong></div>
+<div class="rs"><span>Messi da parte</span><strong>⇄ {{an.p}} €</strong></div>
+<div class="rs" style="border-top: 1px solid var(--line); padding-top: 8px"><span>Entrate meno spese</span><strong>{{an.r}} €</strong></div>
+<p class="nota">I giroconti non contano come spese. Le spese segnate "una volta sola" stanno qui, ma non nelle medie e nel ritmo.</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div class="rb"><h2 style="margin: 6px 0 0; font-size: 18px; font-weight: 800">Soglie per area</h2></div>
+<div style="display: flex; gap: 14px" class="pic"><span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 4px; background: var(--mute)"></span>parte fissa</span><span style="display: flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 4px; background: var(--ink)"></span>di ogni giorno</span></div>
+<sc-for list="{{aree}}" as="a"><div><button onClick="{{a.apri}}" aria-expanded="{{a.on}}" style="width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 0; cursor: pointer; display: flex; flex-direction: column; gap: 5px"><span style="display: flex; justify-content: space-between; gap: 8px; font-size: 14px"><span class="s6">{{a.n}}</span><span>{{a.s}} di {{a.q}} €</span></span><span style="display: flex; gap: 2px; height: 10px; border-radius: 5px; background: var(--line); overflow: hidden"><span style="display: {{a.vf}}; height: 10px; background: var(--mute); width: {{a.pf}}%"></span><span style="display: block; height: 10px; background: var(--ink); width: {{a.p}}%"></span></span><span class="pic">{{a.st}}</span></button><sc-if value="{{a.on}}"><div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 0 4px 12px"><sc-for list="{{a.voci}}" as="x"><div style="display: flex; justify-content: space-between; gap: 10px; font-size: 13px"><span>{{x.n}}</span><strong class="dx">{{x.v}}</strong></div></sc-for></div></sc-if></div></sc-for>
+</section>
+<section class="sch2">
+<div class="rb"><h2 class="t3">Spesa nei mesi</h2></div>
+<div role="img" aria-label="Spesa degli ultimi sei mesi" style="position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; height: 150px; align-items: end">
+<sc-if value="{{im.conOb}}"><div style="position: absolute; left: 0; right: 0; bottom: {{im.alt}}px; border-top: 2px dashed var(--acc)"></div></sc-if>
+<sc-for list="{{mesi}}" as="x"><div style="height: {{x.h}}px; border-radius: 6px 6px 0 0; background: {{x.c}}"></div></sc-for></div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; text-align: center; font-size: 12px"><sc-for list="{{mesi}}" as="x"><div><div class="s7">{{x.v}}</div><div class="mu">{{x.n}}</div></div></sc-for></div>
+<sc-if value="{{im.conOb}}"><p class="nota">Linea tratteggiata: obiettivo di {{im.ob}} €. {{im.mese}} è in corso.</p></sc-if>
+</section>
+<sc-if value="{{conGruppi}}"><section class="sch2"><h2 class="t3">Bisogni, desideri, risparmi</h2><sc-for list="{{gruppi}}" as="x"><div style="display: flex; flex-direction: column; gap: 5px"><div class="rr"><strong>{{x.n}}</strong><span>{{x.v}}</span></div><div style="position: relative; height: 8px; border-radius: 4px; background: var(--line)"><div style="height: 8px; border-radius: 4px; background: var(--ink); width: {{x.p}}%"></div><div style="position: absolute; top: -4px; left: {{x.ob}}%; width: 3px; height: 16px; border-radius: 2px; background: var(--acc)"></div></div><span class="pic">{{x.t}}</span></div></sc-for><p class="nota">La tacca colorata è l'obiettivo scelto nel primo avvio.</p></section></sc-if>
+<button onClick="{{go.stip}}" class="voce" style="min-height: 60px; padding: 0 18px"><span><strong class="bl">Stipendio e potenza di spesa</strong><span class="pic">Come si divide e quanto puoi spendere</span></span><span aria-hidden="true" class="s7">›</span></button>
+<sc-if value="{{fun.calendario}}"><button onClick="{{go.calendario}}" style="min-height: 60px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); color: inherit; font: inherit; text-align: left; padding: 0 18px; display: flex; align-items: center; justify-content: space-between; cursor: pointer"><span><strong class="bl">Calendario</strong><span class="pic">Spese di ogni giorno e uscite previste</span></span><span aria-hidden="true" class="s7">›</span></button></sc-if>
+<sc-if value="{{fun.consigli}}"><section style="border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px; font-size: 14px">
+<div class="rb"><h2 class="t3">Consigli dalle spese</h2></div>
+<sc-for list="{{cons}}" as="x"><div style="display: flex; align-items: center; gap: 10px"><span class="f1"><strong>↑ {{x.t}}.</strong> {{x.d}}</span><button onClick="{{x.via}}" class="b3">Nascondi</button></div></sc-for><sc-if value="{{niCons}}"><span>Nessun consiglio attivo.</span></sc-if>
+<span class="mu">Confronto il mese in corso con gli ultimi 3 mesi: i consigli migliorano con più dati.</span>
+</section></sc-if>
+</sc-if>
+<sc-if value="{{is.strumenti}}">
+<sc-for list="{{voci}}" as="x"><button onClick="{{x.apri}}" style="min-height: 68px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; padding: 6px 0; display: flex; align-items: center; gap: 12px; cursor: pointer"><span class="f1"><span style="display: block; font-weight: 700">{{x.n}}</span><span class="blp">{{x.d}}</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 5l7 7-7 7"></path></svg></button></sc-for>
+<sc-if value="{{pwCassa}}"><button onClick="{{blocca}}" class="b2">Blocca l'app adesso</button></sc-if>
+<button onClick="{{cambiaTema}}" aria-pressed="{{scuro}}" style="min-height: 52px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: inherit; font: inherit; font-weight: 700; cursor: pointer">{{temaNome}}</button>
+</sc-if>
+<sc-if value="{{is.github}}">
+<section role="status" style="border: 2px solid var(--ink); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 12px"><span style="width: 48px; height: 48px; border-radius: 24px; display: grid; place-items: center; background: {{gh.bg}}; color: {{gh.fg}}; border: 2px solid var(--ink); box-sizing: border-box"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{gh.icona}}"></path></svg></span><div><div class="pic">Collegamento a GitHub</div><div style="font-size: 26px; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em">{{gh.stato}}</div></div></div>
+<sc-for list="{{gh.prove}}" as="p"><div style="display: flex; gap: 10px; font-size: 14px"><span style="width: 18px; font-weight: 800">{{p.s}}</span><span class="f1">{{p.n}}</span></div></sc-for>
+<p class="nota">{{gh.nota}}</p>
+<sc-if value="{{gh.on}}"><sc-if value="{{gh.scade}}"><p class="p14"><strong>{{gh.scade}}</strong></p></sc-if><p class="nota">{{gh.fine}}</p>
+<sc-if value="{{gi.conflitti}}"><button onClick="{{gi.apriC}}" class="b2">Versioni diverse da scegliere: {{gi.conflitti}}</button></sc-if>
+<button onClick="{{gi.adesso}}" class="b1">{{gi.adessoNome}}</button>
+<sc-if value="{{gi.scollegaNo}}"><button onClick="{{gi.chiedi}}" class="b3">Scollega questo dispositivo</button></sc-if>
+<sc-if value="{{gi.scollegaSi}}"><div role="status" class="avv"><strong>! Vuoi scollegare?</strong> I dati restano qui e su GitHub, ma non si aggiornano più insieme.</div><button onClick="{{gi.scollega}}" class="b2">Sì, scollega</button><button onClick="{{gi.lascia}}" class="b3">No, resta collegato</button></sc-if></sc-if>
+<sc-if value="{{gh.no}}"><div data-modulo="1" class="c14" style="padding-top: 4px">
+<div style="display: flex; gap: 12px"><span style="width: 28px; height: 28px; flex: none; border-radius: 14px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 14px; font-weight: 700">1</span><div class="f1" style="display: flex; flex-direction: column; gap: 8px"><strong>Crea la cartella dei dati</strong><p class="nota">Solo la prima volta. Se la usi già su un altro dispositivo, salta al punto 2. Nella pagina è già tutto scritto: controlla che ci sia Private e premi Create repository.</p><a href="{{gi.linkCartella}}" target="_blank" rel="noopener noreferrer" class="b2" style="display: grid; place-items: center; text-decoration: none; text-align: center; padding: 0 12px">Crea {{gi.cartella}} su GitHub</a></div></div>
+<div style="display: flex; gap: 12px"><span style="width: 28px; height: 28px; flex: none; border-radius: 14px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 14px; font-weight: 700">2</span><div class="f1" style="display: flex; flex-direction: column; gap: 8px"><strong>Crea la chiave di questo dispositivo</strong><p class="nota">In Repository access scegli <strong>Only select repositories</strong> e poi <strong>{{gi.cartella}}</strong>. Il resto è già compilato. Premi Generate token e copia la chiave.</p><a href="{{gi.linkChiave}}" target="_blank" rel="noopener noreferrer" class="b2" style="display: grid; place-items: center; text-decoration: none; text-align: center; padding: 0 12px">Crea la chiave su GitHub</a></div></div>
+<div style="display: flex; gap: 12px"><span style="width: 28px; height: 28px; flex: none; border-radius: 14px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 14px; font-weight: 700">3</span><div class="f1" style="display: flex; flex-direction: column; gap: 10px"><strong>Incolla la chiave</strong><usa pezzo="campi" lista="{{gi.campi}}" n="1"></usa><sc-if value="{{gi.piu}}"><usa pezzo="campi" lista="{{gi.campiPiu}}" n="1"></usa><p class="nota">Se non scrivi la scadenza, conto 90 giorni da oggi.</p></sc-if><button onClick="{{gi.collega}}" data-invio="1" class="b1">{{gi.bottone}}</button><button onClick="{{gi.apriPiu}}" aria-expanded="{{gi.piu}}" class="bt" style="font-weight: 600; text-decoration: underline">{{gi.piuNome}}</button><p class="nota">La chiave si salva cifrata con la password dell'app. Dopo il collegamento non si vede più. Non mandarla a nessuno.</p></div></div>
+</div></sc-if>
+</section>
+<div class="c14"><h2 class="t2a">Dove stanno le cose</h2>
+<p class="p14"><strong>Sul telefono e sul PC:</strong> l'app e una copia cifrata dei dati.</p>
+<p class="p14"><strong>Su GitHub:</strong> solo il file dati.json, in una cartella privata. La apri tu e chi autorizzi tu.</p>
+<h2 class="t2a">Se ti serve più aiuto</h2>
+<p class="p14m">Tocca una riga per aprirla.</p>
+<sc-for list="{{passi}}" as="p"><section style="background: var(--card); border-radius: 18px; padding: 0 16px"><button onClick="{{p.apri}}" aria-expanded="{{p.on}}" style="width: 100%; min-height: 56px; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 8px 0; display: flex; align-items: center; gap: 12px; font-weight: 700; cursor: pointer"><span style="width: 28px; height: 28px; flex: none; border-radius: 14px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 14px">{{p.k}}</span><span class="f1">{{p.t}}</span><span aria-hidden="true">{{p.f}}</span></button>
+<sc-if value="{{p.on}}"><ol style="margin: 0; padding: 0 0 16px 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px"><sc-for list="{{p.r}}" as="r"><li>{{r}}</li></sc-for></ol><sc-if value="{{p.copia}}"><button onClick="{{p.copia}}" style="min-height: 44px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; margin: 0 0 16px 20px">Copia il file degli avvisi</button></sc-if></sc-if></section></sc-for>
+</div>
+<div class="c14"><h2 class="t2a">Passare l'app a un amico</h2>
+<sc-if value="{{gi.guida}}"><ol class="el"><li>Mandagli il link della guida. Spiega come farsi una copia dell'app sul proprio GitHub, dall'inizio alla fine.</li><li>Lui usa il suo account, la sua password e la sua chiave. I vostri dati non si mescolano.</li><li>Non invitarlo nella tua cartella: vedrebbe tutti i tuoi movimenti.</li></ol><button onClick="{{gi.copiaGuida}}" class="b2">Copia il link della guida</button></sc-if>
+<sc-if value="{{gi.web}}"><ol class="el"><li>Mandagli l'indirizzo dell'app: apre lo stesso codice, ma parte vuota.</li><li>Lui crea la sua password e fa i tre punti qui sopra con il suo account GitHub. I vostri dati non si mescolano.</li><li>Non invitarlo nella tua cartella: vedrebbe tutti i tuoi movimenti.</li></ol><button onClick="{{gi.copiaIndirizzo}}" class="b2">Copia l'indirizzo dell'app</button></sc-if>
+<sc-if value="{{gi.locale}}"><ol class="el"><li>Mandagli solo il file HTML. Dentro non ci sono la tua chiave né i tuoi dati. Su iPhone il file non parte: serve l'indirizzo web.</li><li>Lui crea la sua password e fa i tre punti qui sopra con il suo account GitHub.</li><li>Non invitarlo nella tua cartella: vedrebbe tutti i tuoi movimenti.</li></ol></sc-if>
+<h2 class="t2a">Tieni al sicuro i dati</h2>
+<ul class="el"><li>Attiva la verifica in due passaggi sul tuo account GitHub.</li><li>Dai alla chiave una sola cartella e una scadenza, per esempio 90 giorni.</li><li>Crea una chiave diversa per ogni dispositivo. Se perdi il telefono, su GitHub elimini solo la sua.</li><li>Scegli una password lunga per l'app: 4 o 5 parole a caso. Un altro file HTML aperto con lo stesso browser vede solo dati cifrati.</li><li>Scarica una copia dei dati una volta al mese.</li></ul>
+<h2 class="t2a">Se non funziona</h2>
+<sc-for list="{{errori}}" as="e"><div style="font-size: 14px; border-bottom: 1px solid var(--line); padding-bottom: 10px"><strong class="bl">{{e.t}}</strong><span>{{e.r}}</span></div></sc-for></div>
+</sc-if>
+<sc-if value="{{is.copia}}">
+<section class="riq2"><h2 class="t2">Scarica una copia</h2>
+<p class="p14">Un solo file con tutto quello che c'è nell'app. Conservalo sul PC.</p>
+<sc-for list="{{cp.dentro}}" as="x"><div class="rr"><span>{{x.n}}</span><strong class="dx">{{x.v}}</strong></div></sc-for>
+<button onClick="{{cp.scarica}}" class="b1">Scarica la copia</button>
+<sc-if value="{{cp.fatta}}"><div role="status" class="avv">✓ Copia pronta: <strong>{{cp.nomeFile}}</strong></div></sc-if>
+<p class="nota">Non contiene la chiave di GitHub, IBAN o numeri di carta. <strong>Non è cifrata:</strong> chi apre il file legge i movimenti. {{cp.nota}}</p>
+</section>
+<section class="riq2"><h2 class="t2">Ricarica una copia</h2>
+<sc-if value="{{cp.p1}}"><p class="p14">Serve se cambi telefono o se hai cancellato qualcosa per errore.</p><label class="file">Scegli il file della copia<span style="display: block; font-weight: 400; font-size: 13px; color: var(--mute)">Prima di salvare ti mostro che cosa cambia</span><input type="file" onChange="{{cp.scegli}}"></label></sc-if>
+<sc-if value="{{cp.p2}}"><div role="status" class="avv">✓ File valido. Copia del {{cp.del}}</div><sc-for list="{{cp.confronto}}" as="x"><div class="rr"><span>{{x.n}}</span><strong class="dx">{{x.v}}</strong></div></sc-for><p class="nota"><strong>Unisci</strong> aggiunge solo quello che manca qui. <strong>Sostituisci tutto</strong> torna esattamente alla copia.</p><button onClick="{{cp.unisci}}" class="b1">Unisci ai dati di adesso</button><button onClick="{{cp.chiedi}}" class="b2">Sostituisci tutto</button><button onClick="{{cp.lascia}}" class="b3">Lascia stare</button></sc-if>
+<sc-if value="{{cp.p3}}"><div role="status" class="avv"><strong>! Vuoi sostituire tutto?</strong> {{cp.persi}}</div><button onClick="{{cp.sostituisci}}" class="b2">Sì, sostituisci</button><button onClick="{{cp.torna}}" class="b1">No, torna indietro</button></sc-if>
+</section>
+<sc-if value="{{cp.vecchia}}"><section class="riq2"><h2 class="t2">Copia di prima della 1.2</h2><p class="p14">Prima di cambiare i dati l'app ne ha fatto una copia, com'erano nella versione vecchia. Se qualcosa non ti torna, li ritrovi qui.</p><button onClick="{{cp.vecchia}}" class="b2">Scarica la copia vecchia</button><p class="nota">Con GitHub attivo sta anche in dati-spese, nel file copia-prima-della-1.2.json.</p></section></sc-if>
+<section class="sch"><h2 class="t3">Un numero non ti torna?</h2><p class="p14">Scarica la copia e allegala a una chat con Claude. Descrivi che cosa ti aspettavi e che cosa vedi. Riceverai un file dell'app corretto.</p></section>
+</sc-if>
+<sc-if value="{{is.aggiorna}}">
+<section class="riq2"><div><div class="pic">Su questo dispositivo</div><div style="font-size: 26px; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em">Versione {{VERSIONE}}</div></div>
+<p class="nota">{{ag.nota}}</p>
+<sc-for list="{{ag.passi}}" as="x"><div style="display: flex; gap: 12px"><span style="width: 28px; height: 28px; flex: none; border-radius: 14px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 14px; font-weight: 700">{{x.k}}</span><div class="f1" style="display: flex; flex-direction: column; gap: 8px"><strong>{{x.t}}</strong><p class="nota">{{x.d}}</p><sc-if value="{{x.link}}"><a href="{{x.link}}" target="_blank" rel="noopener noreferrer" class="b1" style="display: grid; place-items: center; text-decoration: none; text-align: center; padding: 0 12px">Apri la mia copia</a></sc-if></div></div></sc-for>
+</section>
+<section class="riq2"><h2 class="t2">Che cosa cambia nella {{VERSIONE}}</h2><ul class="el"><sc-for list="{{ag.novita}}" as="x"><li>{{x}}</li></sc-for></ul><sc-if value="{{ag.avvisi}}"><div class="avv"><strong>Usi le notifiche sul telefono?</strong> Ricopia il file degli avvisi: {{ag.avvisi}}</div><button onClick="{{ag.vaiAvvisi}}" class="b3 sin">Apri il passo 4 della guida</button></sc-if></section>
+<sc-if value="{{ag.conAiuti}}"><section class="riq2"><h2 class="t2">Se qualcosa non va</h2>
+<sc-for list="{{ag.aiuti}}" as="e"><div style="font-size: 14px"><strong class="bl">{{e.t}}</strong><span>{{e.r}}</span></div></sc-for></section></sc-if>
+</sc-if>
+<sc-if value="{{is.guida}}">
+<usa pezzo="campi" lista="{{gl.cerca}}" n="1"></usa>
+<sc-if value="{{gl.tutto}}"><h2 class="t2b">Come si usa</h2><sc-for list="{{gl.uso}}" as="p"><section style="background: var(--card); border-radius: 18px; padding: 0 16px"><button onClick="{{p.apri}}" aria-expanded="{{p.on}}" style="width: 100%; min-height: 56px; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 8px 0; display: flex; align-items: center; gap: 12px; font-weight: 700; cursor: pointer"><span style="width: 28px; height: 28px; flex: none; border-radius: 14px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 14px">{{p.k}}</span><span class="f1">{{p.t}}</span><span aria-hidden="true">{{p.f}}</span></button>
+<sc-if value="{{p.on}}"><ol style="margin: 0; padding: 0 0 16px 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px"><sc-for list="{{p.r}}" as="r"><li>{{r}}</li></sc-for></ol></sc-if></section></sc-for></sc-if>
+<sc-for list="{{gl.gruppi}}" as="g"><div style="display: flex; flex-direction: column"><h2 style="margin: 8px 0 2px; font-size: 18px; font-weight: 800">{{g.t}}</h2><sc-for list="{{g.voci}}" as="x"><div style="border-bottom: 1px solid var(--line)"><button onClick="{{x.apri}}" aria-expanded="{{x.on}}" style="width: 100%; min-height: 48px; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 6px 0; display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer"><span class="f1">{{x.n}}</span><span aria-hidden="true">{{x.f}}</span></button>
+<sc-if value="{{x.on}}"><div style="display: flex; flex-direction: column; gap: 6px; padding: 0 0 14px; font-size: 14px"><span>{{x.s}}</span><sc-if value="{{x.c}}"><span class="mu">Calcolo: {{x.c}}</span></sc-if><sc-if value="{{x.e}}"><span style="background: var(--card); border-radius: 12px; padding: 10px 12px"><span style="display: block; font-size: 12px; color: var(--mute)">Con i tuoi numeri di oggi</span><strong>{{x.e}}</strong></span></sc-if></div></sc-if></div></sc-for></div></sc-for>
+<sc-if value="{{gl.niente}}"><p style="margin: 0">Nessuna parola trovata. Prova con un termine più corto.</p></sc-if>
+</sc-if>
+<sc-if value="{{is.importa}}">
+<div style="display: flex; gap: 8px; font-size: 13px; font-weight: 700"><sc-for list="{{imp.fasi}}" as="f"><div style="flex: 1; border-top: 4px solid {{f.c}}; padding-top: 6px">{{f.n}}</div></sc-for></div>
+<sc-if value="{{imp.err}}"><div role="status" class="avv"><strong>!</strong> {{imp.err}}</div></sc-if>
+<sc-if value="{{imp.f1}}">
+<sc-if value="{{imp.senza}}"><p class="p14">Prima aggiungi il conto da cui arriva il file.</p><button onClick="{{go.conticat}}" class="b1">Aggiungi un conto</button></sc-if>
+<sc-if value="{{imp.con}}"><h2 class="t2b">Da quale conto arriva il file?</h2><p class="p14m">Poi facciamo insieme quattro controlli. Finché non salvi, non cambia niente.</p>
+<sc-for list="{{imp.conti}}" as="c"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="min-height: 52px; border-radius: 16px; border: 2px solid {{c.bd}}; background: var(--bg); color: inherit; font: inherit; font-weight: 600; text-align: left; padding: 0 16px; cursor: pointer">{{c.n}}</button></sc-for>
+<label class="file" style="min-height: 120px">{{imp.leggo}}<span style="display: block; font-weight: 400; font-size: 13px; color: var(--mute)">Il file resta sul dispositivo</span><input type="file" onChange="{{imp.file}}"></label>
+<p class="nota">Scaricalo dal sito della banca: lista dei movimenti, in formato Excel o CSV.</p></sc-if>
+</sc-if>
+<sc-if value="{{imp.f0}}">
+<h2 class="t2b">Che cosa contengono le colonne?</h2>
+<p class="p14m">È la prima volta che vedo questo formato. Lo chiedo una volta sola, poi lo ricordo per questo conto.</p>
+<sc-for list="{{imp.col}}" as="k"><div class="c6"><strong class="m14">{{k.n}}</strong><usa pezzo="scelte" lista="{{k.v}}"></usa></div></sc-for>
+<div class="sch"><span class="nota">Prima riga del file, letta così</span><sc-for list="{{imp.riga}}" as="x"><div class="rr"><span>{{x.n}}</span><strong class="dx">{{x.v}}</strong></div></sc-for></div>
+<button onClick="{{imp.colOk}}" class="b1">Va bene, continua</button><button onClick="{{imp.altro}}" class="b3">Scegli un altro file</button>
+</sc-if>
+<sc-if value="{{imp.f2}}">
+<div><h2 class="t2b">Che cosa c'è nel file</h2><p class="nota" style="margin-top: 4px">{{imp.testa}}</p></div>
+<div class="sch"><sc-for list="{{imp.conta}}" as="x"><div class="rs"><span>{{x.n}}</span><strong>{{x.v}}</strong></div></sc-for></div>
+<sc-for list="{{imp.big}}" as="x"><section style="border: {{x.bd}}; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px"><div class="rg"><strong>{{x.n}}</strong><strong class="nw" style="color: {{x.c}}">{{x.i}}</strong></div><span class="m14 mu">{{x.d}}</span><span class="eti">È una spesa una volta sola o si ripete?</span><usa pezzo="scelte" lista="{{x.v}}"></usa><sc-if value="{{x.rip}}"><span class="eti">Ogni quanto</span><usa pezzo="scelte" lista="{{x.ogni}}"></usa><span class="eti">Che cos'è</span><usa pezzo="scelte" lista="{{x.tipo}}"></usa></sc-if></section></sc-for>
+<sc-if value="{{imp.tutteUna}}"><button onClick="{{imp.tutteUna}}" class="b3">Le altre {{imp.quanteUna}} sono "una volta sola"</button></sc-if>
+<sc-for list="{{imp.rip}}" as="x"><section style="border: {{x.bd}}; border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px"><div class="rg"><strong>{{x.n}}</strong><strong class="nw" style="color: {{x.c}}">{{x.i}}</strong></div><span class="m14 mu">{{x.d}}</span><span class="eti">{{x.t}}</span><usa pezzo="scelte" lista="{{x.v}}"></usa></section></sc-for>
+<sc-if value="{{imp.conGiro}}"><section class="riq"><h2 class="t3">Spostamenti tra i tuoi conti</h2><p class="nota">Con "Sì" diventano giroconti: non contano come spese né come entrate.</p><usa pezzo="interruttori" lista="{{imp.giro}}"></usa><sc-if value="{{imp.giroAltri}}"><button onClick="{{imp.giroTutti}}" class="b3">Mostra gli altri {{imp.giroAltri}}, tutti su "Sì"</button></sc-if></section></sc-if>
+<sc-if value="{{imp.conSalv}}"><section class="riq"><h2 class="t3">Soldi verso un salvadanaio</h2><p class="nota">{{imp.salvT}} Dove li metto?</p><usa pezzo="scelte" lista="{{imp.salvV}}"></usa></section></sc-if>
+<usa pezzo="interruttori" lista="{{imp.stip}}"></usa>
+<sc-if value="{{imp.conAnte}}"><section class="riq"><h2 class="t3">Movimenti nel file</h2><div class="colo"><sc-for list="{{imp.ante}}" as="x"><div class="riga"><span><strong class="bl s6">{{x.n}}</strong><span class="pic">{{x.d}}</span></span><strong class="nw" style="color: {{x.c}}">{{x.i}}</strong></div></sc-for></div><sc-if value="{{imp.altre}}"><button onClick="{{imp.vedi}}" class="b3">Mostra gli altri {{imp.altre}}</button></sc-if></section></sc-if><sc-if value="{{imp.nienteNuovo}}"><p class="p14">Li conosco già tutti: controllo solo che i totali tornino.</p></sc-if>
+<button onClick="{{imp.avanti}}" class="b1" style="opacity: {{imp.op}}">{{imp.bottone}}</button><button onClick="{{imp.indietro}}" class="b3 sin">Torna indietro</button>
+</sc-if>
+<sc-if value="{{imp.f3}}">
+<div><h2 class="t2b">Spese che possono essere doppie</h2><p class="nota" style="margin-top: 4px">Quelle sicure le unisco da solo. Sui dubbi decidi tu.</p></div>
+<sc-if value="{{imp.conUnite}}"><section class="sch"><strong>✓ Unite da sole</strong><div class="colo"><sc-for list="{{imp.unite}}" as="x"><div class="riga"><span><strong class="bl s6">{{x.n}}</strong><span class="pic">{{x.d}}</span></span><strong class="nw" style="color: {{x.c}}">{{x.i}}</strong></div></sc-for></div><sc-if value="{{imp.quanteUnite}}"><span class="pic">{{imp.quanteUnite}}</span></sc-if></section></sc-if>
+<sc-for list="{{imp.dubbi}}" as="x"><section class="forte" style="border-color: {{x.bd}}"><strong style="font-size: 16px">{{x.t}}</strong><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><div style="background: var(--card); border-radius: 14px; padding: 12px"><span class="pic">Dalla banca</span><div style="font-size: 20px; font-weight: 800; color: {{x.col}}">{{x.bi}}</div><span class="eti" style="font-weight: 400">{{x.bd_}}</span></div><div style="background: var(--card); border-radius: 14px; padding: 12px"><span class="pic">{{x.chi}}</span><div style="font-size: 20px; font-weight: 800; color: {{x.col}}">{{x.ai}}</div><span class="eti" style="font-weight: 400">{{x.ad}}</span></div></div><usa pezzo="scelte" lista="{{x.v}}"></usa><sc-if value="{{x.nota}}"><span class="mu">{{x.nota}}</span></sc-if></section></sc-for>
+<button onClick="{{imp.avanti}}" class="b1" style="opacity: {{imp.op}}">{{imp.bottone}}</button><button onClick="{{imp.indietro}}" class="b3 sin">Torna indietro</button>
+</sc-if>
+<sc-if value="{{imp.f4}}">
+<div><h2 class="t2b">Confronto con la banca</h2><p class="nota" style="margin-top: 4px">{{imp.periodo}}</p></div>
+<section class="sch" style="gap: 0"><div class="riga"><span></span><span style="display: grid; grid-template-columns: 100px 100px; gap: 8px; text-align: right" class="pic"><span>Banca</span><span>App</span></span></div><sc-for list="{{imp.conf}}" as="x"><div class="riga"><span>{{x.n}}</span><span style="display: grid; grid-template-columns: 100px 100px; gap: 8px; text-align: right; font-weight: 700; color: {{x.c}}"><span>{{x.b}}</span><span>{{x.a}}</span></span></div></sc-for><div class="rg" style="padding-top: 12px"><strong>Differenza</strong><strong class="g22" style="color: {{imp.difC}}">{{imp.dif}}</strong></div></section>
+<sc-if value="{{imp.torna}}"><p class="p14">{{imp.torna}}</p></sc-if>
+<sc-for list="{{imp.colpe}}" as="x"><section class="forte" style="border-color: {{x.bd}}"><div class="rg"><strong style="font-size: 16px">{{x.n}}</strong><strong class="nw" style="color: {{x.c}}">{{x.i}}</strong></div><span>{{x.d}}</span><usa pezzo="scelte" lista="{{x.v}}"></usa><sc-if value="{{x.e}}"><span class="mu">{{x.e}}</span></sc-if></section></sc-for>
+<sc-if value="{{imp.tutteAtt}}"><button onClick="{{imp.tutteAtt}}" class="b3">Le altre: la banca non le ha ancora</button></sc-if>
+<button onClick="{{imp.avanti}}" class="b1" style="opacity: {{imp.op}}">{{imp.bottone}}</button><button onClick="{{imp.indietro}}" class="b3 sin">Torna indietro</button>
+</sc-if>
+<sc-if value="{{imp.f5}}">
+<h2 class="t2b">Pronto da salvare</h2>
+<section class="sch" style="gap: 0"><usa pezzo="elenco" lista="{{imp.fine}}"></usa></section>
+<sc-if value="{{imp.conImparato}}"><section class="riq"><h2 class="t3">Che cosa ho imparato</h2><sc-for list="{{imp.imparato}}" as="x"><div class="m14"><strong class="bl">{{x.n}}</strong><span class="mu">{{x.d}}</span></div></sc-for></section></sc-if>
+<sc-if value="{{imp.vecchie}}"><p class="nota">{{imp.vecchie}}</p></sc-if>
+<button onClick="{{imp.salva}}" class="b1">{{imp.salvaN}}</button><button onClick="{{imp.indietro}}" class="b3 sin">Torna indietro</button>
+</sc-if>
+<sc-if value="{{imp.f6}}">
+<h2 class="t2b">✓ {{imp.quanti}}: app e banca dicono la stessa cosa</h2>
+<sc-for list="{{imp.poi}}" as="x"><button onClick="{{x.apri}}" class="b1">{{x.n}}</button></sc-for>
+<sc-if value="{{ve.on}}"><section class="riq" data-modulo="1"><h2 class="t3">Il saldo torna?</h2><usa pezzo="verifica"></usa></section></sc-if>
+<sc-if value="{{nRiv}}"><button onClick="{{vaiRiv}}" class="b1">Rivedi i {{nRiv}} senza categoria</button></sc-if>
+<button onClick="{{imp.altro}}" class="b2">Importa un altro file</button>
+</sc-if>
+</sc-if>
+<sc-if value="{{is.avvio}}">
+<p style="margin: 0; color: var(--mute)">L'app parte vuota. Aggiungi solo quello che usi: puoi cambiare tutto dopo.</p>
+<sc-if value="{{av.prima}}"><sc-if value="{{gh.no}}"><section class="sch"><strong>Usi già l'app su un altro dispositivo?</strong><p class="nota">Collega GitHub: conti, mesi e movimenti arrivano da soli. Non devi riscrivere niente.</p><button onClick="{{go.github}}" class="b3">Collega GitHub</button></section></sc-if></sc-if>
+<h2 class="t2b">1. I tuoi conti</h2>
+<sc-for list="{{avConti}}" as="c"><div style="display: flex; justify-content: space-between; background: var(--card); border-radius: 14px; padding: 12px 14px"><span><strong>{{c.n}}</strong> <span class="mu">{{c.t}}</span></span><span>{{c.s}} €</span></div></sc-for>
+<div data-modulo="1" class="c14"><usa pezzo="campi" lista="{{avCampi}}" n="2"></usa>
+<usa pezzo="scelte" lista="{{avTipi}}"></usa>
+<button onClick="{{avAdd}}" data-invio="1" class="b2">Aggiungi conto</button><p class="nota">Il saldo di oggi è il punto di partenza. Se paghi con più app o carte, aggiungi un conto per ognuna.</p></div>
+<h2 class="t2a">2. Il tuo mese</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><sc-for list="{{av.mesi}}" as="t"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="min-height: 64px; border-radius: 16px; border: 2px solid {{t.bd}}; background: var(--bg); color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{t.n}}</button></sc-for></div>
+<sc-if value="{{av.stip}}"><usa pezzo="campi" lista="{{st.campi}}" n="2"></usa>
+<span class="eti">Se quel giorno cade nel fine settimana</span>
+<usa pezzo="scelte" lista="{{st.regole}}"></usa>
+<sc-if value="{{st.conDate}}"><div class="sch"><strong class="m14">Prossimi stipendi previsti</strong><sc-for list="{{st.prossimi}}" as="x"><div class="rr"><span>{{x.n}}</span><span style="color: var(--mute); text-align: right">{{x.v}}</span></div></sc-for></div></sc-if>
+<div role="status" class="avv">{{st.mese}}</div>
+<p class="nota">Sono previsioni. Quando registri lo stipendio vero, la sua data apre il mese nuovo.</p></sc-if><sc-if value="{{av.cal}}"><p class="p14m">Ogni mese va dal giorno 1 all'ultimo giorno.</p></sc-if>
+<h2 class="t2a">3. Soglie e risparmio</h2>
+<usa pezzo="campi" lista="{{av.entrate}}" n="1"></usa>
+<sc-for list="{{av.quote}}" as="q"><div style="display: flex; align-items: center; gap: 10px"><span class="f1"><strong style="display: block; font-size: 14px">{{q.n}}</strong><span class="pic">{{q.d}}</span></span><label style="display: flex; align-items: center; width: 92px; flex: none; height: 44px; box-sizing: border-box; border: 1px solid var(--mute); border-radius: 14px; padding: 0 10px; gap: 4px"><input aria-label="Percentuale per {{q.n}}" value="{{q.v}}" onChange="{{q.set}}" inputmode="decimal" style="flex: 1; min-width: 0; width: 100%; height: 40px; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; font-weight: 700; padding: 0"><span class="mu">%</span></label><strong style="width: 92px; flex: none; text-align: right; font-size: 14px">{{q.e}}</strong></div></sc-for>
+<p role="status" class="p14m">{{av.nota}}</p>
+<h2 class="t2a">4. Telefono e PC insieme</h2>
+<p class="p14m">Senza GitHub i dati restano solo su questo dispositivo.</p>
+<sc-if value="{{gh.no}}"><button onClick="{{go.github}}" class="b2">Collega GitHub con la guida</button></sc-if><sc-if value="{{gh.on}}"><p class="p14">✓ GitHub: {{gh.stato}}</p></sc-if>
+<button onClick="{{av.inizia}}" class="b1">{{av.bottone}}</button>
+</sc-if>
+<sc-if value="{{is.calendario}}">
+<section class="riq">
+<div style="display: flex; align-items: center; justify-content: space-between"><button onClick="{{cal.prima}}" aria-label="Mese precedente" class="bx">‹</button><h2 class="t2">{{cal.titolo}}</h2><button onClick="{{cal.dopo}}" aria-label="Mese successivo" class="bx">›</button></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 12px; color: var(--mute)"><span>lun</span><span>mar</span><span>mer</span><span>gio</span><span>ven</span><span>sab</span><span>dom</span></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px"><sc-for list="{{cal.celle}}" as="c"><button onClick="{{c.pick}}" aria-label="{{c.et}}" aria-pressed="{{c.on}}" style="height: 54px; min-width: 0; border-radius: 10px; border: 2px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font: inherit; padding: 3px 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; cursor: pointer; visibility: {{c.vis}}"><span style="font-size: 13px; font-weight: 700">{{c.g}}</span><span style="font-size: 11px; line-height: 1.1">{{c.s}}</span></button></sc-for></div>
+<p class="nota">Il numero piccolo è la spesa del giorno in euro. Il punto ● è un'uscita prevista. Oggi ha il bordo colorato.</p>
+</section>
+<section class="sch"><div style="display: flex; justify-content: space-between; align-items: baseline; gap: 10px"><h2 class="t3">{{cal.giorno}}</h2><strong>{{cal.tot}}</strong></div>
+<sc-for list="{{cal.righe}}" as="x"><div class="rr"><span>{{x.n}}<span class="blp">{{x.d}}</span></span><strong class="nw">{{x.v}}</strong></div></sc-for>
+<sc-if value="{{cal.vuoto}}"><p class="nota">Nessun movimento in questo giorno.</p></sc-if>
+</section>
+</sc-if>
+<sc-if value="{{is.ricorr}}">
+<section class="sch"><span class="s6">Spese fisse</span><div style="font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">{{ri.tot}} €</div><p class="nota">In media al mese, con le rate e la parte mensile di quelle che paghi ogni 2, 3, 6 o 12 mesi.</p></section>
+<sc-for list="{{ri.prop}}" as="x"><section role="status" class="forte"><span><strong>Sembra una spesa che si ripete.</strong> {{x.n}}. {{x.d}}</span><div class="bot"><button onClick="{{x.si}}" class="b3">Aggiungi</button><button onClick="{{x.no}}" class="b3">Ignora</button></div></section></sc-for>
+<section class="riq"><h2 class="t2">Ricorrenze</h2>
+<p class="nota">Tocca una riga per cambiarla o per registrare il pagamento.</p><sc-for list="{{ri.lista}}" as="x"><button onClick="{{x.apri}}" style="min-height: 60px; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; padding: 0 0 10px; display: flex; align-items: center; gap: 10px; cursor: pointer"><span class="f0"><strong class="bl">{{x.n}}</strong><span class="blp">{{x.d}}</span><span class="blp">{{x.q}}</span></span><strong class="nw" style="color: {{x.col}}">{{x.i}} €</strong><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none"><path d="M9 5l7 7-7 7"></path></svg></button></sc-for><sc-if value="{{ri.niente}}"><p class="nota">Nessuna ricorrenza. Aggiungi affitto e abbonamenti: entrano nella previsione. Le rate stanno in Finanziamenti.</p></sc-if>
+</section>
+<sc-if value="{{ri.conFinite}}"><section class="riq"><h2 class="t2">Finite</h2><sc-for list="{{ri.finite}}" as="x"><button onClick="{{x.apri}}" class="voceb"><span><strong class="bl">{{x.n}}</strong><span class="blp">{{x.d}}</span></span><span aria-hidden="true">›</span></button></sc-for></section></sc-if>
+<section class="riq" data-modulo="1"><h2 class="t2">Aggiungi una ricorrenza</h2>
+<usa pezzo="scelte" lista="{{ri.tipi}}"></usa>
+<usa pezzo="campi" lista="{{ri.campi}}" n="2"></usa>
+<span class="eti">Ogni quanto si paga</span>
+<usa pezzo="scelte" lista="{{ri.freq}}"></usa>
+<span class="eti">Conto</span>
+<usa pezzo="scelte" lista="{{ri.conti}}"></usa>
+<sc-if value="{{ri.spesa}}"><span class="eti">Categoria</span>
+<usa pezzo="scelte" lista="{{ri.cats}}"></usa></sc-if>
+<sc-if value="{{ri.spesa}}"><span class="eti">Chi paga</span><usa pezzo="scelte" lista="{{ri.chi}}"></usa><p class="nota">{{ri.chiN}}</p><span class="eti">Che cos'è</span><usa pezzo="scelte" lista="{{ri.genere}}"></usa></sc-if>
+<usa pezzo="interruttori" lista="{{ri.varia}}"></usa>
+<button onClick="{{ri.add}}" data-invio="1" class="b1">Aggiungi ricorrenza</button>
+</section>
+<section class="riq"><h2 class="t2">Scadenze</h2>
+<p class="nota">Date da ricordare. L'app te le mostra in Home prima del giorno, secondo il preavviso.</p>
+<sc-for list="{{ri.sca}}" as="x"><div class="voc"><span class="f0"><strong class="bl">{{x.n}}</strong><span class="pic">{{x.d}}</span></span><strong style="white-space: nowrap; font-size: 14px">{{x.tra}}</strong><button onClick="{{x.via}}" aria-label="Elimina {{x.n}}" class="bx">✕</button></div></sc-for>
+<usa pezzo="campi" lista="{{ri.campiS}}" n="2"></usa>
+<button onClick="{{ri.addS}}" class="b2">Aggiungi scadenza</button>
+</section>
+</sc-if>
+<sc-if value="{{is.conticat}}">
+<usa pezzo="scelte" lista="{{cn.schede}}"></usa>
+<sc-if value="{{cn.s1}}">
+<section class="riq"><h2 class="t2">I tuoi conti</h2>
+<p class="nota">Spegni un conto per toglierlo dal saldo. I suoi movimenti restano.</p>
+<sc-for list="{{cn.conti}}" as="x"><div class="c6"><usa pezzo="interruttori" lista="{{x.sw}}"></usa><sc-if value="{{x.no}}"><button onClick="{{x.mod}}" class="b3" style="align-self: flex-start">Modifica</button></sc-if><sc-if value="{{x.ap}}"><div class="sch2" data-modulo="1"><usa pezzo="campi" lista="{{x.campi}}" n="2"></usa><usa pezzo="scelte" lista="{{x.tipi}}"></usa><p class="nota">Il saldo di oggi parte dal saldo di partenza e somma i movimenti da quella data.</p><button onClick="{{x.salva}}" data-invio="1" class="b1">Salva</button><div style="display: flex; flex-wrap: wrap; gap: 8px"><button onClick="{{x.chiudi}}" class="b3">Lascia stare</button><button onClick="{{x.via}}" class="b3">Elimina</button></div></div></sc-if></div></sc-for><sc-if value="{{cn.niente}}"><p class="p14">Nessun conto.</p></sc-if>
+<sc-if value="{{cn.nuovoNo}}"><button onClick="{{cn.nuovo}}" class="b2">+ Aggiungi conto</button></sc-if><sc-if value="{{cn.nuovoOn}}"><usa pezzo="campi" lista="{{avCampi}}" n="2"></usa><usa pezzo="scelte" lista="{{avTipi}}"></usa><button onClick="{{avAdd}}" class="b1">Salva il conto</button><button onClick="{{cn.nuovo}}" class="b3">Lascia stare</button></sc-if>
+</section></sc-if>
+<sc-if value="{{cn.s2}}">
+<section class="sch"><span class="s6">Budget delle spese quotidiane</span><div class="num">{{cn.budget}} €</div><p class="nota">È la somma delle quote con "Spesa quotidiana" accesa, tolta la parte fissa: solo questa entra nel ritmo. Tutte le quote insieme fanno {{cn.totQ}} €.</p></section>
+<sc-for list="{{cn.cat}}" as="q"><section style="border: 1px solid var(--line); border-radius: 20px; padding: 14px 18px; display: flex; flex-direction: column; gap: 8px">
+<usa pezzo="campi" lista="{{q.campi}}" n="2"></usa>
+<sc-if value="{{q.conBarra}}"><usa pezzo="barra" lista="{{q.barra}}" h="40"></usa></sc-if><sc-if value="{{q.nota}}"><p class="nota">{{q.nota}}</p></sc-if><sc-if value="{{q.manca}}"><div class="avv" style="border-color: var(--ros)">{{q.manca}}</div></sc-if>
+<sc-if value="{{q.on}}"><usa pezzo="scelte" lista="{{q.gr}}"></usa></sc-if>
+<usa pezzo="interruttori" lista="{{q.int}}"></usa>
+<sc-if value="{{q.conTetto}}"><usa pezzo="campi" lista="{{q.tetto}}" n="1"></usa></sc-if>
+</section></sc-for>
+<sc-if value="{{cn.ncNo}}"><button onClick="{{cn.ncApri}}" class="b2">+ Aggiungi categoria</button></sc-if><sc-if value="{{cn.ncOn}}"><section class="riq" data-modulo="1"><usa pezzo="campi" lista="{{cn.ncCampi}}" n="1"></usa><button onClick="{{cn.ncAdd}}" data-invio="1" class="b1">Salva la categoria</button><button onClick="{{cn.ncChiudi}}" class="b3">Lascia stare</button></section></sc-if></sc-if>
+<sc-if value="{{cn.s3}}">
+<section class="riq"><h2 class="t2">Regole imparate</h2>
+<p class="nota">Quando confermi o cambi una categoria, l'app crea una regola e la usa al movimento successivo.</p>
+<sc-for list="{{cn.reg}}" as="x"><div class="voc"><span class="f0"><strong class="bl">"{{x.t}}" → {{x.c}}</strong><span class="pic">{{x.k}}</span></span><button onClick="{{x.via}}" aria-label="Elimina la regola {{x.t}}" class="bx">✕</button></div></sc-for><sc-if value="{{cn.nienteReg}}"><p class="nota">Ancora nessuna regola.</p></sc-if>
+</section>
+<section class="riq" data-modulo="1"><h2 class="t2">Aggiungi una regola</h2>
+<usa pezzo="campi" lista="{{cn.regCampi}}" n="1"></usa>
+<usa pezzo="scelte" lista="{{cn.regCat}}"></usa>
+<button onClick="{{cn.regAdd}}" data-invio="1" class="b1">Aggiungi regola</button>
+</section></sc-if>
+</sc-if>
+<sc-if value="{{is.imposta}}">
+<section class="riq"><h2 class="t2">Quote e spese grosse</h2><span class="eti">Se arriva una seconda entrata, le quote</span><usa pezzo="scelte" lista="{{ip.modo}}"></usa><p class="nota">{{ip.modoN}}</p><usa pezzo="campi" lista="{{ip.sog}}" n="2"></usa><p class="nota">{{ip.sogN}}</p></section>
+<section class="riq"><h2 class="t2">Avvisi</h2>
+<usa pezzo="campi" lista="{{ip.campi}}" n="2"></usa>
+<p class="nota">Più il valore è basso, prima arriva l'avviso.</p>
+</section>
+<section class="riq"><h2 class="t2">Password dell'app</h2>
+<sc-if value="{{pwd.no}}"><p class="p14">Questo dispositivo non può cifrare i dati: la password non è attiva.</p></sc-if>
+<sc-if value="{{pwd.si}}"><p class="nota">I dati e la chiave di GitHub sono cifrati su questo dispositivo. Ogni dispositivo ha la sua password.</p>
+<span class="eti">Blocca da sola dopo</span>
+<usa pezzo="scelte" lista="{{pwd.tempi}}"></usa>
+<button onClick="{{pwd.blocca}}" class="b2">Blocca adesso</button>
+<sc-if value="{{pwd.off}}"><button onClick="{{pwd.apri}}" class="b3">Cambia la password</button></sc-if>
+<sc-if value="{{pwd.on}}"><div class="c14" data-modulo="1"><usa pezzo="campi" lista="{{pwd.campi}}" n="1"></usa><button onClick="{{pwd.vedi}}" class="bt" style="align-self: flex-start">{{pwd.vediNome}}</button><sc-if value="{{pwd.err}}"><div role="alert" class="avv"><strong>!</strong> {{pwd.err}}</div></sc-if><button onClick="{{pwd.salva}}" data-invio="1" class="b1">{{pwd.bottone}}</button><button onClick="{{pwd.chiudi}}" class="b3">Lascia stare</button></div></sc-if></sc-if>
+</section>
+<section class="riq2"><h2 class="t2">Il tuo stipendio</h2><usa pezzo="campi" lista="{{st.campi}}" n="2"></usa>
+<span class="eti">Se quel giorno cade nel fine settimana</span>
+<usa pezzo="scelte" lista="{{st.regole}}"></usa>
+<sc-if value="{{st.conDate}}"><div class="sch"><strong class="m14">Prossimi stipendi previsti</strong><sc-for list="{{st.prossimi}}" as="x"><div class="rr"><span>{{x.n}}</span><span style="color: var(--mute); text-align: right">{{x.v}}</span></div></sc-for></div></sc-if>
+<div role="status" class="avv">{{st.mese}}</div>
+<p class="nota">Sono previsioni. Quando registri lo stipendio vero, la sua data apre il mese nuovo.</p></section>
+<section class="riq"><h2 class="t2">Forme di finanziamento</h2><p class="nota">Accendi solo quelle che usi. Le altre non compaiono quando ne aggiungi uno.</p><sc-for list="{{ip.forme}}" as="g"><div class="c6"><span class="eti">{{g.n}}</span><usa pezzo="scelte" lista="{{g.v}}"></usa></div></sc-for></section>
+<section class="riq"><h2 class="t2">Notifiche sul telefono</h2>
+<p class="nota">{{nt.nota}}</p>
+<usa pezzo="interruttori" lista="{{nt.voci}}"></usa>
+<div style="background: var(--card); border-radius: 16px; padding: 12px 14px"><span style="display: block; font-size: 12px; color: var(--mute)">Esempio di notifica</span><span class="m14">{{nt.esempio}}</span></div>
+<button onClick="{{nt.guida}}" class="b3">Come si attivano: passo 4 della guida</button>
+</section>
+<section class="riq"><h2 class="t2">Funzioni</h2>
+<p class="nota">Spegni quello che non usi o che non funziona bene. I dati restano salvati.</p>
+<usa pezzo="interruttori" lista="{{ip.fun}}"></usa>
+</section>
+<section class="riq"><h2 class="t2">Questo dispositivo</h2>
+<usa pezzo="campi" lista="{{ip.disp}}" n="1"></usa>
+<p class="nota">Il nome compare accanto a ogni salvataggio su GitHub.</p>
+<button onClick="{{cambiaTema}}" class="b2">{{temaNome}}</button>
+<sc-if value="{{ca.no}}"><button onClick="{{ca.chiedi}}" class="b3">Cancella i dati da questo dispositivo</button></sc-if><sc-if value="{{ca.on}}"><div role="status" class="avv"><strong>! Vuoi cancellare i dati da qui?</strong> {{ca.nota}}</div><button onClick="{{ca.si}}" class="b2">Sì, cancella</button><button onClick="{{ca.annulla}}" class="b1">No, tienili</button></sc-if>
+</section>
+<p class="nota">Versione dell'app: {{VERSIONE}} · Formato dei dati: {{FORMATO}}</p>
+</sc-if>
+<sc-if value="{{is.prove}}">
+<sc-if value="{{pr.attiva}}"><section class="sch"><span class="pic">Prova in corso · giorno {{pr.g}} di {{pr.n}}</span><h2 style="margin: 0; font-size: 20px; line-height: 1.2; font-weight: 800">{{pr.ipo}}</h2>
+<div role="img" aria-label="Avanzamento della prova" style="height: 10px; border-radius: 5px; background: var(--line)"><div style="height: 10px; border-radius: 5px; background: var(--ink); width: {{pr.p}}%"></div></div>
+<sc-for list="{{pr.righe}}" as="x"><div class="rr"><span>{{x.n}}</span><strong class="nw">{{x.v}}</strong></div></sc-for>
+<div class="s7">{{pr.esito}}</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px"><button onClick="{{pr.tengo}}" class="b2">Tengo la regola</button><button onClick="{{pr.lascio}}" class="b2">La lascio</button></div>
+</section></sc-if>
+<sc-if value="{{pr.nuova}}"><section class="riq"><h2 class="t2">Nuova prova</h2>
+<p class="nota">Scegli una regola di spesa, provala per qualche settimana e guarda se cambia qualcosa.</p>
+<usa pezzo="campi" lista="{{pr.campi}}" n="1"></usa>
+<span class="eti">Su quale categoria</span>
+<usa pezzo="scelte" lista="{{pr.cat}}"></usa>
+<span class="eti">Per quanto tempo</span>
+<usa pezzo="scelte" lista="{{pr.dur}}"></usa>
+<usa pezzo="campi" lista="{{pr.campi2}}" n="1"></usa>
+<button onClick="{{pr.avvia}}" class="b1">Inizia la prova</button>
+</section></sc-if>
+<section class="riq"><h2 class="t2">Prove finite</h2><sc-if value="{{pr.nienteFine}}"><p class="nota">Nessuna prova finita.</p></sc-if>
+<sc-for list="{{pr.fine}}" as="x"><div class="m14"><strong class="bl">{{x.n}}</strong><span class="mu">{{x.d}}</span></div></sc-for>
+</section>
+</sc-if>
+<sc-if value="{{is.paga}}">
+<section class="sch"><span class="s6">Conguaglio stimato {{pg.anno}}</span><div style="font-size: 36px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">{{pg.cong}} €</div><strong>{{pg.verso}}</strong>
+<sc-for list="{{pg.righe}}" as="x"><div class="rr"><span>{{x.n}}</span><strong class="nw">{{x.v}}</strong></div></sc-for>
+<p class="nota">Solo IRPEF. Addizionali regionali e comunali escluse. È una stima: il calcolo ufficiale lo fa il datore di lavoro.</p>
+<sc-if value="{{pg.vuoto}}"><p class="p14">Aggiungi l'ultima busta paga per vedere la stima.</p></sc-if><sc-if value="{{pg.vecchie}}"><p class="p14"><strong>!</strong> {{pg.vecchie}}</p></sc-if><sc-if value="{{pg.basso}}"><p class="p14"><strong>! Reddito sotto 20.000 €.</strong> Ci sono altri bonus che l'app non calcola: la stima non è affidabile.</p></sc-if>
+</section>
+<section class="riq"><h2 class="t2">Che cosa manca nell'anno</h2>
+<span class="eti">Il tuo contratto prevede</span>
+<usa pezzo="scelte" lista="{{pg.mens}}"></usa>
+<usa pezzo="campi" lista="{{pg.manca}}" n="2"></usa>
+<p class="nota">L'app li calcola dall'ultima busta. Correggili se quest'anno hai lavorato solo alcuni mesi.</p>
+</section>
+<section class="riq"><h2 class="t2">Le tue buste</h2>
+<sc-for list="{{pg.lista}}" as="x"><div class="voc"><span class="f0"><strong class="bl">{{x.n}}</strong><span class="pic">{{x.d}}</span></span><strong class="nw">{{x.i}} €</strong><button onClick="{{x.via}}" aria-label="Elimina {{x.n}}" class="bx">✕</button></div></sc-for>
+<button onClick="{{pg.nuova}}" class="b1">+ Aggiungi busta paga</button>
+</section>
+</sc-if>
+<sc-if value="{{is.busta}}">
+<section class="riq"><h2 class="t2">1. Quale busta</h2>
+<usa pezzo="campi" lista="{{bp.quale}}" n="1"></usa>
+<usa pezzo="scelte" lista="{{bp.tipi}}"></usa>
+<p class="nota">Il mese è quello scritto sul cedolino. La data di accredito decide l'anno fiscale: una paga incassata entro il 12 gennaio conta nell'anno prima.</p>
+</section>
+<section class="riq"><h2 class="t2">2. Dati del mese</h2>
+<usa pezzo="campi" lista="{{bp.mese}}" n="2"></usa>
+<div role="status" style="border: 2px solid var(--ink); border-radius: 14px; padding: 12px; font-size: 14px">{{bp.check}}</div>
+</section>
+<section class="riq"><h2 class="t2">3. Da inizio anno</h2>
+<p class="nota">Sul cedolino si chiamano "progressivi" e di solito stanno in fondo. Con questi basta l'ultima busta: non serve inserire i mesi vecchi.</p>
+<usa pezzo="campi" lista="{{bp.prog}}" n="2"></usa>
+</section>
+<section class="riq"><h2 class="t2">4. Facoltativi</h2>
+<p class="nota">Non cambiano la stima. Servono solo per tenerne traccia.</p>
+<usa pezzo="campi" lista="{{bp.facol}}" n="2"></usa>
+</section>
+<button onClick="{{bp.salva}}" class="b1">Salva busta paga</button>
+<p class="nota">Non servono: nome, codice fiscale, matricola, IBAN, nome dell'azienda.</p>
+</sc-if>
+<sc-if value="{{is.stip}}">
+<div><span class="s6">Potenza di spesa</span><div class="gran">{{sp.pot}} €</div><span class="m14 mu">Quanto puoi spendere dal {{me.dal}} al {{me.al}}</span></div>
+<sc-if value="{{sp.senzaStip}}"><section class="forte"><strong style="font-size: 16px">Manca lo stipendio</strong><span>Registralo con "+ Nuovo movimento", oppure scrivi le entrate di un mese normale.</span><button onClick="{{sp.scriviE}}" class="b3 sin">Scrivi le entrate</button></section></sc-if>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><div style="background: var(--card); border-radius: 16px; padding: 12px 16px"><span class="pic">Alla settimana</span><div class="g22">{{sp.sett}} €</div></div><div style="background: var(--card); border-radius: 16px; padding: 12px 16px"><span class="pic">Al giorno</span><div class="g22">{{sp.giorno}} €</div></div></div>
+<sc-if value="{{sp.conStip}}"><section class="riq"><h2 class="t2">Come si divide lo stipendio</h2><usa pezzo="barra" lista="{{sp.barra}}" h="56"></usa><usa pezzo="elenco" lista="{{sp.righe}}"></usa><div class="rg" style="font-size: 16px"><strong>Potenza di spesa</strong><strong class="nw">{{sp.pot}} €</strong></div>
+<sc-if value="{{sp.resta}}"><div class="avv">Dalla seconda entrata restano <strong>{{sp.resta}} €</strong>. Li decidi a fine mese.</div></sc-if></section></sc-if>
+<section class="riq"><h2 class="t2">Come la puoi usare</h2><sc-if value="{{sp.conUso}}"><usa pezzo="barra" lista="{{sp.uso}}" h="56"></usa><usa pezzo="elenco" lista="{{sp.quote}}"></usa></sc-if><div role="status" class="avv" style="border-color: {{sp.bd}}">{{sp.esito}}</div><button onClick="{{sp.cambia}}" class="b3 sin">Cambia le quote</button></section>
+<section class="riq"><h2 class="t2">Entrate del mese</h2><usa pezzo="elenco" lista="{{sp.entrate}}"></usa><sc-if value="{{sp.nienteE}}"><p class="p14m">Nessuna entrata registrata in questo mese.</p></sc-if><p class="nota">Una seconda entrata conta solo quando la segni. L'app non la prevede.</p><button onClick="{{sp.aggiungi}}" class="b2">+ Aggiungi una seconda entrata</button></section>
+<sc-if value="{{rs.conAttesa}}"><button onClick="{{rs.apri}}" class="voce"><span><strong class="bl">{{rs.titolo}}</strong><span class="blp">{{rs.stato}}</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none"><path d="M9 5l7 7-7 7"></path></svg></button></sc-if><sc-if value="{{rs.niente}}"><div class="sch"><strong>{{rs.titolo}}</strong><span class="pic">{{rs.stato}}: ti chiedo dove mettere i soldi avanzati.</span></div></sc-if>
+</sc-if>
+<sc-if value="{{is.reso}}">
+<sc-if value="{{rs.niente}}"><p class="p14m">Il primo resoconto arriva con il prossimo stipendio.</p></sc-if>
+<sc-if value="{{rs.aperto}}">
+<section class="sch2"><h2 class="t3">{{rs.titoloA}}</h2><div class="colo"><sc-for list="{{rs.quote}}" as="x"><div class="riga"><span><strong class="bl s6">{{x.n}}</strong><span class="pic">{{x.d}}</span></span><strong class="nw" style="color: {{x.c}}">{{x.v}}</strong></div></sc-for></div></section>
+<sc-for list="{{rs.dom}}" as="q"><section class="riq"><div class="pa"><span class="punto">{{q.k}}</span><h2 class="t3 f1">{{q.t}}</h2></div><usa pezzo="scelte" lista="{{q.v}}"></usa></section></sc-for>
+<sc-if value="{{rs.poco}}"><p class="p14m">{{rs.poco}}</p></sc-if>
+<section class="riq"><sc-if value="{{rs.conDec}}"><div class="pa"><span class="punto">{{rs.kDec}}</span><h2 class="t3 f1">{{rs.tDec}}</h2></div></sc-if><usa pezzo="elenco" lista="{{rs.conto}}"></usa><div class="rg"><strong>Resta da decidere</strong><strong style="font-size: 20px" class="nw">{{rs.resta}} €</strong></div>
+<sc-if value="{{rs.conDec}}"><usa pezzo="campi" lista="{{rs.campi}}" n="2"></usa><usa pezzo="scelte" lista="{{rs.rapidi}}"></usa></sc-if>
+<sc-if value="{{rs.conDove}}"><sc-if value="{{rs.conSalv}}"><span class="eti">In quale salvadanaio</span><usa pezzo="scelte" lista="{{rs.salv}}"></usa><sc-if value="{{rs.conDoveS}}"><span class="eti">Dove tieni i risparmi</span><usa pezzo="scelte" lista="{{rs.dove}}"></usa></sc-if><sc-if value="{{rs.conQuale}}"><span class="eti">Da quale conto li sposti</span><usa pezzo="scelte" lista="{{rs.daQuale}}"></usa></sc-if></sc-if><sc-if value="{{rs.senzaSalv}}"><p class="nota">Per metterli via serve un salvadanaio.</p><button onClick="{{go.risparmi}}" class="b3 sin">Crea un salvadanaio</button></sc-if></sc-if></section>
+<section class="sch2"><h2 class="t3">Dopo le tue risposte</h2><div><span class="pic">Disponibile, senza contare lo stipendio nuovo</span><div class="num">{{rs.disp}} €</div></div><usa pezzo="barra" lista="{{rs.barra}}" h="56"></usa><p class="p14">{{rs.nota}}</p></section>
+<button onClick="{{rs.salva}}" class="b1">{{rs.bottone}}</button>
+</sc-if>
+<sc-if value="{{rs.chiuso}}">
+<section role="status" class="sch2"><h2 class="t2">{{rs.finito}}</h2><p class="p14">{{rs.fine}}</p><usa pezzo="elenco" lista="{{rs.dopoR}}"></usa></section>
+<section class="riq"><h2 class="t3">Perché i fondi hanno un tetto</h2><p class="p14">Le categorie essenziali tengono da sole quello che avanza. Quando un fondo arriva a una quota mensile è pieno, e da lì in poi l'app ti chiede dove mettere il resto.</p><sc-for list="{{rs.tetti}}" as="s"><div style="display: flex; flex-direction: column; gap: 5px; font-size: 14px"><div class="rg"><span>{{s.n}}</span><span class="mu">{{s.v}}</span></div><span class="prog"><span style="width: {{s.p}}%"></span></span></div></sc-for></section>
+<button onClick="{{rs.modifica}}" class="b2">Cambia le risposte</button><button onClick="{{go.home}}" class="b1">Torna in Home</button>
+</sc-if>
+</sc-if>
+<sc-if value="{{is.finanz}}">
+<section class="sch"><span class="s6">Pesano ogni mese</span><div class="g34">{{fi.tot}} €</div><p class="nota">Rate del mese più i soldi da mettere via per le maxi rate.</p></section>
+<sc-for list="{{fi.lista}}" as="x"><button onClick="{{x.apri}}" style="border: 1px solid var(--line); border-radius: 20px; background: var(--bg); color: inherit; font: inherit; text-align: left; padding: 18px; display: flex; flex-direction: column; gap: 10px; cursor: pointer"><span class="rcg"><span><strong class="bl" style="font-size: 17px">{{x.n}}</strong><span class="pic">{{x.d}}</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none"><path d="M9 5l7 7-7 7"></path></svg></span><span class="prog" style="height: 10px"><span style="height: 10px; width: {{x.p}}%"></span></span><span class="rr"><span>{{x.pag}}</span><strong class="nw">{{x.i}} € al mese</strong></span><span class="m14 mu">{{x.pross}}</span></button></sc-for>
+<sc-if value="{{fi.vuoto}}"><p class="p14m">Nessun finanziamento. Aggiungi un prestito, un mutuo, un leasing o un acquisto a rate: l'app segna le rate e, se c'è, ti prepara alla maxi rata.</p></sc-if>
+<button onClick="{{fi.nuovo}}" class="b1">+ Nuovo finanziamento</button><button onClick="{{fi.forme}}" class="b3 sin">Scegli quali forme mostrare</button>
+</sc-if>
+<sc-if value="{{is.finnuovo}}">
+<section class="riq"><div class="pa"><span class="punto">1</span><h2 class="t2 f1">Che cosa finanzi</h2></div><usa pezzo="scelte" lista="{{nf.cat}}"></usa></section>
+<section class="riq"><div class="pa"><span class="punto">2</span><h2 class="t2 f1">In che forma</h2></div><usa pezzo="scelte" lista="{{nf.forme}}"></usa><p class="p14m">{{nf.des}}</p></section>
+<section class="riq"><div class="pa"><span class="punto">3</span><h2 class="t2 f1">I dati</h2></div><usa pezzo="campi" lista="{{nf.nome}}" n="1"></usa><usa pezzo="campi" lista="{{nf.campi}}" n="2"></usa>
+<sc-if value="{{nf.conConti}}"><span class="eti">Da quale conto esce</span><usa pezzo="scelte" lista="{{nf.conti}}"></usa></sc-if><sc-if value="{{nf.conCat}}"><span class="eti">In quale categoria conta</span><usa pezzo="scelte" lista="{{nf.cats}}"></usa></sc-if>
+<sc-for list="{{nf.opz}}" as="o"><div style="border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 12px"><usa pezzo="interruttori" lista="{{o.sw}}"></usa><sc-if value="{{o.conCampi}}"><usa pezzo="campi" lista="{{o.campi}}" n="2"></usa></sc-if><sc-if value="{{o.conFine}}"><span class="eti">Che cosa fai alla fine</span><usa pezzo="scelte" lista="{{o.fine}}"></usa></sc-if><sc-if value="{{o.conDove}}"><span class="eti">Dove sono i soldi già messi da parte</span><usa pezzo="scelte" lista="{{o.dove}}"></usa><p class="nota">{{o.nota}}</p></sc-if></div></sc-for></section>
+<sc-if value="{{nf.conRate}}"><section class="riq"><div class="pa"><span class="punto">4</span><h2 class="t2 f1">Elenco delle rate</h2></div><usa pezzo="scelte" lista="{{nf.elenco}}"></usa><p class="p14m">{{nf.elencoNota}}</p><sc-if value="{{nf.excel}}"><button onClick="{{nf.apriExcel}}" class="b2">Scegli il file Excel o CSV</button></sc-if></section></sc-if>
+<section class="sch2"><div class="rg"><h2 class="t3">Pesa ogni mese</h2><strong class="g22">{{nf.pesa}} €</strong></div><sc-if value="{{nf.conBarra}}"><usa pezzo="barra" lista="{{nf.barra}}" h="50"></usa></sc-if><usa pezzo="elenco" lista="{{nf.righe}}"></usa><p class="nota">{{nf.nota}}</p></section>
+<button onClick="{{nf.salva}}" class="b1">Salva il finanziamento</button>
+</sc-if>
+<sc-if value="{{is.fin}}">
+<sc-if value="{{fd.si}}"><section class="sch2"><span class="pic">{{fd.forma}}</span><div class="rg"><h2 class="t2">{{fd.n}}</h2><strong class="nw" style="font-size: 20px">{{fd.pesa}} € al mese</strong></div><sc-if value="{{fd.conBarra}}"><usa pezzo="barra" lista="{{fd.barra}}" h="50"></usa></sc-if><sc-if value="{{fd.conLinea}}"><usa pezzo="barra" lista="{{fd.linea}}" h="34"></usa></sc-if><div class="rs pic"><span>{{fd.da}}</span><span>{{fd.a}}</span></div><usa pezzo="elenco" lista="{{fd.righe}}"></usa></section>
+<sc-if value="{{fd.rev}}"><section class="riq"><h2 class="t2">Il debito cambia</h2><usa pezzo="campi" lista="{{fd.debito}}" n="2"></usa><p class="nota">Ogni rata pagata lo abbassa. Se usi ancora la carta, scrivi qui il debito nuovo.</p></section></sc-if>
+<sc-if value="{{fd.maxi}}"><section class="riq"><div class="rg"><h2 class="t3">{{fd.maxiN}}</h2><strong class="nw">{{fd.maxiI}} €</strong></div><p class="p14">{{fd.maxiD}}</p><sc-if value="{{fd.conFine}}"><span class="eti">Che cosa fai alla fine</span><usa pezzo="scelte" lista="{{fd.fine}}"></usa></sc-if><sc-if value="{{fd.salv}}"><button onClick="{{fd.apriSalv}}" class="voce" style="border-radius: 14px"><span><strong class="bl">Già messi da parte: {{fd.gia}} €</strong><span class="blp">{{fd.dove}}</span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none"><path d="M9 5l7 7-7 7"></path></svg></button></sc-if></section></sc-if>
+<sc-if value="{{fd.registra}}"><button onClick="{{fd.registra}}" class="b2">Registra la prossima rata</button></sc-if>
+<sc-if value="{{fd.conRate}}"><section class="riq"><div class="rcg"><h2 class="t2">Elenco delle rate</h2><button onClick="{{fd.excel}}" class="b3">Da Excel</button></div><p class="nota">Tocca il cerchio per segnare una rata pagata. Tocca la riga per cambiarla, anche se è già pagata. Le rate trovate nel file della banca si segnano da sole.</p>
+<sc-if value="{{fd.conPag}}"><button onClick="{{fd.mostraP}}" aria-expanded="{{fd.vediP}}" class="b3">{{fd.nomeP}}</button></sc-if>
+<div class="colo"><sc-for list="{{fd.rate}}" as="r"><div style="display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line)"><button onClick="{{r.segna}}" aria-pressed="{{r.p}}" aria-label="{{r.et}}" style="width: 44px; height: 52px; flex: none; margin-left: -9px; border: 0; background: none; color: inherit; cursor: pointer; display: grid; place-items: center; padding: 0"><span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 13px; border: 2px solid {{r.bd}}; background: {{r.bg}}; color: var(--bg); display: grid; place-items: center; font-size: 14px; font-weight: 800; line-height: 1">{{r.s}}</span></button><button onClick="{{r.apri}}" style="flex: 1; min-width: 0; min-height: 52px; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 6px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer"><span><span class="bl s6">{{r.n}}</span><span style="display: block; font-size: 13px; color: {{r.c}}">{{r.d}}</span></span><strong class="nw">{{r.i}} €</strong></button></div></sc-for></div>
+<sc-if value="{{fd.altre}}"><button onClick="{{fd.mostra}}" class="b2">{{fd.nomeA}}</button></sc-if></section></sc-if>
+<button onClick="{{fd.via}}" class="b3 sin">Elimina il finanziamento</button></sc-if>
+</sc-if>
+<sc-if value="{{is.tasse}}">
+<sc-if value="{{tx.pross}}"><button onClick="{{tx.pross.apri}}" style="border: 0; border-radius: 20px; background: var(--card); color: inherit; font: inherit; text-align: left; padding: 18px; display: flex; flex-direction: column; gap: 4px; cursor: pointer"><span class="s6">Prossimo F24 da pagare</span><span class="g34">{{tx.pross.i}} €</span><span class="rcg" style="align-self: stretch"><span class="m14 mu">{{tx.pross.n}} · {{tx.pross.q}}</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none"><path d="M9 5l7 7-7 7"></path></svg></span></button></sc-if>
+<div class="c14"><button onClick="{{go.paga}}" class="voce" style="min-height: 76px; padding: 12px 18px"><span class="f0"><strong class="bl" style="font-size: 17px">Buste paga</strong><span class="blp"><sc-if value="{{pg.pieno}}">Conguaglio stimato, {{pg.versoMin}}</sc-if><sc-if value="{{pg.vuoto}}">Aggiungi l'ultima: stimo il conguaglio</sc-if></span></span><sc-if value="{{pg.pieno}}"><strong class="nw">{{pg.cong}} €</strong></sc-if><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none"><path d="M9 5l7 7-7 7"></path></svg></button>
+<button onClick="{{go.s730}}" class="voce" style="min-height: 76px; padding: 12px 18px"><span class="f0"><strong class="bl" style="font-size: 17px">730</strong><span class="blp">Rimborso stimato dalle tue spese</span></span><strong class="nw">{{pg.r730}} €</strong><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none"><path d="M9 5l7 7-7 7"></path></svg></button>
+<button onClick="{{go.f24}}" class="voce" style="min-height: 76px; padding: 12px 18px"><span class="f0"><strong class="bl" style="font-size: 17px">F24</strong><span class="blp">{{tx.conF}}</span></span><strong class="nw">{{tx.totF}}</strong><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none"><path d="M9 5l7 7-7 7"></path></svg></button></div>
+<section class="riq"><h2 class="t2">Le tue scadenze</h2><span class="eti">Che cosa ti riguarda</span><usa pezzo="scelte" lista="{{tx.cosa}}"></usa><div class="colo"><sc-for list="{{tx.date}}" as="x"><div class="riga"><span><strong class="bl">{{x.n}}</strong><span class="pic">{{x.d}}</span></span><span class="dx nw"><strong class="bl">{{x.g}}</strong><span class="pic">{{x.t}}</span></span></div></sc-for></div><sc-if value="{{tx.vuoto}}"><p class="p14m">Scegli qui sopra che cosa ti riguarda.</p></sc-if></section>
+</sc-if>
+<sc-if value="{{is.s730}}">
+<section class="sch"><span class="s6">Possibile rimborso</span><div class="g34">{{pg.r730}} €</div><p class="nota">{{tx.anno730}}</p><sc-if value="{{pg.vuoto}}"><p class="p14">Aggiungi l'ultima busta paga: senza reddito la stima resta a zero.</p></sc-if></section>
+<section class="riq"><h2 class="t2">Le tue spese</h2><usa pezzo="campi" lista="{{pg.c730}}" n="2"></usa><p class="nota">Spese mediche: conta la parte sopra 129,11 €. Le spese si detraggono al 19% solo se le hai pagate con carta o bonifico, tranne farmaci e strutture pubbliche.</p></section>
+<section class="riq"><h2 class="t2">Come lo presenti</h2><usa pezzo="scelte" lista="{{tx.come}}"></usa><p class="p14">{{tx.comeN}}</p><sc-if value="{{tx.senza}}"><button onClick="{{tx.f730}}" class="b1">Prepara l'F24 del 730</button></sc-if></section>
+</sc-if>
+<sc-if value="{{is.f24}}">
+<sc-for list="{{tx.gruppi}}" as="g"><h2 class="t2a">{{g.n}}</h2><sc-for list="{{g.v}}" as="x"><button onClick="{{x.apri}}" class="voce" style="min-height: 72px; padding: 12px 18px"><span class="f0"><strong class="bl">{{x.n}}</strong><span class="blp">{{x.d}}</span></span><strong class="nw">{{x.i}} €</strong><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none"><path d="M9 5l7 7-7 7"></path></svg></button></sc-for></sc-for>
+<button onClick="{{tx.nuovo}}" class="b1">+ Prepara un F24</button>
+<section class="sch2"><h2 class="t3">Quando ti serve</h2><p class="p14">Con il 730 e un datore di lavoro di solito non serve: rimborso e debito passano in busta paga.</p><p class="p14">Serve per l'IMU, per il 730 senza sostituto, per gli affitti con cedolare secca e per alcuni avvisi del Comune.</p><p class="nota">L'app prepara i dati, ma non paga. Il pagamento lo fai dalla banca o dal sito dell'Agenzia delle Entrate.</p></section>
+</sc-if>
+<sc-if value="{{is.f24nuovo}}">
+<section class="riq"><div class="pa"><span class="punto">1</span><h2 class="t2 f1">Che cosa paghi</h2></div><usa pezzo="scelte" lista="{{fx.tipi}}"></usa><p class="p14m">{{fx.des}}</p></section>
+<section class="riq"><div class="pa"><span class="punto">2</span><h2 class="t2 f1">I dati</h2></div>
+<sc-if value="{{fx.imu}}"><span class="eti">Che cosa possiedi</span><usa pezzo="scelte" lista="{{fx.imm}}"></usa><sc-if value="{{fx.immN}}"><p class="nota">{{fx.immN}}</p></sc-if><usa pezzo="campi" lista="{{fx.c1}}" n="2"></usa><span class="eti">Quale rata</span><usa pezzo="scelte" lista="{{fx.rata}}"></usa><span class="eti">L'importo</span><usa pezzo="scelte" lista="{{fx.calc}}"></usa><usa pezzo="campi" lista="{{fx.c2}}" n="2"></usa><sc-if value="{{fx.conto}}"><div class="avv">{{fx.conto}}</div></sc-if><sc-if value="{{fx.conCalc}}"><p class="nota">{{fx.contoN}}</p></sc-if></sc-if>
+<sc-if value="{{fx.redd}}"><span class="eti">Quale versamento</span><usa pezzo="scelte" lista="{{fx.vers}}"></usa><usa pezzo="campi" lista="{{fx.c1}}" n="2"></usa><p class="nota">{{fx.reddN}}</p><sc-if value="{{fx.conQuando}}"><span class="eti">Quando paghi</span><usa pezzo="scelte" lista="{{fx.quando}}"></usa></sc-if></sc-if>
+<sc-if value="{{fx.tari}}"><usa pezzo="campi" lista="{{fx.c1}}" n="2"></usa><p class="nota">Copia i dati dall'avviso del Comune. Se c'è un "identificativo operazione", riportalo anche in banca.</p></sc-if>
+<sc-if value="{{fx.altro}}"><sc-for list="{{fx.righe}}" as="g"><div style="display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 14px"><span class="eti">{{g.n}}</span><usa pezzo="scelte" lista="{{g.sez}}"></usa><usa pezzo="campi" lista="{{g.campi}}" n="2"></usa><sc-if value="{{g.togli}}"><button onClick="{{g.togli}}" class="b3 sin">Togli la riga</button></sc-if></div></sc-for><button onClick="{{fx.piu}}" class="b3 sin">+ Aggiungi una riga</button><usa pezzo="campi" lista="{{fx.c1}}" n="2"></usa></sc-if></section>
+<section class="riq"><div class="pa"><span class="punto">3</span><h2 class="t2 f1">Come va compilato</h2></div><usa pezzo="righef24" lista="{{fx.anteprima}}"></usa><sc-if value="{{fx.niente}}"><p class="p14m">{{fx.niente}}</p></sc-if><div class="rg" style="font-size: 16px"><strong>Totale</strong><strong class="g22 nw">{{fx.tot}} €</strong></div><p class="p14">{{fx.scad}}</p></section>
+<section class="riq"><div class="pa"><span class="punto">4</span><h2 class="t2 f1">Arrivaci preparato</h2></div><usa pezzo="interruttori" lista="{{fx.fondo}}"></usa><p class="nota">Ti avviso in Home 30 giorni prima e di nuovo 2 giorni prima.</p></section>
+<button onClick="{{fx.salva}}" class="b1">Salva l'F24</button>
+<p class="nota">Codici controllati a dicembre 2026 sul sito dell'Agenzia delle Entrate. Prima di pagare confrontali con la dichiarazione o con l'avviso.</p>
+</sc-if>
+<sc-if value="{{is.f24uno}}">
+<sc-if value="{{fu.si}}"><section class="sch"><span class="pic">{{fu.stato}}</span><div class="rg"><h2 class="t2">{{fu.n}}</h2><strong class="nw" style="font-size: 24px; letter-spacing: -0.02em">{{fu.i}} €</strong></div><sc-if value="{{fu.fondo}}"><p class="p14">{{fu.fondo}}</p></sc-if></section>
+<section class="riq"><div class="rcg"><h2 class="t2">Da copiare in banca</h2><button onClick="{{fu.copia}}" class="b3">Copia tutto</button></div><p class="nota">Nell'home banking cerca "F24 semplificato". Codice fiscale e nome li mette già la banca: per questo l'app non te li chiede.</p><usa pezzo="righef24" lista="{{fu.righe}}"></usa></section>
+<sc-if value="{{fu.aperto}}"><section class="riq"><h2 class="t2">Hai pagato?</h2><p class="p14">La spesa entra nei movimenti come tassa, una volta sola: non cambia il ritmo di spesa.</p><usa pezzo="campi" lista="{{fu.quando}}" n="1"></usa><span class="eti">Da quale conto</span><usa pezzo="scelte" lista="{{fu.conti}}"></usa><button onClick="{{fu.paga}}" class="b1">Segna pagato</button></section></sc-if>
+<section class="sch2"><h2 class="t3">Dove si paga</h2><p class="p14"><strong>Dalla banca:</strong> home banking o app, con l'F24 semplificato.</p><p class="p14"><strong>Dal sito dell'Agenzia:</strong> con F24 web. È l'unica strada se usi un credito in compensazione.</p><p class="p14"><strong>Allo sportello:</strong> in banca o alle Poste, con il modello di carta e senza compensazioni.</p></section>
+<div class="bot"><button onClick="{{fu.scarica}}" class="b3">Scarica il riepilogo</button><button onClick="{{fu.via}}" class="b3">Elimina</button></div></sc-if>
+</sc-if>
+</main>
+<sc-if value="{{conPiu}}"><div style="padding: 8px 20px"><button onClick="{{apriNuovo}}" style="width: 100%; min-height: 54px; border: 0; border-radius: 18px; background: var(--acc); color: var(--on); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">+ Nuovo movimento</button></div></sc-if>
+<sc-if value="{{tel}}"><nav aria-label="Sezioni" class="barra" style="grid-template-columns: repeat({{navN}}, minmax(0, 1fr))"><sc-for list="{{nav}}" as="n"><button onClick="{{n.go}}" aria-current="{{n.cur}}" style="min-height: 52px; border: 0; background: none; color: {{n.c}}; font: inherit; font-size: 11px; font-weight: {{n.w}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; padding: 0"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="{{n.sw}}" stroke-linecap="round" stroke-linejoin="round"><path d="{{n.d}}"></path></svg>{{n.n}}</button></sc-for></nav></sc-if>
+</div>
+<sc-if value="{{sh.mese}}">
+<div class="velo" data-modulo="1"><section role="dialog" aria-modal="true" aria-label="Date del mese" class="foglio" tabindex="-1">
+<div class="rc"><h2 class="t1">Date del mese</h2><button onClick="{{chiudi}}" class="bt">Fatto</button></div>
+<p class="p14m">{{me.testo}}</p>
+<div style="display: flex; flex-direction: column; gap: 8px"><sc-for list="{{me.lista}}" as="x"><button onClick="{{x.pick}}" aria-pressed="{{x.on}}" style="min-height: 54px; border-radius: 14px; border: 2px solid {{x.bd}}; background: var(--bg); color: inherit; font: inherit; text-align: left; padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer"><span><strong class="bl">{{x.n}}</strong><span class="pic">dal {{x.d}} al {{x.a}}</span></span><span style="font-size: 13px; font-weight: 700">{{x.gg}} giorni</span></button></sc-for></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px"><label class="eti14">Inizio<input type="date" value="{{me.vDal}}" onChange="{{me.setD}}" class="dt"></label><label class="eti14">Fine prevista<input type="date" value="{{me.vAl}}" onChange="{{me.setA}}" class="dt"></label></div>
+<p class="nota">Il mese vicino si adatta da solo: nessun giorno resta fuori o conta due volte. Ritmo e previsione si ricalcolano.</p>
+</section></div>
+</sc-if>
+<sc-if value="{{sh.saldo}}">
+<div class="velo" data-modulo="1"><section role="dialog" aria-modal="true" aria-label="Dove sono i soldi" class="foglio" tabindex="-1">
+<div class="rc"><h2 class="t1">Dove sono i soldi</h2><button onClick="{{chiudi}}" class="bt">Chiudi</button></div>
+<div class="colo"><span class="eti">Sul conto, come nell'app della banca</span><sc-for list="{{conti}}" as="c"><div class="riga"><span>{{c.n}}</span><strong class="nw">{{c.s}} €</strong></div></sc-for><div class="riga"><strong>Totale sul conto</strong><strong class="nw">{{tot}} €</strong></div></div>
+<sc-if value="{{di.conVia}}"><div class="colo"><span class="eti">Fondi, cioè soldi già destinati</span><usa pezzo="elenco" lista="{{di.fondi}}"></usa></div></sc-if>
+<div style="background: var(--card); border-radius: 16px; padding: 12px 16px" class="rg"><strong>Disponibile</strong><strong class="g22 nw">{{di.disp}} €</strong></div>
+<sc-if value="{{di.neg}}"><p class="nota">I soldi destinati sono più di quelli sul conto: abbassa una quota o usa un fondo.</p></sc-if>
+<sc-if value="{{di.conRisp}}"><div class="colo"><span class="eti">Risparmi, in altri conti</span><usa pezzo="elenco" lista="{{di.risp}}"></usa></div></sc-if>
+<p style="margin: 4px 0 0; font-size: 13px; color: var(--mute)">Ultimo saldo verificato con la banca: {{ve.quando}}</p>
+<sc-if value="{{ve.no}}"><button onClick="{{ve.apri}}" class="b2">Verifica un saldo</button></sc-if><sc-if value="{{ve.on}}"><h3 style="margin: 6px 0 0; font-size: 15px; font-weight: 700">Verifica un saldo</h3><usa pezzo="verifica"></usa></sc-if>
+</section></div>
+</sc-if>
+<sc-if value="{{sh.nuovo}}">
+<div class="velo" data-modulo="1"><section role="dialog" aria-modal="true" aria-label="Nuovo movimento" class="foglio" tabindex="-1">
+<div class="rc"><h2 class="t1">{{fo.titolo}}</h2><button onClick="{{chiudi}}" class="bt">Chiudi</button></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{fo.tipi}}" as="t"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="min-height: 46px; border-radius: 14px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{t.n}}</button></sc-for></div>
+<label class="eti14">Importo in euro<input data-primo="1" autocomplete="off" value="{{fo.imp}}" onChange="{{fo.setI}}" inputmode="decimal" placeholder="0,00" style="height: 64px; box-sizing: border-box; border: 1px solid var(--mute); border-radius: 16px; background: var(--bg); color: inherit; font: inherit; font-size: 32px; font-weight: 800; padding: 0 14px; width: 100%"></label>
+<label class="eti14">{{fo.dove}}<input value="{{fo.chi}}" onChange="{{fo.setC}}" placeholder="{{fo.ph}}" autocomplete="off" style="height: 50px; box-sizing: border-box; border: 1px solid var(--mute); border-radius: 14px; background: var(--bg); color: inherit; font: inherit; font-weight: 400; padding: 0 14px; width: 100%"></label>
+<sc-if value="{{fo.entrata}}"><div class="c6"><span style="font-size: 14px; font-weight: 600">Che entrata è?</span><usa pezzo="scelte" lista="{{fo.quale}}"></usa><p class="nota">{{fo.qualeN}}</p></div></sc-if>
+<sc-if value="{{fo.spesa}}"><div class="c6"><span style="font-size: 14px; font-weight: 600">{{fo.prop}}</span><usa pezzo="scelte" lista="{{fo.cats}}"></usa></div></sc-if>
+<div class="c6"><span style="font-size: 14px; font-weight: 600">{{fo.daConto}}</span><usa pezzo="scelte" lista="{{fo.conti}}"></usa></div>
+<sc-if value="{{fo.giro}}"><div class="c6"><span style="font-size: 14px; font-weight: 600">Verso</span><usa pezzo="scelte" lista="{{fo.verso}}"></usa></div></sc-if>
+<usa pezzo="interruttori" lista="{{fo.una}}"></usa>
+<button onClick="{{fo.dettagli}}" aria-expanded="{{fo.det}}" class="b3">{{fo.detNome}}</button>
+<sc-if value="{{fo.det}}"><usa pezzo="campi" lista="{{fo.campi}}" n="2"></usa><usa pezzo="campi" lista="{{fo.nota}}" n="1"></usa></sc-if>
+<button onClick="{{fo.salva}}" data-invio="1" style="min-height: 54px; border: 0; border-radius: 18px; background: var(--acc); color: var(--on); font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Salva</button>
+</section></div>
+</sc-if>
+<sc-if value="{{sh.ricor}}">
+<div class="velo" data-modulo="1"><section role="dialog" aria-modal="true" aria-label="Ricorrenza" class="foglio" tabindex="-1">
+<div class="rc"><h2 class="t1">{{rc.titolo}}</h2><button onClick="{{chiudi}}" class="bt">Chiudi</button></div>
+<usa pezzo="campi" lista="{{rc.campi}}" n="2"></usa><sc-if value="{{rc.spesa}}"><span class="eti">Chi paga</span><usa pezzo="scelte" lista="{{rc.chi}}"></usa><p class="nota">{{rc.notaChi}}</p><span class="eti">Che cos'è</span><usa pezzo="scelte" lista="{{rc.tipo}}"></usa></sc-if><span class="eti">Ogni quanto si paga</span><usa pezzo="scelte" lista="{{rc.freq}}"></usa><sc-if value="{{rc.lunga}}"><div class="avv">{{rc.lunga}}</div></sc-if><span class="eti">Conto</span><usa pezzo="scelte" lista="{{rc.conti}}"></usa><sc-if value="{{rc.spesa}}"><span class="eti">Categoria</span><usa pezzo="scelte" lista="{{rc.cats}}"></usa><usa pezzo="interruttori" lista="{{rc.varia}}"></usa></sc-if>
+<button onClick="{{rc.salva}}" data-invio="1" class="b1">Salva</button><div class="bot"><button onClick="{{rc.adesso}}" class="b3">Registra adesso</button><button onClick="{{rc.salta}}" class="b3">Già fatto, salta</button><button onClick="{{rc.via}}" class="b3">Elimina</button></div>
+</section></div>
+</sc-if>
+<sc-if value="{{sh.simile}}">
+<div class="velo" data-modulo="1"><section role="dialog" aria-modal="true" aria-label="C'è già una spesa simile" class="foglio" tabindex="-1">
+<div class="rc"><h2 class="t1">C'è già una spesa simile</h2><button onClick="{{chiudi}}" class="bt">Chiudi</button></div>
+<p class="p14">Prima di registrare ho trovato una spesa che le somiglia. Se è la stessa, non la scrivo una seconda volta.</p>
+<section class="sch"><span class="pic">Già nell'app</span><div class="rg"><strong>{{si.n}}</strong><strong class="nw ros">− {{si.i}} €</strong></div><span class="pic">{{si.d}}</span></section>
+<button onClick="{{si.stessa}}" class="b1">È la stessa: non registrare</button><button onClick="{{si.altra}}" class="b2">È un'altra: registra {{si.nuova}} €</button>
+</section></div>
+</sc-if>
+<sc-if value="{{sh.rata}}">
+<div class="velo" data-modulo="1"><section role="dialog" aria-modal="true" aria-label="Rata" class="foglio" tabindex="-1">
+<div class="rc"><h2 class="t1">{{rt.titolo}}</h2><button onClick="{{chiudi}}" class="bt">Chiudi</button></div>
+<usa pezzo="campi" lista="{{rt.campi}}" n="2"></usa><p class="nota">{{rt.nota}}</p><sc-if value="{{rt.mov}}"><div role="status" class="avv" style="border-color: {{rt.movC}}">{{rt.mov}}</div></sc-if>
+<button onClick="{{rt.salva}}" data-invio="1" class="b1">Salva solo questa rata</button><sc-if value="{{rt.conTutte}}"><button onClick="{{rt.tutte}}" class="b2">{{rt.nomeTutte}}</button></sc-if>
+<sc-if value="{{rt.aperta}}"><div style="border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px"><div class="bot"><button onClick="{{rt.oggi}}" class="b3">Anticipa a oggi</button><button onClick="{{rt.fondo}}" class="b3">Posticipa in fondo</button></div><p class="nota">Se la posticipi va dopo l'ultima: il finanziamento finisce un mese più tardi.</p></div></sc-if>
+<button onClick="{{rt.segna}}" class="b3 sin">{{rt.nomeSegna}}</button>
+</section></div>
+</sc-if>
+<sc-if value="{{sh.rateexcel}}">
+<div class="velo" data-modulo="1"><section role="dialog" aria-modal="true" aria-label="Carica le rate da un file" class="foglio" tabindex="-1">
+<div class="rc"><h2 class="t1">Carica le rate da un file</h2><button onClick="{{chiudi}}" class="bt">Chiudi</button></div>
+<sc-if value="{{ex.p1}}"><p class="p14">Il file deve avere una riga per ogni rata. Bastano due colonne: le altre aiutano, ma non servono.</p>
+<sc-if value="{{ex.err}}"><div role="alert" class="avv"><strong>!</strong> {{ex.err}}</div></sc-if>
+<section class="sch" style="gap: 0"><sc-for list="{{ex.col}}" as="x"><div class="riga"><span><strong class="bl">{{x.n}}</strong><span class="pic">{{x.d}}</span></span><span class="eti nw">{{x.v}}</span></div></sc-for></section>
+<label class="file">Scegli il file Excel o CSV<span style="display: block; font-weight: 400; font-size: 13px; color: var(--mute)">Il file resta sul dispositivo</span><input type="file" onChange="{{ex.file}}"></label><button onClick="{{ex.modello}}" class="b3">Scarica il modello da compilare</button></sc-if>
+<sc-if value="{{ex.p2}}"><div role="status" class="avv">{{ex.letto}}</div><usa pezzo="elenco" lista="{{ex.esito}}"></usa><p class="nota">Sostituisce l'elenco di adesso.</p><button onClick="{{ex.usa}}" class="b1">Usa questo elenco</button><button onClick="{{ex.torna}}" class="b2">Scegli un altro file</button></sc-if>
+</section></div>
+</sc-if>
+<sc-if value="{{sh.rimborso}}">
+<div class="velo" data-modulo="1"><section role="dialog" aria-modal="true" aria-label="Rimborso" class="foglio" tabindex="-1">
+<div class="rc"><h2 class="t1">Rimborso</h2><button onClick="{{chiudi}}" class="bt">Chiudi</button></div>
+<section class="sch"><span class="pic">Spesa originale</span><div class="r10"><strong>{{rb.n}}</strong><strong>− {{rb.i}} €</strong></div><span class="pic">{{rb.d}}</span></section>
+<usa pezzo="campi" lista="{{rb.campi}}" n="2"></usa>
+<span class="eti">Su quale conto è arrivato</span>
+<usa pezzo="scelte" lista="{{rb.conti}}"></usa>
+<div role="status" class="m14">{{rb.effetto}}</div>
+<button onClick="{{rb.salva}}" data-invio="1" class="b1">Registra rimborso</button>
+</section></div>
+</sc-if>
+<sc-if value="{{sh.condivisa}}">
+<div class="velo" data-modulo="1"><section role="dialog" aria-modal="true" aria-label="Dividi la spesa" class="foglio" tabindex="-1">
+<div class="rc"><h2 class="t1">Dividi la spesa</h2><button onClick="{{chiudi}}" class="bt">Chiudi</button></div>
+<section class="sch"><div class="r10"><strong>{{co.n}}</strong><strong>− {{co.i}} €</strong></div></section>
+<span class="eti">In quanti siete</span>
+<usa pezzo="scelte" lista="{{co.quanti}}"></usa>
+<usa pezzo="campi" lista="{{co.campi}}" n="2"></usa>
+<sc-for list="{{co.righe}}" as="x"><div class="rr"><span>{{x.n}}</span><strong class="nw">{{x.v}}</strong></div></sc-for>
+<p class="nota">Nelle soglie conta solo la tua parte. Quando ti ridanno i soldi, usa "Rimborso" su questa spesa.</p>
+<button onClick="{{co.salva}}" data-invio="1" class="b1">Salva la divisione</button>
+</section></div>
+</sc-if>
+<sc-if value="{{sh.conflitto}}">
+<div class="velo" data-modulo="1"><section role="dialog" aria-modal="true" aria-label="Quale versione tieni?" class="foglio" tabindex="-1">
+<div class="rc"><h2 class="t1">Quale versione tieni?</h2><button onClick="{{chiudi}}" class="bt">Dopo</button></div>
+<p class="nota">Hai cambiato la stessa cosa da due dispositivi prima della sincronizzazione. {{cf.quanti}}</p>
+<sc-for list="{{cf.ver}}" as="x"><section style="border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 8px; font-size: 14px"><strong style="font-size: 16px">{{x.t}}</strong><sc-for list="{{x.r}}" as="y"><div style="display: flex; justify-content: space-between; gap: 10px; background: {{y.bg}}; border-radius: 8px; padding: 4px 8px"><span>{{y.n}}</span><span style="font-weight: {{y.w}}">{{y.v}}</span></div></sc-for><button onClick="{{x.pick}}" class="b2">{{x.b}}</button></section></sc-for>
+<sc-if value="{{cf.niente}}"><p class="p14">Nessuna scelta da fare.</p></sc-if><p class="nota">Lo sfondo grigio indica i campi diversi. La versione che non scegli resta nella storia di GitHub.</p>
+</section></div>
+</sc-if>
+</sc-if>
+<sc-if value="{{toast}}"><div role="status" class="toast"><span>{{toast}}</span><button onClick="{{azToast}}" style="min-height: 44px; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer">{{nomeToast}}</button></div></sc-if>
+</div>
+</template>
+<template id="campi"><div class="campi campi{{n}}"><sc-for list="{{lista}}" as="c"><label class="campo">{{c.l}}<span class="casella"><input type="{{c.t}}" value="{{c.v}}" onChange="{{c.set}}" inputmode="{{c.im}}" placeholder="{{c.ph}}" autocomplete="{{c.ac}}" autocapitalize="off" spellcheck="false" style="font-size: {{c.fs}}"><span class="unita">{{c.u}}</span></span></label></sc-for></div></template>
+<template id="scelte"><div class="scelte"><sc-for list="{{lista}}" as="t"><button onClick="{{t.pick}}" aria-pressed="{{t.on}}" class="chip" style="border-color: {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}">{{t.n}}</button></sc-for></div></template>
+<template id="interruttori"><sc-for list="{{lista}}" as="x"><button role="switch" aria-checked="{{x.on}}" onClick="{{x.pick}}" class="inter"><span class="f0"><span class="bl s6">{{x.n}}</span><span class="blp">{{x.d}}</span></span><span class="eti">{{x.st}}</span><span aria-hidden="true" class="leva" style="background: {{x.bg}}; justify-content: {{x.j}}"><span style="background: {{x.fg}}"></span></span></button></sc-for></template>
+<template id="verifica"><div class="c14"><usa pezzo="scelte" lista="{{ve.conti}}"></usa><usa pezzo="campi" lista="{{ve.campi}}" n="1"></usa><div role="status" class="m14">{{ve.esito}}</div><button onClick="{{ve.salva}}" data-invio="1" class="b1">Segna come verificato</button><sc-if value="{{ve.diverso}}"><button onClick="{{ve.allinea}}" class="b3">Non trovo l'errore: usa il saldo della banca</button></sc-if></div></template>
+<template id="movimento"><div style="display: flex; flex-direction: column; gap: 10px; padding: 4px 0 16px">
+<sc-if value="{{m.spesa}}">
+<span class="eti">Categoria</span>
+<usa pezzo="scelte" lista="{{m.cats}}"></usa>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-if value="{{m.spesa}}"><button onClick="{{m.rimb}}" class="b3">Rimborso</button><button onClick="{{m.dividi}}" class="b3">Dividi</button></sc-if><sc-if value="{{m.puoMod}}"><button onClick="{{m.mod}}" class="b3">Modifica</button></sc-if><button onClick="{{m.via}}" class="b3">Elimina</button></div>
+</div></template>
+<template id="avvisi"><sc-if value="{{ritmo.alto}}">
+<section role="status" style="border: 2px solid var(--ink); border-radius: 20px; padding: 14px 16px; font-size: 14px"><strong>Avviso di spesa eccessiva.</strong> Hai speso oltre il {{limite}}% in più del ritmo atteso. Per rientrare: {{alGiorno}} € al giorno fino al {{me.al}}.</section>
+</sc-if>
+<sc-if value="{{settAlta}}"><section role="status" style="border: 2px solid var(--ink); border-radius: 20px; padding: 14px 16px; font-size: 14px"><strong>Settimana cara.</strong> Negli ultimi 7 giorni hai speso {{sett7}} €, oltre il {{limSett}}% in più della media di {{settGiorno}} €.</section></sc-if>
+<sc-if value="{{nRiv}}">
+<button onClick="{{vaiRiv}}" style="min-height: 56px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); color: inherit; font: inherit; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer"><span class="s6">Da rivedere</span><span class="mu">{{nRiv}} senza categoria</span></button>
+</sc-if>
+<sc-for list="{{vicine}}" as="x"><button onClick="{{x.via}}" style="min-height: 56px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); color: inherit; font: inherit; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; padding-top: 6px; padding-bottom: 6px"><span style="font-weight: 600; text-align: left">{{x.n}}</span><span style="color: var(--mute); white-space: nowrap">{{x.t}}</span></button></sc-for></template>
+<template id="inizio"><sc-if value="{{senzaConti}}"><section class="sch"><h2 class="t3">Inizia da qui</h2><p class="p14">Aggiungi i tuoi conti e scegli quando parte il mese. Bastano 5 minuti.</p><button onClick="{{go.avvio}}" class="b1">Apri il primo avvio</button></section></sc-if></template>
+<template id="porta"><div class="porta"><div class="porta-in">
+<div><div style="font-size: 32px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">Le mie spese</div></div>
+<sc-if value="{{po.carica}}"><p class="p14m">Apro i dati…</p></sc-if>
+<sc-if value="{{po.rotta}}"><h1 class="t1">Questo browser non conserva i dati</h1><p class="p14">L'app salva i dati nella memoria del browser, ma qui non funziona. Di solito succede in modalità anonima, oppure con un'anteprima del file.</p><sc-if value="{{po.locale}}"><p class="p14"><strong>Che cosa fare:</strong> apri il file con Chrome, in una finestra normale.</p></sc-if><sc-if value="{{po.web}}"><p class="p14"><strong>Che cosa fare:</strong> apri l'indirizzo in una finestra normale, non in quella privata.</p></sc-if><button onClick="{{po.riprova}}" class="b1">Riprova</button></sc-if>
+<sc-if value="{{po.icona}}"><h1 class="t1">Metti l'app sulla schermata Home</h1><p class="p14">Sull'iPhone l'app funziona dalla sua icona. La password si crea dopo, dentro l'app.</p>
+<ol class="el"><li>Tocca <strong>Condividi</strong>: il quadrato con la freccia in su. Se non lo vedi, tocca prima il pulsante del menu accanto all'indirizzo.</li><li>Scorri l'elenco e tocca <strong>Aggiungi alla schermata Home</strong>.</li><li>Lascia acceso <strong>Apri come app web</strong>, poi tocca <strong>Aggiungi</strong>.</li><li>Chiudi Safari e apri l'app dall'icona <strong>Spese</strong>.</li></ol>
+<div class="sch"><strong>Perché serve l'icona.</strong><p class="nota">Safari può cancellare i dati di un sito che non usi per 7 giorni. L'app con l'icona ha una memoria sua.</p></div><button onClick="{{po.saltaIcona}}" class="bt" style="font-weight: 600; text-decoration: underline">Continua qui senza icona</button></sc-if>
+<sc-if value="{{po.crea}}"><h1 class="t1">Crea la password dell'app</h1><p class="p14m">Protegge i dati e la chiave di GitHub su questo dispositivo. La scrivi ogni volta che apri l'app.</p>
+<div class="c14" data-modulo="1"><usa pezzo="campi" lista="{{po.campi}}" n="1"></usa><div style="display: flex; flex-wrap: wrap; gap: 8px"><button onClick="{{po.proponi}}" class="b3">Proponi 5 parole a caso</button><button onClick="{{po.vedi}}" class="b3">{{po.vediNome}}</button></div>
+<sc-if value="{{po.err}}"><div role="alert" class="avv"><strong>!</strong> {{po.err}}</div></sc-if>
+<button onClick="{{po.creaOk}}" data-invio="1" class="b1">{{po.creaNome}}</button></div>
+<div class="sch"><strong>Scrivila su un foglio.</strong><p class="nota">Non sta scritta da nessuna parte: se la dimentichi, nessuno può recuperarla. Se usi GitHub, i dati tornano comunque: basta ricollegare il dispositivo.</p></div></sc-if>
+<sc-if value="{{po.entra}}"><h1 class="t1">Scrivi la password</h1><div class="c14" data-modulo="1"><usa pezzo="campi" lista="{{po.campi}}" n="1"></usa>
+<sc-if value="{{po.err}}"><div role="alert" class="avv"><strong>!</strong> {{po.err}}</div></sc-if>
+<button onClick="{{po.apri}}" data-invio="1" class="b1">{{po.apriNome}}</button></div><div style="display: flex; justify-content: space-between; gap: 8px"><button onClick="{{po.dimenticata}}" class="bt" style="font-weight: 600; text-decoration: underline; padding: 0">Ho dimenticato la password</button><button onClick="{{po.vedi}}" class="bt">{{po.vediNome}}</button></div></sc-if>
+<sc-if value="{{po.persa}}"><h1 class="t1">Password dimenticata</h1><p class="p14">Senza password i dati di questo dispositivo non si possono leggere. L'unica strada è cancellarli da qui e ricominciare.</p>
+<ul class="el"><li><strong>Se usi GitHub:</strong> crea una password nuova e ricollega il dispositivo con una chiave nuova. I dati tornano.</li><li><strong>Se hai una copia dei dati:</strong> ricaricala da Strumenti, "Copia dei dati".</li><li><strong>Senza GitHub e senza copia:</strong> i dati sono persi.</li></ul>
+<sc-if value="{{po.attesaSync}}"><div role="status" class="avv"><strong>!</strong> Su questo dispositivo ci sono modifiche che non sono ancora arrivate su GitHub: le perdi.</div></sc-if>
+<button onClick="{{po.torna}}" class="b1">Torno a provare la password</button><button onClick="{{po.cancella}}" class="b2">Cancella i dati da questo dispositivo</button></sc-if>
+<sc-if value="{{po.senza}}"><h1 class="t1">Qui non posso proteggere i dati</h1><p class="p14">Questo browser non permette la cifratura. Puoi usare l'app, ma senza password: chi usa questo dispositivo può leggere i dati.</p><p class="p14"><strong>Consiglio:</strong> aggiorna il browser e riprova.</p><button onClick="{{po.senzaOk}}" class="b2">Continua senza password</button></sc-if>
+<sc-if value="{{po.invito}}"><button onClick="{{po.mettiIcona}}" class="b2">Metti l'icona sulla schermata Home</button></sc-if>
+</div></div></template>
+<template id="elenco"><div class="colo"><sc-for list="{{lista}}" as="x"><div class="riga"><span>{{x.n}}</span><strong class="nw dx" style="color: {{x.c}}">{{x.v}}</strong></div></sc-for></div></template>
+<template id="barra"><div class="barra2" style="height: {{h}}px"><sc-for list="{{lista}}" as="b"><div style="flex: {{b.f}}; background: {{b.bg}}; color: {{b.fg}}; border: {{b.bd}}"><sc-if value="{{b.t}}"><span>{{b.t}}</span></sc-if><strong>{{b.v}}</strong></div></sc-for></div></template>
+<template id="righef24"><sc-for list="{{lista}}" as="r"><div style="border: 1px solid var(--line); border-radius: 16px; overflow: hidden"><div style="background: var(--card); padding: 12px 14px" class="rg"><span><strong class="g22" style="font-size: 20px">{{r.c}}</strong><span class="blp">{{r.d}}</span></span><strong class="nw" style="font-size: 17px">{{r.i}} €</strong></div><div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; padding: 12px 14px"><sc-for list="{{r.celle}}" as="k"><div style="min-width: 0"><span style="display: block; font-size: 12px; color: var(--mute)">{{k.n}}</span><strong style="font-size: 15px">{{k.v}}</strong></div></sc-for></div></div></sc-for></template>
+<template id="avvisi2"><sc-if value="{{rs.attesa}}"><section role="status" class="forte"><strong style="font-size: 16px">{{rs.chiusoN}}</strong><span>{{rs.invito}}</span><div class="bot"><button onClick="{{rs.apri}}" class="b1" style="min-height: 44px; padding: 0 16px">Rispondi</button><button onClick="{{rs.dopo}}" class="b3">Più tardi</button></div></section></sc-if>
+<sc-for list="{{avF}}" as="x"><section role="status" class="forte" style="border-color: {{x.bd}}"><div class="rg"><strong style="font-size: 16px">{{x.t}}</strong><strong class="nw ros">− {{x.i}} €</strong></div><span>{{x.d}}</span><div class="bot"><button onClick="{{x.apri}}" class="b1" style="min-height: 44px; padding: 0 16px">Apri l'F24</button><sc-if value="{{x.dopo}}"><button onClick="{{x.dopo}}" class="b3">Ricordamelo dopo</button></sc-if></div></section></sc-for>
+<sc-for list="{{avvisi}}" as="x"><section role="status" class="forte"><div class="rg"><strong style="font-size: 16px">{{x.t}}</strong><strong class="nw ros">− {{x.i}} €</strong></div><span>{{x.d}}</span><div class="bot"><sc-if value="{{x.paga}}"><button onClick="{{x.paga}}" class="b1" style="min-height: 44px; padding: 0 16px">{{x.pagaN}}</button></sc-if><button onClick="{{x.altro}}" class="b3">{{x.altroN}}</button></div></section></sc-for></template>
+<template id="potenza"><button onClick="{{go.stip}}" class="voce" style="border: 0; background: var(--card); padding: 14px 18px"><span><span style="display: block; font-size: 15px; font-weight: 600">Potenza di spesa</span><span class="blp"><sc-if value="{{sp.conStip}}">{{sp.giorno}} € al giorno</sc-if><sc-if value="{{sp.senzaStip}}">Registra lo stipendio per vederla</sc-if></span></span><span style="display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 800; white-space: nowrap"><sc-if value="{{sp.conStip}}">{{sp.pot}} €</sc-if><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex: none"><path d="M9 5l7 7-7 7"></path></svg></span></button></template>
