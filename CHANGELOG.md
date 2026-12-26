@@ -4,9 +4,55 @@ Qui trovi che cosa cambia in ogni versione, che cosa è stato corretto e che cos
 
 | Versione | Data | In breve | Formato dei dati |
 | --- | --- | --- | --- |
+| [1.2.1](#121) | 26 dicembre 2026 | Home spiegata, tipi di entrata, buste paga nuove anche per NoiPA, sblocco con impronta | 2 |
 | [1.2](#12) | 24 dicembre 2026 | Potenza di spesa, finanziamenti, confronto con la banca, tasse | 2 |
 | [1.1](#11) | 23 dicembre 2026 | L'app funziona anche su iPhone, da un indirizzo web | 1 |
 | [1.0](#10) | 23 dicembre 2026 | Prima versione completa, in un solo file | 1 |
+
+## 1.2.1
+
+### Novità
+
+| Dove | Che cosa fa |
+| --- | --- |
+| Home, numeri | Ogni numero ha una riga che dice da dove viene. "Dettaglio" apre le voci che lo compongono: la somma torna sempre |
+| Home, pulsanti | Ogni riquadro apre la sua sezione. Quando torni indietro, ritrovi lo stesso punto della pagina |
+| Home, elenchi | Tutti chiusi. Si aprono con un tocco, e ogni voce mostra di che cosa è fatta |
+| Barrette | Dicono quanto hai speso, quanto resta e dove dovresti essere oggi. Valgono per Home, Analisi e Risparmi |
+| Nuova entrata | Il tipo si sceglie sempre: Stipendio, Seconda entrata, Regalo, Una volta sola |
+| Stipendio | Un menu con mesi, tredicesima, quattordicesima, rimborso 730, arretrati, premi. Se dentro uno stipendio c'è altro, scrivi quanto è |
+| Potenza di spesa | Tredicesima, 730, arretrati e premi restano fuori. A fine mese decidi dove vanno |
+| Avviso "Completa la busta paga" | Arriva in Home dopo uno stipendio. "Più tardi" lo riduce a una riga |
+| Buste paga | Bastano cinque numeri. I giorni li conta l'app. Regole per azienda privata, NoiPA e altri enti pubblici |
+| Netto dei prossimi 12 mesi | Facoltativo. Conta addizionali, conguaglio, 730, tredicesima e premi |
+| 730 | Toglie le spese mediche rimborsate e conta gli altri redditi |
+| Risparmi | "Modifica" si apre sotto il salvadanaio che tocchi. Gli spenti stanno in fondo, chiusi, e non compaiono in Home |
+| Categorie | Riga facoltativa "Che cosa ci va". La rivedi quando scegli la categoria e in Analisi |
+| Import | Chiede il tipo solo per le entrate che non riconosce, e lo ricorda |
+| Sblocco | Impronta o volto, su un dispositivo alla volta. La password funziona sempre |
+
+### Correzioni
+
+| Problema | Adesso |
+| --- | --- |
+| "Allo stipendio" era troppo alto: contava come soldi rimasti le quote non spese di casa, sport e simili | Le toglie, e le mostra nel dettaglio |
+| Con una sola busta e i giorni vuoti il conguaglio era molto sbagliato | I giorni non si chiedono più: li conta l'app |
+| A gennaio la stima passava subito all'anno nuovo | Chi ha il conguaglio a febbraio vede ancora l'anno chiuso. Si può scegliere l'anno |
+| Una paga arrivata il mese dopo contava nel mese sbagliato | Per le tasse conta il mese in cui arriva |
+| Un'entrata con un nome non previsto diventava "una volta sola" senza dirlo | Il tipo lo scegli tu |
+| Sotto 20.000 € la stima non contava i bonus | Conta la somma aggiuntiva e il trattamento integrativo |
+
+### Dati
+
+- Il formato resta 2. I dati della 1.2 si leggono senza cambiare niente.
+- Un dispositivo ancora alla 1.2 continua a sincronizzare. Non mostra le voci nuove, ma non le perde.
+- Chi usa le notifiche e arriva dalla 1.2 non deve ricopiare il file degli avvisi.
+
+### Che cosa non fa ancora
+
+- Regole IRPEF del 2027: si aggiungono quando la legge è definitiva. Fino ad allora l'app usa quelle del 2026 e lo scrive.
+- Conguaglio di colf, badanti e contratti particolari.
+- Restano i limiti della 1.2 su F24 e investimenti.
 
 ## 1.2
 

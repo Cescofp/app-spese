@@ -90,21 +90,26 @@ function accoppia(b, K) {
   const big = [...grosse.values()].map((l) => ({ righe: l.map((r) => r.n), nome: l[0].nome, centesimi: l[0].centesimi, date: l.map((r) => r.data).sort() })).sort((x, y) => (x.date[x.date.length - 1] < y.date[y.date.length - 1] ? 1 : -1)), inBig = new Set(big.flatMap((x) => x.righe));
   const giorno = new Set(vivi(D.categorie).filter((c) => c.quotidiana).map((c) => c.id)), regole = vivi(D.regole), spese = [...mov.filter((m) => diOgniGiorno(m) && !usati.has(m.id)), ...mov.filter((m) => diOgniGiorno(m) && usati.has(m.id)), ...nuove.filter((r) => r.tipo === 'spesa' && !inBig.has(r.n)).map((r) => ({ ...r, id: 'riga-' + r.n, categoria: proponiCategoria(r.nome, r.descrizione + ' ' + r.gruppo, regole) }))];
   const rip = proponiRicorrenze(spese, [...vivi(D.ricorrenze), ...ripetute().filter((x) => x.fin)], new Set(vivi(D.consigliNascosti).map((x) => x.id)), oggi(), giorno).filter((p) => p.ids.some((x) => x.startsWith('riga-'))).slice(0, 8);
-  const stip = [...new Set(B_.filter((r) => r.tipo === 'entrata' && STIP.test(r.nome + ' ' + r.descrizione + ' ' + r.gruppo)).map((r) => r.data))].sort();
-  return { B: B_, L, dal, al, attese: b.attese || [], usati: [...usati], salvR, coppie, nomi, big, rip, stip, salvIn: (vivi(D.salvadanai).find((s) => !sulConto(s)) || {}).id ?? '', usaMesi: D.impostazioni.tipoMese === 'stipendio' && stip.length > 0 };
+  // entrate nuove che non riconosco: chiedo una volta per nome che cosa sono
+  const ignote = new Map();
+  for (const r of nuove) if (r.tipo === 'entrata' && !tipoEntrata(r)) { const k = chiaveNome(r.nome) || r.nome; (ignote.get(k) || ignote.set(k, []).get(k)).push(r); }
+  const ent = [...ignote.values()].map((l) => ({ righe: l.map((r) => r.n), nome: l[0].nome, centesimi: l.reduce((t, r) => t + r.centesimi, 0), date: l.map((r) => r.data).sort() })).sort((x, y) => (x.date[x.date.length - 1] < y.date[y.date.length - 1] ? 1 : -1));
+  const altra = (r) => { const m = L[r.n] && L[r.n].id && mov.find((x) => x.id === L[r.n].id); return m && m.genere && m.genere !== 'stip'; }; // già scritta come tredicesima, regalo o altro
+  const stip = [...new Set(B_.filter((r) => r.tipo === 'entrata' && !altra(r) && (tipoEntrata(r) || {}).genere === 'stip').map((r) => r.data))].sort();
+  return { B: B_, L, dal, al, attese: b.attese || [], usati: [...usati], salvR, coppie, nomi, big, rip, ent, stip, salvIn: (vivi(D.salvadanai).find((s) => !sulConto(s)) || {}).id ?? '', usaMesi: D.impostazioni.tipoMese === 'stipendio' && stip.length > 0 };
 }
 // Applica le risposte senza salvare: serve per il confronto con la banca e, alla fine, per il salvataggio
 function costruisci(I) {
   const R = I.r, K = I.conto, regole = vivi(D.regole), M = new Map(), ric = new Map(D.ricorrenze.map((x) => [x.id, x])), fin = new Map(D.finanziamenti.map((x) => [x.id, x])), toccati = { ric: new Set(), fin: new Set() }, imparato = [], poi = [], conta = { unite: 0, nuove: 0, gia: 0, corrette: 0 };
   const prendi = (id) => M.get(id) || D.movimenti.find((x) => x.id === id), metti_ = (m) => M.set(m.id, m), cambiaRic = (x) => { ric.set(x.id, x); toccati.ric.add(x.id); }, cambiaFin = (x) => { fin.set(x.id, x); toccati.fin.add(x.id); };
-  const nuovo = (r, x = {}) => { conta.nuove++; const m = { id: I.seme + '-' + r.n, data: r.data, tipo: r.tipo, centesimi: r.centesimi, conto: r.conto, versoConto: null, nome: r.nome, descrizione: pulisci(r.descrizione), categoria: r.tipo === 'spesa' ? proponiCategoria(r.nome, r.descrizione + ' ' + r.gruppo, regole) : '', nota: '', origine: 'import', impronta: r.impronta, ricorrenza: null, collegato: null, quotaPersonale: null, ...(r.tipo === 'entrata' && !STIP.test(r.nome + ' ' + r.descrizione) && STIP.test(r.gruppo) ? { genere: 'stip' } : {}), ...x }; metti_(m); return m; };
+  const nuovo = (r, x = {}) => { conta.nuove++; const m = { id: I.seme + '-' + r.n, data: r.data, tipo: r.tipo, centesimi: r.centesimi, conto: r.conto, versoConto: null, nome: r.nome, descrizione: pulisci(r.descrizione), categoria: r.tipo === 'spesa' ? proponiCategoria(r.nome, r.descrizione + ' ' + r.gruppo, regole) : '', nota: '', origine: 'import', impronta: r.impronta, ricorrenza: null, collegato: null, quotaPersonale: null, ...(r.tipo === 'entrata' ? generi.get(r.n) || {} : {}), ...x }; metti_(m); return m; };
   const giro = (r, altro) => (r.tipo === 'spesa' ? nuovo(r, { tipo: 'giroconto', categoria: '', versoConto: altro || null }) : nuovo(r, { tipo: 'giroconto', categoria: '', conto: altro || null, versoConto: r.conto, impronta: null, improntaAltra: r.impronta }));
-  const presi = new Set(), righeRic = new Map();
+  const presi = new Set(), righeRic = new Map(), generi = generiEntrate(I);
   I.coppie.forEach((c, n) => { if (I.no['c' + n]) return; presi.add(c.riga.n); conta.unite++; const r = c.riga, a = prendi(c.altro.id); metti_(r.tipo === 'entrata' ? { ...a, tipo: 'giroconto', versoConto: r.conto, categoria: '', quotaPersonale: null, improntaAltra: r.impronta, una: undefined, genere: undefined } : { ...a, tipo: 'giroconto', conto: r.conto, versoConto: a.conto, categoria: '', impronta: r.impronta, improntaAltra: a.impronta || null, una: undefined, genere: undefined }); });
   I.nomi.forEach((c, n) => { if (I.no['n' + n]) return; presi.add(c.riga.n); giro(c.riga, c.conto.id); });
   if (I.salvIn !== 'spese') I.salvR.forEach((r) => { presi.add(r.n); giro(r, I.salvIn); });
   // due stipendi vicini: il secondo non gonfia la potenza di spesa
-  const st = I.B.filter((r) => r.tipo === 'entrata' && STIP.test(r.nome + ' ' + r.descrizione) && !(I.L[r.n] && I.L[r.n].come === 'gia')).sort((a, b) => (a.data < b.data ? -1 : 1));
+  const st = I.B.filter((r) => r.tipo === 'entrata' && (tipoEntrata(r) || {}).genere === 'stip' && !(I.L[r.n] && I.L[r.n].come === 'gia')).sort((a, b) => (a.data < b.data ? -1 : 1));
   st.forEach((r, k) => { if (k && giorni(st[k - 1].data, r.data) < 15 && r.data >= aggiungi(I.al, -45)) imparato.push({ n: 'Due stipendi vicini', d: 'Conto "una volta sola" i ' + eu(r.centesimi) + ' € del ' + giornoMese(r.data) + '. Se vuoi spenderli nel mese, apri il movimento e scegli "Seconda entrata".' }); });
   // spese grosse e ripetizioni confermate
   I.big.forEach((g, n) => {
@@ -167,6 +172,31 @@ function costruisci(I) {
   const eB = I.B.reduce((t, r) => t + (r.tipo === 'entrata' ? r.centesimi : 0), 0), uB = I.B.reduce((t, r) => t + (r.tipo === 'spesa' ? r.centesimi : 0), 0);
   return { M, ric: [...toccati.ric].map((x) => ric.get(x)), fin: [...toccati.fin].map((x) => fin.get(x)), conti, colpe, eB, uB, eA: eB + eA, uA: uB + uA, dif: eA + uA, imparato, poi, conta };
 }
+// Che entrata è, da quello che scrive la banca. Vuoto = non lo so, lo chiedo
+function tipoEntrata(r) {
+  const t = r.nome + ' ' + r.descrizione, st = STIP.test(t + ' ' + (r.gruppo || '')), solo = !/stipend|salario/i.test(t);
+  const v = /tredicesima|\b13\s?[ªa°^]?\s?mensilit/i.test(t) ? 't13' : /quattordicesima|\b14\s?[ªa°^]?\s?mensilit/i.test(t) ? 't14' : /rimborso\s+(da\s+)?(modello\s+|mod\.?\s*)?730|rimborso\s+irpef|rimborso\s+fiscal/i.test(t) ? 's7' : /\barretrat/i.test(t) ? 'arr' : '';
+  if (v && solo) return { genere: 'una', voce: v };
+  if (st) return { genere: 'stip' };
+  const k = chiaveNome(r.nome), m = k.length > 3 && !GENERICO.test(r.nome) ? vivi(D.movimenti).filter((x) => x.tipo === 'entrata' && x.genere && x.genere !== 'stip' && !VOCI_S[x.voce] && chiaveNome(x.nome) === k).sort((a, b) => (a.data < b.data ? 1 : -1))[0] : null;
+  return m ? { genere: m.genere, ...(m.voce ? { voce: m.voce } : {}), ...(m.dich ? { dich: m.dich } : {}) } : null;
+}
+// Tipo di ogni entrata del file. Due stipendi a meno di 15 giorni: il secondo resta fuori dalla potenza di spesa
+function generiEntrate(I) {
+  const M = new Map(), date = vivi(D.movimenti).filter((m) => m.tipo === 'entrata' && genereE(m) === 'stip').map((m) => m.data), usate = new Set(vivi(D.movimenti).map((m) => m.voce).filter(eMese)), dette = new Map();
+  I.ent.forEach((g, n) => { const a = I.r['e' + n]; if (a && a.v) g.righe.forEach((k) => dette.set(k, a.v === 'stip' ? { genere: 'stip' } : a.v === 'sec' ? { genere: 'sec', ...(a.dich ? { dich: a.dich } : {}) } : { genere: 'una', ...(a.v === 'reg' ? { voce: 'reg' } : {}) })); });
+  for (const r of [...I.B].sort((a, b) => (a.data < b.data ? -1 : 1))) {
+    if (r.tipo !== 'entrata' || (I.L[r.n] && ['gia', 'unita'].includes(I.L[r.n].come))) continue;
+    const l = I.L[r.n], pre = l && l.ric ? vivi(D.movimenti).find((m) => m.ricorrenza === l.ric && m.genere && m.genere !== 'stip') : null; // un'entrata ricorrente resta del tipo dell'ultima volta
+    const g = dette.get(r.n) || tipoEntrata(r) || (pre && { genere: pre.genere, ...(pre.voce ? { voce: pre.voce } : {}), ...(pre.dich ? { dich: pre.dich } : {}) });
+    if (!g) continue;
+    if (g.genere !== 'stip') { M.set(r.n, g); continue; }
+    if (date.some((d) => Math.abs(giorni(d, r.data)) < 15)) { M.set(r.n, { genere: 'una' }); continue; }
+    const voce_ = mesePaga(r.data); date.push(r.data);
+    M.set(r.n, usate.has(voce_) ? { genere: 'stip' } : { genere: 'stip', voce: voce_ }); usate.add(voce_);
+  }
+  return M;
+}
 function confermaImport() {
   const I = U.imp, T = costruisci(I);
   if (T.dif) return set({ toast: 'Prima spiega la differenza con la banca', prima: null });
@@ -175,7 +205,8 @@ function confermaImport() {
   if (T.fin.length) n.finanziamenti = metti('finanziamenti', ...T.fin);
   if (T.conti) n.conti = metti('conti', T.conti);
   const no = I.rip.filter((p, k) => I.r['p' + k] === 'no'); if (no.length) n.consigliNascosti = metti('consigliNascosti', ...no.map((p) => ({ id: p.chiave })));
-  if (I.usaMesi && I.stip.length) n.mesi = mesiDaStipendi(I.stip);
+  const detti = I.ent.flatMap((g, k) => ((I.r['e' + k] || {}).v === 'stip' ? g.date : [])); // stipendi che mi hai indicato tu
+  if (D.impostazioni.tipoMese === 'stipendio' && (I.usaMesi || (!I.stip.length && detti.length))) n.mesi = mesiDaStipendi([...I.stip, ...detti]);
   const q = T.conta.nuove;
   cambia(n, { imp: { fase: 6, conto: I.conto, quanti: q, unite: T.conta.unite, poi: T.poi }, vs: { on: true, k: I.conto, s: '' }, toast: q === 1 ? '1 movimento salvato' : q + ' movimenti salvati' });
 }
@@ -194,8 +225,8 @@ function vistaImporta({ conti, salvad, nomeK, i }) {
     Object.assign(base_, { col: C.map(([k, n]) => ({ n, v: t.map((x) => ({ n: x, ...chip(I.col[k] === x), pick: () => imp_({ col: { ...I.col, [k]: x }, err: '' }) })) })), riga: C.map(([k, n]) => ({ n, v: val(k) })), colOk: controlla });
   }
   if (I.fase >= 2 && I.fase <= 5) {
-    const R = I.r, T = costruisci(I), nBig = I.big.filter((g, n) => { const a = R['b' + n]; return !a || !a.v || (a.v === 'rip' && !a.tipo); }).length, nRip = I.rip.filter((p, n) => !R['p' + n]).length, daDire = I.B.filter((r) => I.L[r.n] && ['dubbio', 'cambia', 'forse', 'rataDiversa'].includes(I.L[r.n].come)), nDub = daDire.filter((r) => !R['r' + r.n]).length, unite = I.B.filter((r) => I.L[r.n] && I.L[r.n].come === 'unita');
-    const manca = I.fase === 2 ? nBig + nRip : I.fase === 3 ? nDub : 0, pronto = I.fase === 2 || I.fase === 3 ? !manca : I.fase === 4 ? !T.dif : true, saltaC = !daDire.length && !unite.length;
+    const R = I.r, T = costruisci(I), nBig = I.big.filter((g, n) => { const a = R['b' + n]; return !a || !a.v || (a.v === 'rip' && !a.tipo); }).length, nRip = I.rip.filter((p, n) => !R['p' + n]).length, chiedi7 = !i.funzioniSpente.includes('paga'), okE = (a) => !!a && !!a.v && (a.v !== 'sec' || !chiedi7 || !!a.dich), nEnt = I.ent.filter((g, n) => !okE(R['e' + n])).length, daDire = I.B.filter((r) => I.L[r.n] && ['dubbio', 'cambia', 'forse', 'rataDiversa'].includes(I.L[r.n].come)), nDub = daDire.filter((r) => !R['r' + r.n]).length, unite = I.B.filter((r) => I.L[r.n] && I.L[r.n].come === 'unita');
+    const manca = I.fase === 2 ? nBig + nRip + nEnt : I.fase === 3 ? nDub : 0, pronto = I.fase === 2 || I.fase === 3 ? !manca : I.fase === 4 ? !T.dif : true, saltaC = !daDire.length && !unite.length;
     const setB = (n, o) => () => imp_({ r: { ...R, ['b' + n]: { ...(R['b' + n] || {}), ...o } } }), periodo = 'dal ' + giornoMese(I.dal) + ' al ' + giornoMese(I.al), quandoB = (g) => (g.date.length === 1 ? giornoMese(g.date[0]) : g.date.length + ' volte, l\'ultima il ' + giornoMese(g.date[g.date.length - 1]));
     const noteRiga = (r) => { const l = I.L[r.n]; return !l ? '' : { gia: 'già presente', unita: 'uguale a una scritta da te', dubbio: 'somiglia a una spesa scritta da te: la guardiamo dopo', ric: 'la conosco, è una spesa fissa', vecchia: 'la conosco, è una spesa fissa', cambia: 'spesa fissa con un importo diverso: la guardiamo dopo', forse: 'forse è una spesa fissa: la guardiamo dopo', rata: 'rata: la segno pagata', rataDiversa: 'rata con un importo diverso: la guardiamo dopo' }[l.come]; };
     const righe = [...I.B].sort((a, b) => (a.data < b.data ? 1 : -1)).filter((r) => !(I.L[r.n] && I.L[r.n].come === 'gia')), giro = I.coppie.length + I.nomi.length;
@@ -206,7 +237,9 @@ function vistaImporta({ conti, salvad, nomeK, i }) {
       conta: [['Righe nel file', I.B.length], ['Già presenti, saltate', T.conta.gia], ...(I.saltate.stato ? [['Non ancora contabilizzate, saltate', I.saltate.stato]] : [])].map(([n, v]) => ({ n, v: String(v) })),
       big: I.big.map((g, n) => { const a = R['b' + n] || {}; return { $id: 'b' + n, n: g.nome, ...soldi(g.centesimi, false), d: quandoB(g) + ' · importo alto: ' + (i.entrateMese ? 'almeno il ' + numeroCorto(i.sogliaGrossa) + '% delle entrate' : 'da ' + senzaZeri(sogliaGrossa()) + ' € in su'), bd: a.v && (a.v === 'una' || a.tipo) ? '1px solid var(--line)' : '2px solid var(--ink)', v: scelte([['una', 'Una volta sola'], ['rip', 'Si ripete']], a.v, (k) => setB(n, { v: k, ogni: a.ogni || 1 })), rip: a.v === 'rip', ogni: scelte([[1, 'Mese'], [2, '2 mesi'], [3, '3 mesi'], [6, '6 mesi'], [12, 'Anno']], a.ogni || 1, (k) => setB(n, { ogni: k })), tipo: scelte([['fissa', 'Spesa fissa'], ['abb', 'Abbonamento'], ['assic', 'Assicurazione'], ['fin', 'Finanziamento']], a.tipo, (k) => setB(n, { tipo: k })) }; }),
       tutteUna: nBig > 2 ? () => imp_({ r: { ...R, ...Object.fromEntries(I.big.map((g, n) => ['b' + n, R['b' + n]]).map(([k, a]) => [k, a && a.v && (a.v === 'una' || a.tipo) ? a : { v: 'una' }])) } }) : null, quanteUna: nBig,
-      rip: I.rip.map((p, n) => ({ $id: 'p' + n, n: p.nome, ...soldi(p.centesimi, false), d: giornoMese(p.ultima) + ' · ' + (p.variabile ? 'importo simile a quella del ' : 'uguale a quella del ') + giornoMese(p.prima), bd: R['p' + n] ? '1px solid var(--line)' : '2px solid var(--ink)', t: 'La segno come spesa che si ripete ' + FREQ[p.ogniMesi] + '?', v: scelte([['si', 'Sì'], ['no', 'No']], R['p' + n], (k) => rispondi('p' + n, k)) })), conDom: I.big.length + I.rip.length > 0,
+      rip: I.rip.map((p, n) => ({ $id: 'p' + n, n: p.nome, ...soldi(p.centesimi, false), d: giornoMese(p.ultima) + ' · ' + (p.variabile ? 'importo simile a quella del ' : 'uguale a quella del ') + giornoMese(p.prima), bd: R['p' + n] ? '1px solid var(--line)' : '2px solid var(--ink)', t: 'La segno come spesa che si ripete ' + FREQ[p.ogniMesi] + '?', v: scelte([['si', 'Sì'], ['no', 'No']], R['p' + n], (k) => rispondi('p' + n, k)) })), conDom: I.big.length + I.rip.length + I.ent.length > 0,
+      ent: I.ent.map((g, n) => { const a = R['e' + n] || {}, setE = (o) => () => imp_({ r: { ...R, ['e' + n]: { ...a, ...o } } }); return { $id: 'e' + n, n: g.nome, ...soldi(g.centesimi, true), d: quandoB(g), bd: okE(a) ? '1px solid var(--line)' : '2px solid var(--ink)', v: scelte([['stip', 'Stipendio'], ['sec', 'Seconda entrata'], ['reg', 'Regalo'], ['una', 'Una volta sola']], a.v, (k) => setE({ v: k })), dich: a.v === 'sec' && chiedi7, d7: scelte([['si', 'Sì'], ['no', 'No']], a.dich, (k) => setE({ dich: k })) }; }),
+      tutteEnt: nEnt > 2 ? () => imp_({ r: { ...R, ...Object.fromEntries(I.ent.map((g, n) => ['e' + n, okE(R['e' + n]) ? R['e' + n] : { v: 'una' }])) } }) : null, quanteEnt: nEnt,
       giroAltri: !I.tutti && giro > 5 ? giro - 5 : 0, giroTutti: () => imp_({ tutti: true }), conGiro: giro > 0,
       giro: [...I.coppie.map((c, n) => inter(eu(c.riga.centesimi) + ' €, ' + giornoCorto(c.riga.data), (c.riga.tipo === 'entrata' ? nomeK(c.altro.conto) + ' → ' + nomeK(I.conto) : nomeK(I.conto) + ' → ' + nomeK(c.altro.conto)) + ' · ' + c.altro.nome, si('c' + n), volta('c' + n), 'Sì', 'No')), ...I.nomi.map((c, n) => inter(eu(c.riga.centesimi) + ' €, ' + giornoCorto(c.riga.data), (c.riga.tipo === 'entrata' ? c.conto.nome + ' → ' + nomeK(I.conto) : nomeK(I.conto) + ' → ' + c.conto.nome) + ' · ' + c.riga.nome, si('n' + n), volta('n' + n), 'Sì', 'No'))].slice(0, I.tutti ? undefined : 5),
       conSalv: I.salvR.length > 0, salvT: I.salvR.length + ' righe, ' + eu(I.salvR.reduce((t, r) => t + (r.tipo === 'spesa' ? 1 : -1) * r.centesimi, 0)) + ' € in tutto.', salvV: [...salvad.filter((s) => !sulConto(s)).map((s) => [s.id, s.nome]), ['', 'Un salvadanaio fuori dall\'app'], ['spese', 'Sono spese normali']].map(([k, n]) => ({ n, ...chip(I.salvIn === k), pick: () => imp_({ salvIn: k }) })),

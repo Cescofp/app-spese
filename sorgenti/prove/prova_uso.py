@@ -17,12 +17,12 @@ def semina(d): d.ev(SEM); d.p.wait_for_timeout(150)
 if __name__=='__main__':
   with sync_playwright() as pw:
     b=pw.chromium.launch(); d=Disp(b,Hub()); avvia(d); semina(d); t=d.t()
-    for n,x in [('disponibile','2.256,95 €'),('saldo','Sul conto 2.314,95 €'),('restano','528,60 €'),('speso','Speso 229,40 € di 758 €'),('potenza','1.437,11 €'),('giorno','giorno 9 di 31'),('ritmo','In linea con il ritmo'),('stipendio 4','1.648,46 €'),('uscite','− 27,90 €'),('scadenza','tra 28 giorni'),('ricarica','Conto spese: ricarica')]: verifica(n,x in t or n=='ricarica',t)
+    for n,x in [('disponibile','2.256,95 €'),('saldo','2.314,95 € sui conti'),('restano','528,60 €'),('speso','Quote 758 € − già spesi 229,40 €'),('potenza','1.437,11 €'),('ritmo','In linea con il ritmo'),('stipendio 4','1.618,35 €'),('uscite','uscite in arrivo 79,89 €'),('scadenza','tra 28 giorni'),('ricarica','Conto spese: ricarica')]: verifica(n,x in t or n=='ricarica',t)
     verifica('nessuna ricarica (saldo basta)','ricarica' not in t.lower().replace('ricaricare',''),t); d.foto('home1')
     # nuovo movimento con proposta e avviso
     d.tocca('+ Nuovo movimento'); d.scrivi('Importo in euro','62,50'); d.scrivi('Dove hai speso','pizzeria Da Gino'); verifica('proposta','Categoria proposta: Ristoranti e bar' in d.t(),d.t()); d.foto('nuovo1')
     d.p.keyboard.press('Enter'); d.p.wait_for_timeout(200); t=d.t()
-    verifica('salvato con Invio','Salvato su questo dispositivo' in t,t); verifica('saldo dopo','Sul conto 2.252,45 €' in t,t); verifica('sopra il ritmo','Sopra il ritmo' in t and '21,19 € al giorno' in t,t); d.foto('home2')
+    verifica('salvato con Invio','Salvato su questo dispositivo' in t,t); verifica('saldo dopo','2.252,45 € sui conti' in t,t); verifica('sopra il ritmo','Sopra il ritmo' in t and '21,19 € al giorno' in t and 'Pesa di più' in t,t); d.foto('home2')
     d.tocca('Annulla'); t=d.t(); verifica('annulla','2.314,95 €' in t and '528,60 €' in t,t)
     # dividi e rimborso
     d.tocca('Movimenti',0,True); d.tocca('Pizzeria'); d.foto('mov1'); d.tocca('Dividi'); d.foto('dividi'); d.tocca('Salva la divisione'); t=d.t(); verifica('20 da ricevere','Da ricevere dagli altri\n12,25 €' in t,t)
@@ -36,11 +36,11 @@ if __name__=='__main__':
     # data futura e senza importo
     d.tocca('+ Nuovo movimento'); d.tocca('Salva',0,True); verifica('senza importo','Scrivi un importo' in d.t()); d.scrivi('Importo in euro','5'); d.tocca('Altri dettagli'); d.data('Data','2026-12-30'); d.tocca('Salva',0,True); verifica('data futura','Data futura' in d.t(),d.t()); d.foto('nuovo2'); d.p.keyboard.press('Escape'); d.p.wait_for_timeout(60); verifica('esc chiude','Importo in euro' not in d.t())
     # giroconto al salvadanaio
-    d.p.clock.run_for(9000); d.tocca('+ Nuovo movimento'); d.tocca('⇄ Giroconto'); d.scrivi('Importo in euro','100'); d.data('Data','2026-12-23'); d.tocca('Salva',0,True); verifica('giroconto senza arrivo','Scegli dove vanno i soldi' in d.t()); d.p.get_by_role('button',name='Fondo di emergenza').last.click(); d.foto('giro'); d.tocca('Salva',0,True); d.tocca('Risparmi',0,True); t=d.t(); verifica('salvadanaio','1.300,00 € di 3.000,00 €' in t,t); d.foto('risp')
+    d.p.clock.run_for(9000); d.tocca('+ Nuovo movimento'); d.tocca('⇄ Giroconto'); d.scrivi('Importo in euro','100'); d.data('Data','2026-12-23'); d.tocca('Salva',0,True); verifica('giroconto senza arrivo','Scegli dove vanno i soldi' in d.t()); d.p.get_by_role('button',name='Fondo di emergenza').last.click(); d.foto('giro'); d.tocca('Salva',0,True); d.tocca('Risparmi',0,True); t=d.t(); verifica('salvadanaio','Da parte 1.300,00 €' in t,t); d.foto('risp')
     # ricorrenze
     d.tocca('Strumenti',0,True); d.foto('strum'); d.tocca('Ricorrenze e scadenze'); t=d.t(); verifica('22 spese fisse','588,89 €' in t,t); d.foto('ricorr')
     # stipendio nuovo
     d.p.clock.set_fixed_time(datetime.datetime.fromisoformat('2027-01-15T10:00:00+01:00')); d.ev('ridisegna()'); d.p.wait_for_timeout(100); d.tocca('Home',0,True); t=d.t(); verifica('stipendio in ritardo','Stipendio previsto il 15 gennaio' in t,t); verifica('ricorrenze scadute','Doveva uscire il 27 dicembre' in t,t); d.foto('tardi')
-    d.tocca('Stipendio previsto'); d.scrivi('Importo in euro','1650'); d.foto('stip'); d.tocca('Salva',0,True); t=d.t(); verifica('mese nuovo','Dal 15 gennaio al 14 febbraio' in t and 'giorno 1 di 31' in t,t); m=d.ev("mesiVeri()"); verifica('mese chiuso',m[1]['al']=='2027-01-14' and m[1]['quote']['cibo']==30000,m)
+    d.tocca('Stipendio previsto'); d.scrivi('Importo in euro','1650'); d.tocca('Salva',0,True); verifica('mese obbligatorio','Scegli quale stipendio' in d.t(),d.t()); d.p.get_by_role('option',name='Gennaio 2027').click(); d.p.wait_for_timeout(80); d.foto('stip'); d.tocca('Salva',0,True); t=d.t(); verifica('mese nuovo','Dal 15 gennaio al 14 febbraio' in t and 'Completa la busta paga: gennaio' in t,t); m=d.ev("mesiVeri()"); verifica('mese chiuso',m[1]['al']=='2027-01-14' and m[1]['quote']['cibo']==30000,m)
     d.tocca('Analisi',0,True); t=d.t(); print(t[:900]); d.foto('analisi')
     verifica('nessun errore',not d.err,d.err); b.close(); print('errori:',verifica.no)

@@ -21,6 +21,11 @@ function vistaDenaro({ tot, disp, via, fondi, fermi, Q, salvad, C }) {
 
 // Registra il pagamento di una ricorrenza o di una rata
 function registraPagamento(x, data = oggi(), ui = {}) {
+  if (x.tipo === 'entrata') { // un'entrata chiede sempre che cosa è: apro il modulo già scritto
+    const u = vivi(D.movimenti).filter((m) => m.ricorrenza === x.id && m.genere).sort((a, b) => (a.data < b.data ? 1 : -1))[0], d = u ? daEntrata(u) : { g: STIP.test(x.nome) ? 'stip' : '' };
+    set({ simX: null });
+    return apriNuovo({ t: 'entrata', imp: eu(x.centesimi), chi: x.nome, k: x.conto || contoPer('entrata'), g: d.g, dich: d.dich || '', sq: VOCI_S[d.sq] ? d.sq : '', mm: d.g === 'stip' && !VOCI_S[d.sq] ? 'q' : '', ric: x.id });
+  }
   const maxi = x.genere === 'maxi', m = { id: nuovoId('m'), data, tipo: x.tipo, centesimi: x.centesimi, conto: x.conto || ultimoConto(), versoConto: null, nome: x.nome, descrizione: '', categoria: x.tipo === 'spesa' ? x.categoria || '' : '', nota: '', origine: 'ricorrenza', impronta: null, ricorrenza: x.fin ? null : x.id, finanziamento: x.fin || undefined, una: maxi || undefined, scadenza: x.prossima, collegato: null, quotaPersonale: null };
   const n = { movimenti: metti('movimenti', m) };
   if (x.fin) {
@@ -88,8 +93,8 @@ function vistaPotenza({ C, me, Q, R, attive, salvad }) {
     righe: [riga_(Q.stipPrevisto ? 'Entrate di un mese normale' : 'Stipendio', Q.stip, '+'), ...(extra > 0 ? [riga_('Seconda entrata, parte nelle quote', extra, '+')] : []), ...(Q.fisse.length ? [minus('Spese fisse: ' + nomi(Q.fisse), som(Q.fisse))] : []), ...Q.rate.map((x) => minus(x.f.nome, x.c)), ...Q.lunghe.filter((x) => x.c).map((x) => minus('Fondo ' + x.r.nome + ', ' + eu(x.r.centesimi) + ' € ' + FREQ[x.r.ogniMesi], x.c)), ...risp.map((x) => minus('Salvadanaio ' + x.s.nome, x.c))],
     uso: barra([['Supermercato', sup, 'acc', 0.3], ['Tutto il resto', Math.max(0, BT - sup), 'gri']], Math.max(1, BT)), conUso: BT > 0, quote: attive.filter((c) => Q.quotaG(c.id) > 0).map((c) => riga_(c.id === 'cibo' ? c.nome + ', cioè il supermercato' : c.nome, Q.quotaG(c.id))),
     esito: !BT ? 'Scrivi una quota per ogni categoria: qui vedi se ci stanno.' : diff > 50 ? '! Le quote di ogni giorno sommano ' + eu(BT) + ' €: superano la potenza di spesa di ' + eu(diff) + ' €. Abbassa una quota o spegni un salvadanaio.' : diff < -50 ? '✓ Le quote di ogni giorno sommano ' + eu(BT) + ' €. Restano ' + eu(-diff) + ' € senza una quota.' : '✓ Le quote di ogni giorno sommano ' + eu(BT) + ' € e ci stanno.', bd: diff > 50 ? 'var(--ros)' : 'var(--ink)',
-    entrate: Q.nel.filter((m) => m.tipo === 'entrata').map((m) => riga_(m.nome + ', ' + giornoMese(m.data) + { stip: '', sec: ' · seconda entrata', una: ' · una volta sola' }[genereE(m)], m.centesimi, '+')), nienteE: !Q.nel.some((m) => m.tipo === 'entrata'),
-    cambia: () => set({ screen: 'conticat', scheda: 2, toast: '' }), scriviE: () => set({ screen: 'avvio', toast: '' }), aggiungi: () => apriNuovo({ t: 'entrata', g: 'sec' })
+    entrate: Q.nel.filter((m) => m.tipo === 'entrata').map((m) => riga_(m.nome + ', ' + giornoMese(m.data) + (genereE(m) === 'sec' ? ' · seconda entrata' : genereE(m) === 'stip' ? (dentroE(m) ? ' · dentro ' + eu(dentroE(m)) + ' € a parte' : '') : m.voce ? ' · a parte' : ' · una volta sola'), m.centesimi, '+')), nienteE: !Q.nel.some((m) => m.tipo === 'entrata'),
+    cambia: vaiDa('conticat', { scheda: 2 }), scriviE: () => set({ screen: 'avvio', toast: '' }), aggiungi: () => apriNuovo({ t: 'entrata', g: 'sec' })
   } };
 }
 

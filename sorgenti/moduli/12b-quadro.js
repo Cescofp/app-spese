@@ -64,9 +64,9 @@ function quadroMese(me, C) {
       : f.rate.reduce((t, r) => t + ((r.pagata ? r.pagata >= me.dal && r.pagata <= me.al : r.data <= me.al) ? r.centesimi : 0), 0);
     if (c) { rate.push({ f, c }); cat(f.categoria, c); }
   }
-  const di = (g) => nel.reduce((t, m) => t + (m.tipo === 'entrata' && genereE(m) === g ? m.centesimi : 0), 0), vero = di('stip'), stip = vero || i.entrateMese, sec = di('sec');
+  const di = (g) => nel.reduce((t, m) => t + (m.tipo === 'entrata' && genereE(m) === g ? (g === 'stip' ? pagaE(m) : m.centesimi) : 0), 0), vero = di('stip'), stip = vero || i.entrateMese, sec = di('sec');
   const kq = i.modoQuote === 'perc' && stip > 0 ? 1 + sec / stip : 1, fissaDi = (id) => perCat.get(id) || 0;
-  return { nel, fisse, lunghe, rate, stip, stipPrevisto: !vero, sec, una: di('una'), kq, fissaDi, quotaG: (id) => Math.round(Math.max(0, quotaDi(id) - fissaDi(id)) * kq), quotaFerma: (id) => Math.max(0, quotaDi(id) - fissaDi(id)) };
+  return { nel, fisse, lunghe, rate, stip, stipPrevisto: !vero, sec, una: di('una') + nel.reduce((t, m) => t + (m.tipo === 'entrata' ? dentroE(m) : 0), 0), kq, fissaDi, quotaG: (id) => Math.round(Math.max(0, quotaDi(id) - fissaDi(id)) * kq), quotaFerma: (id) => Math.max(0, quotaDi(id) - fissaDi(id)) };
 }
 // Quote da conservare quando un mese si chiude
 function quoteDelMese(me) {

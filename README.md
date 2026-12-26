@@ -4,9 +4,9 @@ App per tenere sotto controllo conti, spese e risparmi. Funziona su iPhone, Andr
 
 Ogni persona usa **la sua copia dell'app**, sul suo account GitHub. Qui c'è solo il codice: i tuoi dati stanno in una cartella privata che vedi solo tu.
 
-Versione di adesso: **1.2**. Le novità di ogni versione sono nel [registro delle modifiche](CHANGELOG.md).
+Versione di adesso: **1.2.1**. Le novità di ogni versione sono nel [registro delle modifiche](CHANGELOG.md).
 
-<img src="immagini/novita-1.2.png" width="720" alt="Tre schermate con dati inventati: la Home con il disponibile, la potenza di spesa, il confronto con la banca">
+<img src="immagini/novita-1.2.1.png" width="720" alt="Tre schermate con dati inventati: la Home con il disponibile, le spese quotidiane spiegate voce per voce, la busta paga con il netto previsto">
 
 | Domanda | Dove lo vedi |
 | --- | --- |
@@ -15,6 +15,8 @@ Versione di adesso: **1.2**. Le novità di ogni versione sono nel [registro dell
 | L'app e la banca dicono la stessa cosa? | **Strumenti**, poi Importa Excel o CSV |
 | Quante rate mi mancano? | **Strumenti**, poi Finanziamenti |
 | Che cosa devo pagare e quando? | Avvisi in **Home**, due giorni prima |
+| Come nasce un numero? | **Home**, pulsante Dettaglio sotto il numero |
+| Quanto sarà il conguaglio? E il netto dei prossimi mesi? | **Tasse**, poi Buste paga |
 | Come si compila un F24? | **Tasse**, poi F24 |
 
 ## Come iniziare
@@ -58,6 +60,8 @@ Per le prime tre parti servono circa 15 minuti.
 
 Su iPhone crea la password solo dopo aver aperto l'icona. Safari e l'icona hanno memorie separate.
 
+Vuoi entrare con l'impronta o il volto? Dentro l'app apri **Strumenti**, poi **Impostazioni**, poi **Password e sblocco**. Vale per un dispositivo alla volta e la password resta. Serve un telefono aggiornato: Android con Chrome, oppure iPhone con iOS 18.4 o più nuovo.
+
 <img src="immagini/icona-e-password.png" width="640" alt="Due schermate: le istruzioni per l'icona su iPhone e la pagina per creare la password">
 
 ## Parte 3. Dentro l'app
@@ -95,7 +99,14 @@ La versione che usi è scritta nell'app: **Strumenti**, poi **Aggiorna l'app**. 
 
 **Controllo:** in **Aggiorna l'app** il numero della versione è cambiato. Password, dati e collegamento restano al loro posto.
 
-### Se passi dalla 1.0 o dalla 1.1 alla 1.2
+### Se passi dalla 1.2 alla 1.2.1
+
+- **I dati restano uguali.** Non c'è niente da copiare e niente da ricaricare.
+- **"Allo stipendio" può scendere.** Prima contava come soldi rimasti anche le quote non spese di casa, sport e simili.
+- **Le entrate chiedono il tipo.** Quelle già scritte restano come sono.
+- **Usi le buste paga?** Apri **Tasse**, poi **Buste paga**, e scegli chi ti paga in **La tua situazione**.
+
+### Se passi dalla 1.0 o dalla 1.1
 
 - **I tuoi dati vecchi restano.** Prima di cambiarli l'app ne fa una copia. La trovi in **Strumenti**, poi **Copia dei dati**. Sta anche in `dati-spese`, nel file `copia-prima-della-1.2.json`.
 - **Aggiorna tutti i dispositivi.** Quello rimasto alla versione vecchia smette di sincronizzare. Non perde niente: riparte quando lo aggiorni.
@@ -128,6 +139,8 @@ La versione che usi è scritta nell'app: **Strumenti**, poi **Aggiorna l'app**. 
 | Manca il permesso di scrivere | Nella chiave, **Contents** deve essere **Read and write** |
 | Un dispositivo dice che l'app è più vecchia dei dati | Aggiornalo con la parte 4 |
 | L'app è vuota | L'hai aperta da un altro punto. Usa l'icona, oppure ricollega GitHub |
+| Impronta o volto non si accende | Aggiorna sistema e browser. Se non basta, continua con la password: l'app funziona uguale |
+| Lo sblocco non vale più | Entra con la password e riaccendilo in Impostazioni |
 | Password dimenticata | L'app cancella i dati dal dispositivo. Ricollega GitHub e tornano |
 
 ## Tre regole di sicurezza

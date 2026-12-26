@@ -1,15 +1,15 @@
 function vistaAnalisi(X) {
   const { C, i, o, scr, attive, quota, mesi, me, mov, nelMese, spese, somma, fun, mancaG, Q, F, fondi, RIC } = X;
   if (!['analisi', 'calendario', 'home', 'paga'].includes(scr)) return { an: {}, aree: [], mesi: [], cons: [], cal: {}, im: {}, gruppi: [] };
-  const nel = nelMese(me), S = new Set(D.salvadanai.map((s) => s.id)), totS = somma(spese), eT = somma(nel.filter((m) => m.tipo === 'entrata')), eN = somma(nel.filter((m) => m.tipo === 'entrata' && genereE(m) !== 'una'));
+  const nel = nelMese(me), S = new Set(D.salvadanai.map((s) => s.id)), totS = somma(spese), eT = somma(nel.filter((m) => m.tipo === 'entrata')), eN = somma(nel.filter((m) => m.tipo === 'entrata' && genereE(m) !== 'una')) - nel.reduce((t, m) => t + (m.tipo === 'entrata' ? dentroE(m) : 0), 0);
   const parte = nel.filter((m) => m.tipo === 'giroconto').reduce((t, m) => t + (m.fermo === 'esce' ? 0 : (S.has(m.versoConto) ? m.centesimi : 0) - (S.has(m.conto) ? m.centesimi : 0)), 0);
   const aree = attive.map((c) => {
     const vo = spese.filter((m) => m.categoria === c.id), og = somma(vo.filter(diOgniGiorno)), una = somma(vo.filter((m) => m.una || m.tassa)), pagate = somma(vo.filter((m) => fissa(m) && !m.una)), lun = Q.lunghe.filter((x) => x.r.categoria === c.id && x.c), acc = lun.reduce((t, x) => t + x.c, 0);
     const lunPag = somma(vo.filter((m) => m.ricorrenza && Q.lunghe.some((x) => x.r.id === m.ricorrenza))), fisso = pagate - lunPag + acc, q = quota(c.id), qG = Q.quotaG(c.id), piena = Math.max(q, Q.fissaDi(c.id) + qG), tot = og + una + fisso, f = (fondi.find((x) => x.c.id === c.id) || {}).v || 0;
     const st = !q ? 'senza' : !qG ? (og > 0 ? 'sopra' : 'fissa') : statoArea(og, qG, i.vicinoQuota / 100);
-    return { $id: c.id, on: U.areaOn === c.id, apri: () => set({ areaOn: U.areaOn === c.id ? '' : c.id }), n: c.nome, s: eu(tot), q: q ? senzaZeri(piena) : '—', pf: piena ? Math.min(100, fisso / piena * 100) : 0, vf: fisso > 0 && piena ? 'block' : 'none', p: piena ? Math.min(100, (og + una) / piena * 100) : 0,
+    const av = piena - tot; return { $id: c.id, cosa: cosaCi(c.id), rt: !q ? '' : av < 0 ? 'Oltre di ' + eu(-av) + ' €' : st === 'fissa' ? 'Da pagare ' + eu(av) + ' €' : 'Restano ' + eu(av) + ' €', rc: av < 0 ? 'var(--ros)' : 'inherit', vt: qG > 0 ? 'block' : 'none', po: piena ? Math.min(99, (fisso + qG * X.R.passati / X.R.totale) / piena * 100) : 0, sx: [fisso ? 'Fisse ' + senzaZeri(fisso) + ' €' : '', og + una ? 'Ogni giorno ' + senzaZeri(og + una) + ' €' : ''].filter(Boolean).join(' · ') || 'Niente speso', on: U.areaOn === c.id, apri: () => set({ areaOn: U.areaOn === c.id ? '' : c.id }), n: c.nome, s: eu(tot), q: q ? senzaZeri(piena) : '—', pf: piena ? Math.min(100, fisso / piena * 100) : 0, vf: fisso > 0 && piena ? 'block' : 'none', p: piena ? Math.min(100, (og + una) / piena * 100) : 0,
       voci: [...vo.map((m) => ({ n: giornoMese(m.data) + ' · ' + m.nome + (fissa(m) ? ', fissa' : m.una ? ', una volta sola' : ''), v: '− ' + eu(C.vera(m)) + ' €' })), ...lun.map((x) => ({ n: 'Quota del mese per ' + x.r.nome, v: '− ' + eu(x.c) + ' €' })), ...(f > 0 ? [{ n: 'Nel fondo, dai mesi scorsi', v: '+ ' + eu(f) + ' €' }] : []), ...(vo.length || lun.length || f > 0 ? [] : [{ n: 'Nessuna spesa in questo mese', v: '' }])],
-      st: { senza: 'Senza quota: scrivila in Conti, categorie e regole', fissa: '✓ Tutta spesa fissa', sopra: '↑ Sopra la quota di ' + eu(og - qG) + ' €' + (f + Math.max(0, og - qG) > 0 && (F.saldo[c.id] || 0) >= og - qG ? ', coperta dal suo fondo' : ''), vicino: '! Vicino alla quota', 'in linea': '✓ In linea' }[st] + (fisso > 0 && qG ? ' · ogni giorno: ' + eu(og) + ' di ' + senzaZeri(qG) + ' €' : '') + (f > 0 ? ' · nel fondo ' + eu(f) + ' €' : '') + (F.ripetuti[c.id] >= 2 ? ' · sforamento ripetuto' : ''), breve: { sopra: '↑ sopra la quota', vicino: '! vicino alla quota' }[st] || '' };
+      st: { senza: 'Senza quota: scrivila in Conti, categorie e regole', fissa: '✓ Tutta spesa fissa', sopra: '↑ Sopra la quota di ' + eu(og - qG) + ' €' + (f + Math.max(0, og - qG) > 0 && (F.saldo[c.id] || 0) >= og - qG ? ', coperta dal suo fondo' : ''), vicino: '! Vicino alla quota', 'in linea': '✓ In linea' }[st] + (f > 0 ? ' · nel fondo ' + eu(f) + ' €' : '') + (F.ripetuti[c.id] >= 2 ? ' · sforamento ripetuto' : ''), breve: { sopra: '↑ sopra la quota', vicino: '! vicino alla quota' }[st] || '' };
   });
   const gr = { bisogni: 0, desideri: 0 }, areaDi = (id) => (vivi(D.aree).find((a) => a.id === id) || {}).gruppo || 'desideri';
   spese.forEach((m) => { gr[m.tassa ? 'bisogni' : m.categoria ? areaDi(m.categoria) : 'desideri'] += C.vera(m); });
@@ -93,6 +93,7 @@ function vistaConti({ C, conti, cat, attive, quota, B, nomeC, mov, Q }) {
         via: () => (usato ? set({ toast: 'Ha dei movimenti: spegnilo invece di eliminarlo', prima: null }) : cambia({ conti: togli('conti', c.id) }, { ce: null, toast: 'Conto eliminato' })) };
     }), niente: !conti.length, nuovo: () => set({ ncOn: !U.ncOn }), nuovoOn: U.ncOn, nuovoNo: !U.ncOn,
     budget: eu(B), cat: cat.map((c) => ({
+      n: c.nome, q: quota(c.id) ? senzaZeri(quota(c.id)) + ' €' : 'senza quota', cosaT: c.attiva === false ? 'Spenta: non compare tra le scelte' : cosaCi(c.id) || 'Che cosa ci va? Scrivilo se ti aiuta', cosa: [vivo('Che cosa ci va, facoltativo', 'c-' + c.id, cosaCi(c.id), '', (x) => cambia({ categorie: metti('categorie', { ...c, cosa: x.trim() }) }, {}, false), { ph: 'Es. supermercato, forno' })], ap: U.catOn === c.id, fr: U.catOn === c.id ? SU_ : GIU_, apri: () => set({ catOn: U.catOn === c.id ? '' : c.id, bozze: {} }),
       barra: barra([['Fissa ', Q.fissaDi(c.id), 'gri'], ['Ogni giorno ', Q.quotaG(c.id), 'acc']], Math.max(1, Q.fissaDi(c.id) + Q.quotaG(c.id))).map((b, n, l) => { const f = Q.fissaDi(c.id) > 0 && n === 0; return { ...b, f: Math.max(0.55, +b.f), t: '', v: (f ? 'Fissa ' : 'Ogni giorno ') + senzaZeri(f ? Q.fissaDi(c.id) : Q.quotaG(c.id)) + ' €' }; }), conBarra: quota(c.id) > 0 || Q.fissaDi(c.id) > 0,
       nota: Q.fissaDi(c.id) > 0 ? 'Nella parte fissa di questo mese: ' + [...Q.fisse.concat(Q.lunghe).filter((x) => x.r.categoria === c.id && x.c).map((x) => x.r.nome + ' ' + eu(x.c)), ...Q.rate.filter((x) => x.f.categoria === c.id).map((x) => x.f.nome + ' ' + eu(x.c))].join(', ') + '.' : quota(c.id) ? 'Tutta la quota è di ogni giorno.' : '',
       manca: Q.fissaDi(c.id) > quota(c.id) ? '! La quota non copre la parte fissa: mancano ' + eu(Q.fissaDi(c.id) - quota(c.id)) + ' €.' : '',
@@ -102,7 +103,7 @@ function vistaConti({ C, conti, cat, attive, quota, B, nomeC, mov, Q }) {
       gr: [['bisogni', 'Bisogno'], ['desideri', 'Desiderio']].map(([k, n]) => ({ n, ...chip(gruppo(c) === k), pick: () => cambia({ aree: metti('aree', { ...(D.aree.find((a) => a.id === c.id) || { id: c.id, nome: c.nome, quota: 0 }), gruppo: k }) }, {}, false) }))
     })),
     ncOn: !!U.ncat, ncNo: !U.ncat, ncApri: () => set({ ncat: { n: '' } }), ncChiudi: () => set({ ncat: null }), ncCampi: U.ncat ? [campo('Nome della categoria', 'ncat', 'n', '', { ph: 'Es. Animali' })] : [],
-    ncAdd: () => { const n = U.ncat.n.trim(), id = chiaveTesto(n); if (!n) return set({ toast: 'Scrivi il nome della categoria', prima: null }); if (D.categorie.some((c) => c.id === id)) return set({ toast: 'Questa categoria c\'è già', prima: null }); cambia({ categorie: metti('categorie', { id, nome: n, area: id, quotidiana: true, essenziale: false, attiva: true }), aree: metti('aree', { id, nome: n, gruppo: 'desideri', quota: 0 }), buste: metti('buste', { id: 'b-' + id, categoria: id, quota: 0, saldo: 0 }) }, { ncat: null, toast: 'Categoria aggiunta' }); },
+    ncAdd: () => { const n = U.ncat.n.trim(), id = chiaveTesto(n); if (!n) return set({ toast: 'Scrivi il nome della categoria', prima: null }); if (D.categorie.some((c) => c.id === id)) return set({ toast: 'Questa categoria c\'è già', prima: null }); cambia({ categorie: metti('categorie', { id, nome: n, area: id, quotidiana: true, essenziale: false, attiva: true }), aree: metti('aree', { id, nome: n, gruppo: 'desideri', quota: 0 }), buste: metti('buste', { id: 'b-' + id, categoria: id, quota: 0, saldo: 0 }) }, { ncat: null, catOn: id, toast: 'Categoria aggiunta' }); },
     reg: vivi(D.regole).sort((a, b) => (a.mod < b.mod ? 1 : -1)).map((r) => ({ $id: r.id, t: r.testo, c: nomeC(r.categoria), k: r.conferme === 1 ? 'confermata 1 volta' : 'confermata ' + r.conferme + ' volte', via: () => cambia({ regole: togli('regole', r.id) }, { toast: 'Regola eliminata' }) })), nienteReg: !vivi(D.regole).length,
     regCampi: [campo('Se il nome contiene', 'nr', 't', '', { ph: 'Es. edicola' })], regCat: attive.map((c) => ({ n: c.nome, ...chip(regola.c === c.id), pick: () => set({ nr: { ...regola, c: c.id } }) })),
     regAdd: () => { if (regola.t.trim().length < 3) return set({ toast: 'Scrivi una parola di almeno 3 lettere', prima: null }); const t = regola.t.trim().toLowerCase(); cambia({ regole: impara(t, regola.c), movimenti: D.movimenti.map((m) => (!m.via && m.tipo === 'spesa' && !m.categoria && m.nome.toLowerCase().includes(t) ? { ...m, categoria: regola.c, mod: adesso() } : m)) }, { nr: { t: '', c: regola.c }, toast: 'Regola aggiunta' }); }
@@ -146,7 +147,7 @@ function iniziaApp() {
   cambia(n, { screen: 'home', toast: vuote && i.entrateMese ? 'Tutto pronto: le quote sono una proposta, correggile quando vuoi' : 'Tutto pronto' }, false);
 }
 function vistaImpostazioni({ i, conti, o }) {
-  if (!['imposta', 'avvio'].includes(U.screen)) return { st: {}, ip: {}, nt: {}, ca: {}, av: {}, pwd: {} };
+  if (!['imposta', 'avvio'].includes(U.screen)) return { st: {}, ip: {}, nt: {}, ca: {}, av: {}, pwd: {}, bio: {} };
   const perc = (l, k, min = 0) => vivo(l, 'i-' + k, numeroCorto(i[k]), '%', (x) => imposta({ [k]: Math.max(min, leggiPercento(x)) })), nome = memoria.leggi('dispositivo'), sca = vivi(D.scadenze).find((s) => s.data > o);
   const scelte = (l, v, f) => l.map(([k, n]) => ({ n, ...chip(v === k), pick: () => f(k) })), entr = i.entrateMese, soglia = sogliaGrossa();
   const ip = {
@@ -166,7 +167,7 @@ function vistaImpostazioni({ i, conti, o }) {
   const minuti = +(memoria.leggi('blocco') || 15);
   const pwd = {
     si: !!memoria.leggi('cassaforte'), no: !memoria.leggi('cassaforte'), blocca: () => blocca(), tempi: [[5, '5 minuti'], [15, '15 minuti'], [30, '30 minuti'], [60, '1 ora']].map(([m, n]) => ({ n, ...chip(minuti === m), pick: () => { memoria.scrivi('blocco', String(m)); ridisegna(); } })),
-    apri: () => set({ vecchiaPw: '', pw: '', pw2: '', pwErr: '', pwCambio: true }), on: !!U.pwCambio, off: !U.pwCambio, chiudi: () => set({ pwCambio: false, vecchiaPw: '', pw: '', pw2: '' }), err: U.pwErr, attesa: U.pwAttesa, bottone: U.pwAttesa ? 'Attendi…' : 'Salva la password nuova',
+    apri: () => set({ vecchiaPw: '', pw: '', pw2: '', pwErr: '', pwCambio: true, bioOn: false }), on: !!U.pwCambio, off: !U.pwCambio, chiudi: () => set({ pwCambio: false, vecchiaPw: '', pw: '', pw2: '' }), err: U.pwCambio ? U.pwErr : '', attesa: U.pwAttesa, bottone: U.pwAttesa ? 'Attendi…' : 'Salva la password nuova',
     campi: [base({ l: 'Password di adesso', v: U.vecchiaPw, t: 'password', ac: 'current-password', set: (e) => set({ vecchiaPw: e.target.value }) }), base({ l: 'Password nuova', v: U.pw, t: U.pwVedi ? 'text' : 'password', ac: 'new-password', set: (e) => set({ pw: e.target.value }) }), base({ l: 'Ripeti la password nuova', v: U.pw2, t: U.pwVedi ? 'text' : 'password', ac: 'new-password', set: (e) => set({ pw2: e.target.value }) })],
     vedi: () => set({ pwVedi: !U.pwVedi }), vediNome: U.pwVedi ? 'Nascondi' : 'Mostra', salva: cambiaPassword
   };
@@ -178,7 +179,7 @@ function vistaImpostazioni({ i, conti, o }) {
     quote: [['bisogni', 'Bisogni', 'casa, cibo, trasporti, salute'], ['desideri', 'Desideri', 'ristoranti, sport, svago'], ['risparmi', 'Risparmi', 'salvadanai e investimenti']].map(([k, n, d]) => { const c = vivo(n, 'p-' + k, numeroCorto(P[k]), '%', (x) => imposta({ percentuali: { ...P, [k]: Math.max(0, leggiPercento(x)) } })); return { n, d, v: c.v, set: c.set, e: v ? eu(v * P[k] / 100) + ' €' : '—' }; }),
     nota: Math.abs(t - 100) > 0.01 ? '! Le percentuali fanno ' + numeroCorto(t) + '%. Correggile fino a 100%.' : v ? 'È una proposta di partenza: l\'app la divide tra le categorie. Le cifre si correggono dopo il primo mese.' : 'Scrivi le entrate per vedere le cifre.'
   };
-  return { st: vistaStipendio(i), ip, nt, ca, av, pwd };
+  return { st: vistaStipendio(i), ip, nt, ca, av, pwd, bio: vistaBio() };
 }
 
 function vistaProve({ mov, somma, attive, nomeC, o }) {
@@ -194,36 +195,4 @@ function vistaProve({ mov, somma, attive, nomeC, o }) {
     avvia: () => { if (!P.ipo.trim()) return set({ toast: 'Scrivi che cosa vuoi provare', prima: null }); const primo = mov.reduce((t, m) => (m.data < t ? m.data : t), o), da = primo > aggiungi(o, -60) ? primo : aggiungi(o, -60), gg = Math.max(1, giorni(da, o)); cambia({ prove: metti('prove', { id: nuovoId('e'), ipotesi: P.ipo.trim(), categoria: P.c, inizio: o, giorni: P.n, obiettivo: Math.round(leggiPercento(P.ob)), primaAlGiorno: Math.round(dal(P.c, da, aggiungi(o, -1)) / gg), duranteAlGiorno: null, esito: null }) }, { npr: { ipo: '', c: P.c, n: 28, ob: '20' }, toast: 'Prova iniziata oggi' }); },
     fine: tutte.filter((p) => p.esito).reverse().map((p) => ({ $id: p.id, n: p.ipotesi, d: nomeC(p.categoria) + ': da ' + eu(p.primaAlGiorno) + ' € a ' + eu(p.duranteAlGiorno || 0) + ' € al giorno. Regola ' + p.esito + '.' })), nienteFine: !tutte.some((p) => p.esito)
   } };
-}
-
-function vistaPaga({ i }) {
-  if (!['tasse', 's730', 'paga', 'busta'].includes(U.screen)) return { pg: {}, bp: {} };
-  const l = vivi(D.bustePaga), nomeB = (b) => (b.tipo === 'Mensile' ? grande(MESI[+b.mese.slice(5) - 1]) : b.tipo + ', ' + MESI[+b.mese.slice(5) - 1]) + ' ' + b.mese.slice(0, 4), ord = [...l].sort((a, b) => (a.mese + a.accredito < b.mese + b.accredito ? 1 : -1));
-  const anno = ord[0] ? annoFiscale(ord[0].accredito) : +oggi().slice(0, 4), qui = ord.filter((b) => annoFiscale(b.accredito) === anno), ult = qui.find((b) => b.tipo === 'Mensile'), top = qui[0];
-  const annoR = IRPEF[anno] ? anno : Math.max(...Object.keys(IRPEF).map(Number)), T = IRPEF[annoR], mU = ult ? +ult.mese.slice(5) : 0, exF = qui.filter((b) => /esima$/.test(b.tipo)).length;
-  const man = i.mancano || {}, nM = man.mesi ?? (ult ? 12 - mU : 0), nE = man.extra ?? Math.max(0, i.mensilita - 12 - exF), fine = ult ? ult.mese.slice(0, 5) + '12-31' : '';
-  const gg = ult ? Math.min(365, ult.giorni + (nM ? giorni(aggiungi(avanza(ult.mese + '-01', 1), -1), fine) : 0)) : 365;
-  const st = ult ? stimaConguaglio({ imponibileAnno: Math.max(ult.imponibileAnno, top.imponibileAnno) / 100, irpefAnno: Math.max(ult.irpefAnno, top.irpefAnno) / 100, imponibileMese: ult.imponibile / 100, irpefMese: ult.irpef / 100, mesi: nM, extra: nE, giorni: gg }, T) : { reddito: 0, lorda: 0, detrazioni: 0, dovuta: 0, trattenuta: 0, conguaglio: 0, affidabile: true };
-  const verso = Math.abs(st.conguaglio) < 1 ? 'in pari' : st.conguaglio > 0 ? 'a tuo favore' : 'da pagare', d = i.dati730, c730 = (l_, k) => vivo(l_, '7-' + k, d[k] ? senzaZeri(d[k]) : '', '€', (x) => imposta({ dati730: { ...d, [k]: Math.max(0, cent(x)) } }), { ph: '0' });
-  const pg = {
-    vuoto: !ult, pieno: !!ult, anno, cong: euro(Math.abs(st.conguaglio)), versoMin: verso, verso: { 'in pari': '= In pari', 'a tuo favore': '+ A tuo favore, nella busta di dicembre', 'da pagare': '− Da pagare, nella busta di dicembre' }[verso], basso: !!ult && !st.affidabile, vecchie: annoR !== anno ? 'Le regole IRPEF del ' + anno + ' non sono ancora nell\'app: la stima usa quelle del ' + annoR + '.' : '',
-    righe: [['Reddito imponibile previsto', st.reddito], ['IRPEF lorda', st.lorda], ['Detrazioni da lavoro', st.detrazioni], ['IRPEF dovuta', st.dovuta], ['IRPEF trattenuta, prevista a fine anno', st.trattenuta]].map((x) => ({ n: x[0], v: euro(x[1]) + ' €' })),
-    mens: [13, 14].map((n) => ({ n: n + ' mensilità', ...chip(i.mensilita === n), pick: () => imposta({ mensilita: n, mancano: null }) })), manca: [['Buste mensili', 'mesi', nM], ['Tredicesima e altre', 'extra', nE]].map(([t, k, v]) => vivo(t, 'm-' + k, String(v), 'mancanti', (x) => imposta({ mancano: { mesi: nM, extra: nE, [k]: Math.max(0, Math.round(leggiImporto(x))) } }), { im: 'numeric' })),
-    lista: ord.map((b) => ({ $id: b.id, n: nomeB(b), d: 'accredito ' + giornoMese(b.accredito) + ' · imponibile ' + eu(b.imponibile) + ' €', i: eu(b.netto), via: () => cambia({ bustePaga: togli('bustePaga', b.id) }, { toast: 'Busta eliminata' }) })), nuova: () => set({ screen: 'busta', bp: BP0(), toast: '' }),
-    r730: euro(stima730({ mediche: d.mediche / 100, altre: d.altre / 100, detrazioni: d.detrazioni / 100, deduzioni: d.deduzioni / 100 }, st.reddito, st.dovuta, T)), c730: [c730('Spese mediche', 'mediche'), c730('Altre spese al 19%', 'altre'), c730('Altre detrazioni', 'detrazioni'), c730('Deduzioni, es. fondo pensione', 'deduzioni')]
-  };
-  const b = U.bp, e = (k) => cent(b[k] ?? ''), m1 = e('lordo') - e('contr') - e('impo'), m2 = e('lordo') - e('contr') - e('irpef') - e('addiz') - e('netto');
-  const bp = {
-    quale: [campo('Mese di riferimento', 'bp', 'm', '', { t: 'month' }), campo('Data di accredito', 'bp', 'acc', '', { t: 'date' })], tipi: ['Mensile', 'Tredicesima', 'Quattordicesima', 'Altro'].map((n) => ({ n, ...chip(b.t === n), pick: () => set({ bp: { ...b, t: n } }) })),
-    mese: [['Lordo, totale competenze', 'lordo'], ['Contributi a tuo carico', 'contr'], ['Imponibile fiscale', 'impo'], ['IRPEF netta trattenuta', 'irpef'], ['Addizionali trattenute', 'addiz'], ['Netto in busta', 'netto']].map(([t, k]) => campo(t, 'bp', k, '€', { ph: '0,00' })),
-    check: !e('lordo') ? 'Copia i sei importi: qui controllo se i conti tornano.' : Math.abs(m1) > 100 ? '! Lordo meno contributi non fa l\'imponibile: differenza ' + eu(m1) + ' €. Può dipendere da premi, rimborsi o fondo pensione.' : Math.abs(m2) > 100 ? '! Il netto non torna: differenza ' + eu(m2) + ' €. Controlla le altre trattenute.' : '✓ I conti tornano.',
-    prog: [campo('Imponibile fiscale dell\'anno', 'bp', 'pImpo', '€', { ph: '0,00' }), campo('IRPEF trattenuta nell\'anno', 'bp', 'pIrpef', '€', { ph: '0,00' }), campo('Giorni di detrazione', 'bp', 'gg', 'giorni', { ph: '365', im: 'numeric' })],
-    facol: [campo('Ferie residue', 'bp', 'ferie', 'ore'), campo('Permessi residui', 'bp', 'rol', 'ore'), campo('TFR maturato', 'bp', 'tfr', '€'), campo('Premio con tassa ridotta', 'bp', 'premio', '€')],
-    salva: () => {
-      if (!/^\d{4}-\d{2}$/.test(b.m || '') || !e('impo') || !e('netto')) return set({ toast: 'Servono mese, imponibile e netto', prima: null });
-      const acc = dataValida(b.acc) ? b.acc : b.m + '-15', v = l.find((x) => x.mese === b.m && x.tipo === b.t), p = ord.find((x) => x !== v && annoFiscale(x.accredito) === annoFiscale(acc) && (x.accredito < acc || (x.accredito === acc && x.mese < b.m)));
-      cambia({ bustePaga: metti('bustePaga', { id: v ? v.id : 'l-' + b.m + '-' + chiaveTesto(b.t), mese: b.m, tipo: b.t, accredito: acc, lordo: e('lordo'), contributi: e('contr'), imponibile: e('impo'), irpef: e('irpef'), addizionali: e('addiz'), netto: e('netto'), imponibileAnno: e('pImpo') || (p ? p.imponibileAnno : 0) + e('impo'), irpefAnno: e('pIrpef') || (p ? p.irpefAnno : 0) + e('irpef'), giorni: Math.round(leggiImporto(b.gg)) || Math.min(365, (p ? p.giorni : 0) + (b.t === 'Mensile' ? new Date(Date.UTC(+b.m.slice(0, 4), +b.m.slice(5), 0)).getUTCDate() : 0)), ferie: leggiImporto(b.ferie), permessi: leggiImporto(b.rol), tfr: e('tfr'), premio: e('premio') }), impostazioni: { ...i, mancano: null } }, { screen: 'paga', toast: 'Busta salvata' });
-    }
-  };
-  return { pg, bp };
 }

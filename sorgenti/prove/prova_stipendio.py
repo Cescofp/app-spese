@@ -29,12 +29,12 @@ if __name__=='__main__':
   with sync_playwright() as pw:
     b=pw.chromium.launch(); d=Disp(b,Hub()); prepara(d); t=d.t(); d.foto('n1')
     # fondi: assicurazione 5/6 di 300 = 250, cibo 20, salute 15, auto 20, sport 60, svago 30 = 395; ristoranti -15
-    ha(d,'disponibile','1.212,70 €','Sul conto 1.607,70 €, di cui 395,00 € già destinati'); ha(d,'potenza','700,00 €','22,58 € al giorno')
+    ha(d,'disponibile','1.212,70 €','1.607,70 € sui conti − 395 € già destinati'); ha(d,'potenza','700,00 €','22,58 € al giorno')
     ha(d,'avviso pago io','Da pagare dopodomani, 25 dicembre','Rimanda a domani','Pagata'); ha(d,'avviso banca','Esce da sola dopodomani, 25 dicembre. Su Conto stipendio i soldi bastano.','Ho capito')
     ha(d,'resoconto aspetta','Novembre è chiuso: rispondi a tre domande')
-    d.tocca('Vedi dove sono i soldi'); d.foto('n2'); ha(d,'dove sono i soldi','Totale sul conto','Assicurazione auto','− 250,00 €','− 20,00 €','Risparmi, in altri conti'); d.tocca('Chiudi',0,True)
+    d.tocca('Vedi i conti'); d.foto('n2'); ha(d,'dove sono i soldi','Totale sul conto','Assicurazione auto','− 250,00 €','− 20,00 €','Risparmi, in altri conti'); d.tocca('Chiudi',0,True)
     # potenza
-    d.p.get_by_role('button',name='Potenza di spesa').click(); d.p.wait_for_timeout(100); d.foto('n3'); ha(d,'stipendio: righe','+ 1.800,00 €','− 500,00 €','− 200,00 €','− 50,00 €','− 150,00 €','158,06 €','Le quote di ogni giorno sommano 700,00 € e ci stanno')
+    d.tocca('Apri Stipendio'); d.p.wait_for_timeout(100); d.foto('n3'); ha(d,'stipendio: righe','+ 1.800,00 €','− 500,00 €','− 200,00 €','− 50,00 €','− 150,00 €','158,06 €','Le quote di ogni giorno sommano 700,00 € e ci stanno')
     d.p.locator('main').evaluate('e=>e.scrollTop=900'); d.p.wait_for_timeout(60); d.foto('n4')
     # resoconto
     d.tocca('Resoconto di novembre'); d.foto('n5'); ha(d,'resoconto: domande','Ti avanzano 30,00 € di Svago e regali','Non hai speso 60,00 € di Sport','spesi 165 di 150 €: li tolgo da quello che resta')
@@ -42,16 +42,16 @@ if __name__=='__main__':
     d.p.locator('main').get_by_role('button',name='Mettili nei risparmi').nth(1).click(); d.p.wait_for_timeout(60); d.scrivi('Nei risparmi','100'); d.p.wait_for_timeout(60)
     d.p.locator('main').evaluate('e=>e.scrollTop=700'); d.p.wait_for_timeout(60); d.foto('n6')
     d.tocca('Chiudi novembre'); D=d.D(); g=[m for m in D['movimenti'] if m.get('origine')=='resoconto' and not m.get('via')]; verifica('un solo giroconto da 130',len(g)==1 and g[0]['centesimi']==13000 and not g[0].get('fermo'),g); ha(d,'novembre a posto','✓ Novembre è a posto'); d.foto('n7')
-    vai(d,'Home'); ha(d,'disponibile dopo il resoconto','1.112,70 €','di cui 365,00 €'); verifica('avviso sparito','rispondi a' not in d.t())
-    vai(d,'Risparmi'); ha(d,'salvadanaio con l\'avanzo','1.330,00 € di 3.000,00 €'); d.foto('n8'); ha(d,'la quota del mese resta ferma','Ogni mese: 150,00 €')
+    vai(d,'Home'); ha(d,'disponibile dopo il resoconto','1.112,70 €','365 € già destinati'); verifica('avviso sparito','rispondi a' not in d.t())
+    vai(d,'Risparmi'); ha(d,'salvadanaio con l\'avanzo','Da parte 1.330,00 €'); d.foto('n8'); ha(d,'la quota del mese resta ferma','Ogni mese: 150,00 €')
     # cambia le risposte: sullo stesso conto
-    vai(d,'Home'); d.p.get_by_role('button',name='Potenza di spesa').click(); d.p.wait_for_timeout(80); d.tocca('Resoconto di novembre'); d.tocca('Cambia le risposte'); d.tocca('Sullo stesso conto'); d.tocca('Salva le risposte nuove'); vai(d,'Home'); ha(d,'risparmi sullo stesso conto','Sul conto 1.607,70 €, di cui 495,00 €','1.112,70 €')
+    vai(d,'Home'); d.tocca('Apri Stipendio'); d.p.wait_for_timeout(80); d.tocca('Resoconto di novembre'); d.tocca('Cambia le risposte'); d.tocca('Sullo stesso conto'); d.tocca('Salva le risposte nuove'); vai(d,'Home'); ha(d,'risparmi sullo stesso conto','1.607,70 € sui conti − 495 €','1.112,70 €')
     g=[m for m in d.D()['movimenti'] if m.get('origine')=='resoconto' and not m.get('via')]; verifica('sempre un solo giroconto',len(g)==1 and g[0].get('fermo')=='entra',g)
-    vai(d,'Risparmi'); d.tocca('Li ho spostati'); vai(d,'Home'); ha(d,'spostati davvero','Sul conto 1.477,70 €, di cui 365,00 €')
+    vai(d,'Risparmi'); d.tocca('Li ho spostati'); vai(d,'Home'); ha(d,'spostati davvero','1.477,70 € sui conti − 365 €')
     # avvisi
-    d.tocca('Rimanda a domani'); verifica('rimandato','Affitto' not in d.t().split('Allo stipendio')[0]); d.tocca('Annulla'); d.tocca('Ho capito'); verifica('chiuso','Musica' not in d.t().split('Allo stipendio')[0]); d.p.clock.run_for(9000)
-    d.tocca('Pagata'); t=d.t(); ha(d,'affitto pagato','Affitto: registrata','Sul conto 1.077,70 €','700,00 €'); r=[x for x in d.D()['ricorrenze'] if x['id']=='k1'][0]; verifica('prossima data',r['prossima']=='2027-01-25',r)
-    verifica('non cambia il ritmo','Speso 156,20 € di 700 €' in t,t[:900]); vai(d,'Movimenti'); ha(d,'segnata fissa','Casa, spesa fissa'); d.foto('n9'); d.tocca('Affitto'); d.tocca('Elimina'); r=[x for x in d.D()['ricorrenze'] if x['id']=='k1'][0]; verifica('eliminata: la scadenza torna',r['prossima']=='2026-12-25',r)
+    d.tocca('Rimanda a domani'); verifica('rimandato','Affitto' not in d.t().split('Potenza di spesa')[0]); d.tocca('Annulla'); d.tocca('Ho capito'); verifica('chiuso','Musica' not in d.t().split('Potenza di spesa')[0]); d.p.clock.run_for(9000)
+    d.tocca('Pagata'); t=d.t(); ha(d,'affitto pagato','Affitto: registrata','1.077,70 € sui conti','700,00 €'); r=[x for x in d.D()['ricorrenze'] if x['id']=='k1'][0]; verifica('prossima data',r['prossima']=='2027-01-25',r)
+    verifica('non cambia il ritmo','Quote 700 € − già spesi 156,20 €' in t,t[:900]); vai(d,'Movimenti'); ha(d,'segnata fissa','Casa, spesa fissa'); d.foto('n9'); d.tocca('Affitto'); d.tocca('Elimina'); r=[x for x in d.D()['ricorrenze'] if x['id']=='k1'][0]; verifica('eliminata: la scadenza torna',r['prossima']=='2026-12-25',r)
     # spesa simile già scritta
     d.p.clock.run_for(9000); d.tocca('+ Nuovo movimento'); d.scrivi('Importo in euro','400'); d.scrivi('Dove hai speso','Bonifico casa'); d.tocca('Conto stipendio',0,True); d.tocca('Casa',0,True); d.tocca('Salva',0,True); d.p.clock.run_for(9000); vai(d,'Home'); d.tocca('Pagata'); ha(d,'chiede se è la stessa','C\'è già una spesa simile','Bonifico casa'); d.foto('n10'); d.tocca('È la stessa'); r=[m for m in d.D()['movimenti'] if m['centesimi']==40000 and not m.get('via')]; verifica('una sola',len(r)==1 and r[0]['ricorrenza']=='k1',r)
     # ricorrenze: foglio

@@ -57,24 +57,62 @@ function ulterioreDetrazione(r, giorni) {
   const base = r > 20000 && r <= 32000 ? 1000 : r > 32000 && r <= 40000 ? 1000 * (40000 - r) / 8000 : 0;
   return base * giorni / 365;
 }
-// b: progressivi e ultima busta mensile. mesi = buste mensili che mancano, extra = tredicesima e quattordicesima che mancano.
-function stimaConguaglio(b, regole) {
-  const reddito = b.imponibileAnno + (b.mesi + b.extra) * b.imponibileMese;
-  const lorda = irpefLorda(reddito, regole.scaglioni);
-  const detrazioni = detrazioneLavoro(reddito, b.giorni) + ulterioreDetrazione(reddito, b.giorni);
-  const dovuta = Math.max(0, lorda - detrazioni);
-  const mensili = regole.scaglioni.map(([fino, a]) => [fino / 12, a]);
-  const trattenuta = b.irpefAnno + b.mesi * b.irpefMese + b.extra * irpefLorda(b.imponibileMese, mensili);
-  return { reddito, lorda, detrazioni, dovuta, trattenuta, conguaglio: trattenuta - dovuta, affidabile: reddito > 20000 };
+// Busta paga: conguaglio, 730 e netto dei prossimi mesi. Importi in euro, ogni riga arrotondata al centesimo.
+const r2 = (x) => Math.round((x + (x < 0 ? -1e-9 : 1e-9)) * 100) / 100;
+const pagaLorda = (r, T) => r2(irpefLorda(r, T.scaglioni));
+const aliquotaDi = (r, T) => T.scaglioni.find(([fino]) => r <= fino)[1] / 100;
+const pagaLavoro = (r, g) => r2(r <= 15000 ? Math.max(690, detrazioneLavoro(r, g)) : detrazioneLavoro(r, g));
+const pagaUlteriore = (r, g) => r2(ulterioreDetrazione(r, g));
+// Somma del cuneo fino a 20.000 €, trattamento integrativo fino a 28.000 €
+function pagaBonus(lav, r, g, fam, T) {
+  const anno = lav * 365 / g, s = r <= 20000 ? lav * (anno <= 8500 ? 0.071 : anno <= 15000 ? 0.053 : 0.048) : 0, d = pagaLavoro(r, g), l = pagaLorda(r, T);
+  return r2(s + (r <= 15000 ? (l > d - 75 * g / 365 ? 1200 * g / 365 : 0) : r <= 28000 ? Math.min(1200 * g / 365, Math.max(0, d + fam - l)) : 0));
 }
-// Rimborso possibile con il 730: spese al 19%, altre detrazioni e deduzioni, mai oltre l'IRPEF dovuta
-function stima730(d, reddito, dovuta, regole) {
-  const spese = (Math.max(0, d.mediche - 129.11) + d.altre) * 0.19;
-  const deduzioni = irpefLorda(reddito, regole.scaglioni) - irpefLorda(Math.max(0, reddito - d.deduzioni), regole.scaglioni);
-  return Math.min(dovuta, spese + d.detrazioni + deduzioni);
+// d.ult = ultima busta mensile, con i totali da gennaio. I mesi che mancano ripetono quella busta, senza le voci di un mese solo.
+function calcolaPaga(d, T) {
+  const u = d.ult, Y = +u.m.slice(0, 4), mU = +u.m.slice(5), pubb = d.chi === 'noipa' || d.chi === 'ente', fineA = Y + '-12-31', iniA = Y + '-01-01';
+  const dal = !d.tutto && d.dal > iniA ? d.dal : iniA, al = !d.tutto && d.al && d.al < fineA ? d.al : fineA, g = Math.max(1, Math.min(365, giorni(dal, al) + 1) - (d.tutto ? 0 : d.nonPag || 0));
+  const mFine = +al.slice(5, 7), n = Math.max(0, mFine - mU), passati = Math.max(1, mU - +dal.slice(5, 7) + 1), x13 = mU < mFine || (mU === 12 && !d.ha13) ? (d.ha13 ? 0 : 1) : 0, x14 = d.mens === 14 && mU < 7 && !d.ha14 && mFine > mU ? 1 : 0;
+  const est = d.estesa && u.lordo > 0, c = est ? u.contr / u.lordo : 0, vari = est ? u.vari || 0 : 0, impoF = r2(u.impo - vari * (1 - c)), R = r2(u.pImpo + (n + x13 + x14) * impoF), marg = aliquotaDi(R, T), irpefF = r2(Math.max(0, u.irpef - vari * (1 - c) * marg)), irpef13 = r2(pagaLorda(impoF * 12, T) / 12), fam = d.fam || 0;
+  const lorda = pagaLorda(R, T), detL = pagaLavoro(R, g), detU = pagaUlteriore(R, g), dovuta = r2(Math.max(0, lorda - detL - detU - fam)), persa = r2(dovuta - (lorda - detL - detU - fam));
+  // conguaglio: trattenuta prevista meno dovuta, più i bonus che spettano meno quelli avuti
+  const mesi = r2(n * irpefF), extra = r2((x13 + x14) * irpef13), bSp = pagaBonus(R, R, g, fam, T), bAv = r2(u.bonus * (1 + n / passati)), cong = r2(u.pIrpef + mesi + extra - dovuta + bSp - bAv);
+  // 730: il 19% delle spese, detrazioni e deduzioni, mai oltre l'IRPEF dovuta. Gli altri redditi aggiungono imposta
+  const z = d.s730, netta = r2(Math.max(0, z.mediche - z.rimb)), base = r2(Math.max(0, netta - 129.11)), med = r2(base * 0.19), altre = r2(z.altre * 0.19), ded = r2(lorda - pagaLorda(Math.max(0, R - z.ded), T)), A = z.altri || 0, R2 = r2(R + A), dov2 = r2(Math.max(0, pagaLorda(R2, T) - pagaLavoro(R2, g) - pagaUlteriore(R2, g) - fam)), bon2 = pagaBonus(R, R2, g, fam, T);
+  const sconti = r2(med + altre + z.detr + ded), taglio = r2(Math.max(0, sconti - dov2)), peso = A ? r2(dov2 - dovuta + bSp - bon2) : 0, tot730 = r2(sconti - taglio - peso + (A ? z.altriT : 0));
+  const o = { Y, g, n, x13, x14, R, lorda, detL, detU, fam, dovuta, persa, mesi, extra, irpefF, irpef13, bSp, bAv, cong, congM: pubb ? (Y + 1) + '-02' : Y + '-12', c, est, netta, base, med, altre, ded, detr: z.detr, sconti, taglio, peso, altriT: A ? z.altriT : 0, tot730, righe: [] };
+  if (!est || !u.netto) return o;
+  // netto dei prossimi 12 mesi
+  const conA = (m) => (pubb ? m >= 3 && m <= 11 : m <= 11), bonM = r2(u.bonus / passati), lordoF = r2(u.lordo - vari), contrF = r2(lordoF * c), qui = conA(mU) ? u.addiz : 0;
+  o.altreT = r2(u.lordo + (u.esenti || 0) + bonM - u.contr - u.irpef - qui - u.netto); o.addiz = u.addiz; o.lordoF = lordoF;
+  for (let k = 1; k <= 12; k++) {
+    const m0 = mU + k - 1, y = Y + Math.floor(m0 / 12), m = m0 % 12 + 1, key = y + '-' + String(m).padStart(2, '0'), v = [['Lordo', lordoF], ['Contributi', -contrF], ['IRPEF', -irpefF]], extraV = [];
+    if (!d.tutto && d.al && key > d.al.slice(0, 7)) break;
+    if (conA(m) && u.addiz) v.push(['Addizionali regionale e comunale', -u.addiz]);
+    if (Math.abs(o.altreT) >= 0.01) v.push([o.altreT > 0 ? 'Altre trattenute' : 'Altre voci', -o.altreT]);
+    if (bonM) v.push(['Bonus', bonM]);
+    if (key === o.congM && Math.abs(cong) >= 0.01) v.push(['Conguaglio ' + Y, cong]);
+    if (y === Y + 1 && m === z.mese && Math.abs(tot730) >= 0.01) v.push([tot730 > 0 ? 'Rimborso 730' : '730 da pagare', tot730]);
+    const impo13 = r2(lordoF - contrF), net13 = r2(impo13 - irpef13), sotto13 = [['Lordo', lordoF], ['Contributi', -contrF], ['IRPEF, senza detrazioni', -irpef13]];
+    if (m === 12 && (y > Y || x13)) extraV.push(['Tredicesima', net13, sotto13]);
+    if (m === 7 && d.mens === 14 && (y > Y || x14)) extraV.push(['Quattordicesima', net13, sotto13]);
+    const p = d.premio;
+    if (p && p.lordo > 0 && p.m === key) { // premio: tassa ridotta fino al limite dell'anno, il resto come lo stipendio
+      const cp = r2(p.lordo * c), im = r2(p.lordo - cp), aliq = p.tassa === 'n' ? marg : p.tassa / 100, posto = p.tassa === 15 ? Math.max(0, (pubb ? 800 : 1500) - (p.usati || 0)) : im, rid = Math.min(im, posto), t1 = r2(rid * aliq), t2 = r2((im - rid) * marg);
+      extraV.push(['Premio o compensi extra', r2(im - t1 - t2), [['Lordo', p.lordo], ['Contributi', -cp], ['Tassa al ' + String(r2(aliq * 100)).replace('.', ',') + '%', -t1], ...(t2 ? [['Tassa al ' + r2(marg * 100) + '%, sulla parte oltre il limite', -t2]] : [])]]);
+    }
+    const netto = r2(v.reduce((t, w) => t + w[1], 0));
+    o.righe.push({ key, m, y, v, netto, extra: extraV, tutto: r2(netto + extraV.reduce((t, w) => t + w[1], 0)), senzaA: !conA(m) && u.addiz > 0, conCong: key === o.congM, con730: y === Y + 1 && m === z.mese && Math.abs(tot730) >= 0.01 });
+  }
+  return o;
 }
 // Una paga incassata entro il 12 gennaio appartiene all'anno prima
 function annoFiscale(accredito) {
   const [a, m, g] = accredito.split('-').map(Number);
   return m === 1 && g <= 12 ? a - 1 : a;
+}
+// Il mese che conta per le tasse è quello in cui la paga arriva. Entro il giorno 12 vale ancora il mese prima
+function mesePagato(b) {
+  const a = dataValida(b.accredito) ? b.accredito : b.mese + '-15';
+  return a.slice(0, 7) > b.mese && +a.slice(8) <= 12 ? avanza(a.slice(0, 7) + '-01', -1).slice(0, 7) : a.slice(0, 7);
 }

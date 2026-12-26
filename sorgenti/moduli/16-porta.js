@@ -16,7 +16,7 @@ function vistaPorta() {
   const m = U.porta, vedi = U.pwVedi ? 'text' : 'password';
   const pw = base({ l: m === 'crea' ? 'Password nuova' : 'Password', v: U.pw, t: vedi, ac: m === 'crea' ? 'new-password' : 'current-password', set: (e) => set({ pw: e.target.value, pwErr: '' }) }), pw2 = base({ l: 'Ripeti la password', v: U.pw2, t: vedi, ac: 'new-password', set: (e) => set({ pw2: e.target.value, pwErr: '' }) });
   return {
-    crea: m === 'crea', entra: m === 'entra' && !U.persa, persa: U.persa, senza: m === 'senza', rotta: m === 'rotta', icona: m === 'icona', saltaIcona: () => set({ porta: puoCifrare() ? 'crea' : 'senza' }), invito: !!invito && (m === 'crea' || m === 'entra') && !U.persa, mettiIcona, locale: !sulWeb(), web: sulWeb(), carica: !m, campi: m === 'crea' ? [pw, pw2] : [pw], err: U.pwErr, attesa: U.pwAttesa,
+    crea: m === 'crea', entra: m === 'entra' && !U.persa && (!bioAttivo() || U.usaPw), bio: m === 'entra' && !U.persa && bioAttivo() && !U.usaPw, sblocca: entraBio, sbloccaNome: U.pwAttesa ? 'Attendi…' : 'Sblocca con impronta o volto', usaPw: () => set({ usaPw: true, pwErr: '' }), tornaBio: bioAttivo() && U.usaPw ? () => set({ usaPw: false, pwErr: '' }) : null, persa: U.persa, senza: m === 'senza', rotta: m === 'rotta', icona: m === 'icona', saltaIcona: () => set({ porta: puoCifrare() ? 'crea' : 'senza' }), invito: !!invito && (m === 'crea' || m === 'entra') && !U.persa, mettiIcona, locale: !sulWeb(), web: sulWeb(), carica: !m, campi: m === 'crea' ? [pw, pw2] : [pw], err: U.pwErr, attesa: U.pwAttesa,
     vedi: () => set({ pwVedi: !U.pwVedi }), vediNome: U.pwVedi ? 'Nascondi' : 'Mostra', proponi: () => { const p = proponiPassword(); set({ pw: p, pw2: p, pwVedi: true, pwErr: '' }); }, creaOk: creaPassword, creaNome: U.pwAttesa ? 'Preparo la cassaforte…' : 'Crea la password', apri: entra, apriNome: U.pwAttesa ? 'Apro…' : 'Apri',
     dimenticata: () => set({ persa: true, pwErr: '' }), torna: () => set({ persa: false }), attesaSync: memoria.leggi('attesa') === 'true', cancella: () => cancellaTutto(), senzaOk: async () => { D = datiNuovi(); await scriviSegreto('dati', D); entraNellApp(); }, riprova: () => location.reload()
   };
@@ -27,7 +27,7 @@ async function creaPassword() {
   if (debole) return set({ pwErr: debole });
   if (p !== U.pw2.trim()) return set({ pwErr: 'Le due password sono diverse.' });
   set({ pwAttesa: true, pwErr: '' });
-  try { await creaCassaforte(p); D = datiNuovi(); if (!await scriviSegreto('dati', D)) throw new Error('memoria'); entraNellApp(); } catch { D = null; set({ pwAttesa: false, pwErr: 'Non riesco a salvare su questo dispositivo. Controlla che il browser non sia in modalità anonima.' }); }
+  try { memoria.togli('impronta'); await creaCassaforte(p); D = datiNuovi(); if (!await scriviSegreto('dati', D)) throw new Error('memoria'); entraNellApp(); } catch { D = null; set({ pwAttesa: false, pwErr: 'Non riesco a salvare su questo dispositivo. Controlla che il browser non sia in modalità anonima.' }); }
 }
 async function entra() {
   if (U.pwAttesa || !U.pw) return;
@@ -72,7 +72,7 @@ async function blocca() {
 async function cancellaTutto() {
   await fila;
   clearTimeout(pianoSync); D = BASE = G = CHIAVE = null; CONFL = [];
-  ['cassaforte', 'dati', 'base', 'github', 'conflitti', 'attesa', 'copiavecchia'].forEach((k) => memoria.togli(k));
+  ['cassaforte', 'impronta', 'dati', 'base', 'github', 'conflitti', 'attesa', 'copiavecchia'].forEach((k) => memoria.togli(k));
   U = { ...U0(), porta: puoCifrare() ? 'crea' : 'senza', scuro: U.scuro, toast: 'Dati cancellati da questo dispositivo' }; ridisegna();
 }
 
@@ -83,7 +83,7 @@ function controllaBlocco() { if (D && Date.now() - ultimaAzione > +(memoria.legg
 function parti() {
   for (const t of document.querySelectorAll('template')) PEZZI[t.id] = numera(t.content);
   U.porta = !memoria.funziona() ? 'rotta' : memoria.leggi('cassaforte') ? 'entra' : memoria.leggi('dati') ? '' : sulWeb() && suIphone() && !daIcona() ? 'icona' : puoCifrare() ? 'crea' : 'senza';
-  preparaWeb();
+  preparaWeb(); controllaBio();
   document.addEventListener('pointerdown', sveglia, true);
   document.addEventListener('keydown', (e) => {
     sveglia();
@@ -93,7 +93,12 @@ function parti() {
   document.addEventListener('focusout', () => setTimeout(() => { if (Object.keys(U.bozze).length && !(document.activeElement && document.activeElement.localName === 'input')) { U.bozze = {}; ridisegna(); } }, 0));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { controllaBlocco(); if (D) { sistemaMesi(); sistemaFondi(true); sincronizza(); ridisegna(); } } });
   window.addEventListener('online', () => sincronizza()); window.addEventListener('offline', () => { if (G) { S.stato = 'attesa'; S.errore = 'internet'; ridisegna(); } });
-  window.addEventListener('popstate', (e) => { if (!D) return; const s = e.state || { s: 'home' }; U = { ...U, foglio: '', screen: s.s || 'home', aperto: '' }; ridisegna(); });
+  window.addEventListener('popstate', (e) => { // indietro del telefono: come la freccia, torna nello stesso punto
+    if (!D) return;
+    const s = (e.state || {}).s || 'home', u = U.scia[U.scia.length - 1], cambia_ = s !== U.screen, y = u && u.s === s ? u.y : 0;
+    U = { ...U, foglio: '', screen: s, aperto: '', scia: u && u.s === s ? U.scia.slice(0, -1) : cambia_ ? [] : U.scia, filtro: cambia_ && U.filtro === 'q' ? 'tutti' : U.filtro };
+    ridisegna(() => { const m = document.querySelector('main'); if (m && cambia_) m.scrollTop = y; });
+  });
   window.addEventListener('storage', async (e) => { // la stessa app aperta in un'altra scheda
     if (!D || e.key !== 'spese.dati' || !e.newValue) return;
     try { const altro = completa(await leggiSegreto('dati')); if (firma(altro) !== firma(D)) { D = fondi(BASE || { impostazioni: {} }, D, altro).dati; ridisegna(); } } catch { /* scheda bloccata o dati cancellati */ }

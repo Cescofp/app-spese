@@ -4,7 +4,10 @@ import os,pathlib,glob
 QUI=pathlib.Path(__file__).resolve().parent; RADICE=QUI.parent.parent
 APP=(RADICE/'index.html').as_uri(); os.makedirs('/tmp/app',exist_ok=True)
 BANCA=os.environ.get('FILE_BANCA','')   # facoltativo: un file vero della banca, resta sul computer
-VECCHIA=os.environ.get('APP_VECCHIA','') # facoltativo: il file dell'app 1.1, per la prova di passaggio
+VECCHIA=os.environ.get('APP_VECCHIA','') # il file dell'app 1.1, per la prova di passaggio: di solito arriva dall'archivio
+if not VECCHIA and (RADICE/'archivio'/'app-spese-1.1.zip').exists():
+    import zipfile
+    z=zipfile.ZipFile(RADICE/'archivio'/'app-spese-1.1.zip'); VECCHIA='/tmp/app/v11.html'; open(VECCHIA,'wb').write(z.read([n for n in z.namelist() if n.endswith('.html') and '/' not in n][0]))
 MODELLO=os.environ.get('MODELLO_RATE','')
 (pathlib.Path('/tmp/app')/'avvisi.mjs').write_text(__import__('textwrap').dedent((lambda t:t[t.index("<<'FINE'\n")+8:t.index('          FINE\n')])((QUI.parent/'avvisi'/'avvisi.yml').read_text(encoding='utf-8'))),encoding='utf-8')
 PW='lampo tavolo neve corda pino'
