@@ -1,10 +1,10 @@
 // MODULO 22: tipi di entrata. Lo stipendio dice quale mese paga e che cosa c'è dentro in più
-// m.genere = stip, sec, una. m.voce = mese dello stipendio (2026-12), t13, t14, s7, arr, ext oppure reg. m.dentro = voci comprese, fuori dalla potenza di spesa
+// m.genere = stip, sec, una. m.voce = mese dello stipendio (2026-12), t13, t14, s7, arr, ext oppure reg. m.dentro = voci comprese, fuori dai soldi del mese
 const VOCI_S = { t13: 'Tredicesima', t14: 'Quattordicesima', s7: 'Rimborso 730', arr: 'Arretrati', ext: 'Premio o compensi extra' };
 const eMese = (k) => /^\d{4}-\d\d$/.test(k || ''), nomeS = (k) => (eMese(k) ? MESI[+k.slice(5) - 1] : VOCI_S[k] || '');
 const dentroE = (m) => (m.genere === 'stip' || !m.genere ? m.dentro || [] : []).reduce((t, x) => t + x.c, 0);
-const pagaE = (m) => m.centesimi - dentroE(m); // la parte che conta nella potenza di spesa
-const etiEntrata = (m) => { const g = genereE(m), l = g === 'stip' ? m.dentro || [] : []; return l.length ? 'Stipendio, dentro c\'è: ' + l.map((x) => VOCI_S[x.k].toLowerCase() + ' ' + eu(x.c) + ' €').join(', ') : g === 'stip' ? 'Stipendio' : g === 'sec' ? 'Seconda entrata' : m.voce === 'reg' ? 'Regalo' : VOCI_S[m.voce] ? 'Fuori dalla potenza di spesa' : 'Entrata, una volta sola'; };
+const pagaE = (m) => m.centesimi - dentroE(m); // la parte che conta nei soldi del mese
+const etiEntrata = (m) => { const g = genereE(m), l = g === 'stip' ? m.dentro || [] : []; return l.length ? 'Stipendio, dentro c\'è: ' + l.map((x) => VOCI_S[x.k].toLowerCase() + ' ' + eu(x.c) + ' €').join(', ') : g === 'stip' ? 'Stipendio' : g === 'sec' ? 'Seconda entrata' : m.voce === 'reg' ? 'Regalo' : VOCI_S[m.voce] ? 'Fuori dai soldi del mese' : 'Entrata, una volta sola'; };
 // Il mese pagato da uno stipendio arrivato in quella data: come l'ultima volta, altrimenti il mese stesso
 function mesePaga(data) {
   const u = vivi(D.movimenti).filter((m) => m.tipo === 'entrata' && eMese(m.voce)).sort((a, b) => (a.data < b.data ? 1 : -1))[0], n = u ? (+u.voce.slice(0, 4) - +u.data.slice(0, 4)) * 12 + +u.voce.slice(5) - +u.data.slice(5, 7) : 0;
@@ -40,16 +40,16 @@ function vistaEntrata(f, sf, i, modifica) {
   const chiudiM = f.mm;
   return {
     entrata: true, conDesc: !['', null, 'stip'].includes(f.g), quale: [['stip', 'Stipendio'], ['sec', 'Seconda entrata'], ['reg', 'Regalo'], ['una', 'Una volta sola']].map(([k, n]) => ({ n, ...chip(f.g === k), pick: () => sf({ g: k, mm: k === 'stip' && !f.sq ? 'q' : '' }) })),
-    conN: ['sec', 'reg', 'una'].includes(f.g), tipoN: { sec: i.modoQuote === 'perc' ? 'Le quote di ogni giorno salgono in proporzione.' : 'Le quote non cambiano: a fine mese decidi dove metterla.', reg: 'Entra nel saldo, non nella potenza di spesa.', una: 'Per esempio una vendita: entra nel saldo, non nella potenza di spesa.' }[f.g] || '',
+    conN: ['sec', 'reg', 'una'].includes(f.g), tipoN: { sec: i.modoQuote === 'perc' ? 'I limiti di ogni giorno salgono in proporzione.' : 'I limiti non cambiano: decidi dove metterla quando chiudi il mese.', reg: 'Entra nel saldo, non nei soldi del mese.', una: 'Per esempio una vendita: entra nel saldo, non nei soldi del mese.' }[f.g] || '',
     stipOn: f.g === 'stip', q: { v: mese ? grande(nomeS(f.sq)) + ' ' + f.sq.slice(0, 4) : nomeS(f.sq) || 'Scegli dal menu', w: f.sq ? 700 : 400, on: chiudiM === 'q', fr: chiudiM === 'q' ? SU_ : GIU_, apri: () => sf({ mm: chiudiM === 'q' ? '' : 'q' }),
       voci: [...mesi.map((k) => ({ $id: k, n: grande(nomeS(k)) + ' ' + k.slice(0, 4), d: stessoStip(k, f.id) ? 'già registrato' : '', ...stile(f.sq === k), pick: () => sf({ sq: k, mm: '' }) })), ...(f.tutti ? [] : [{ $id: 'altro', n: 'Un altro mese…', d: '', ...stile(false), pick: () => sf({ tutti: true }) }]), ...Object.keys(VOCI_S).map((k) => ({ $id: k, n: VOCI_S[k], d: { s7: 'arrivato da solo', arr: 'arrivati da soli', ext: 'da soli' }[k] || 'arrivata da sola', ...stile(f.sq === k), pick: () => sf({ sq: k, mm: '', dn: [] }) }))] },
     dup: !!dup, dupN: dup ? 'Lo stipendio di ' + nomeS(f.sq) + ' c\'è già: ' + eu(dup.centesimi) + ' €, il ' + giornoMese(dup.data) + '. Aprilo per aggiungere il 730 o la tredicesima.' : '', apriDup: () => dup && modifica(dup),
     meseOn: mese && !dup && chiudiM !== 'q', altre: resto.length > 0, dd: { v: dn.length ? 'Aggiungi un\'altra voce' : 'Niente altro', on: chiudiM === 'd', fr: chiudiM === 'd' ? SU_ : GIU_, w: 400, apri: () => sf({ mm: chiudiM === 'd' ? '' : 'd' }),
       voci: [...(dn.length ? [] : [{ $id: 'no', n: 'Niente altro', d: '', ...stile(true), pick: () => sf({ mm: '' }) }]), ...resto.map((k) => ({ $id: k, n: VOCI_S[k], d: '', ...stile(false), pick: () => sf({ mm: '', dn: [...dn, { k, v: '' }] }) }))] },
     dn: dn.map((x, n) => ({ $id: x.k, n: VOCI_S[x.k], v: x.v, set: (e) => sf({ dn: U.f.dn.map((y, m) => (m === n ? { ...y, v: e.target.value } : y)) }), via: () => sf({ dn: dn.filter((y, m) => m !== n) }) })),
-    conRis: f.g === 'stip' && !!f.sq && !dup && !chiudiM && imp > 0, ris: sola ? [{ n: 'Nella potenza di spesa', v: '0,00 €' }, { n: 'A parte', v: eu(imp) + ' €' }] : [{ n: 'Nella potenza di spesa', v: eu(Math.max(0, imp - ex)) + ' €' }, ...(ex ? [{ n: 'A parte', v: eu(ex) + ' €' }] : [])],
+    conRis: f.g === 'stip' && !!f.sq && !dup && !chiudiM && imp > 0, ris: sola ? [{ n: 'Nei soldi del mese', v: '0,00 €' }, { n: 'A parte', v: eu(imp) + ' €' }] : [{ n: 'Nei soldi del mese', v: eu(Math.max(0, imp - ex)) + ' €' }, ...(ex ? [{ n: 'A parte', v: eu(ex) + ' €' }] : [])],
     risN: sola ? 'Non apre un mese nuovo. A fine mese decidi dove vanno questi soldi.' : ex >= imp ? '! Le voci comprese superano lo stipendio.' : (apreE(f) ? 'Apre il mese nuovo.' : 'Conta nel mese della sua data: ' + (dataValida(f.d) ? giornoMese(f.d) : '—') + '.') + (ex ? ' A fine mese decidi dove vanno i soldi a parte.' : ''),
-    dichOn: f.g === 'sec' && !i.funzioniSpente.includes('paga'), dich: [['si', 'Sì'], ['no', 'No']].map(([k, n]) => ({ n, ...chip(f.dich === k), pick: () => sf({ dich: k }) })), conDich: !!f.dich, dichN: f.dich === 'si' ? 'Quando fai i conti del 730 la ritrovi in Tasse.' : 'Resta fuori dai calcoli delle tasse.'
+    dichOn: f.g === 'sec' && !i.funzioniSpente.includes('paga'), dich: [['si', 'Sì'], ['no', 'No']].map(([k, n]) => ({ n, ...chip(f.dich === k), pick: () => sf({ dich: k }) })), conDich: !!f.dich, dichN: f.dich === 'si' ? 'Quando fai i conti del 730 la ritrovi in Stipendio.' : 'Resta fuori dai calcoli delle tasse.'
   };
 }
 
@@ -66,6 +66,6 @@ function busteDaFare() {
   return esito;
 }
 function vistaBusteDaFare(fun) {
-  const v = (x) => ({ $id: x.m.id, n: x.nome, apri: () => { const s7 = (x.m.dentro || []).find((y) => y.k === 's7'); apriBusta({ mov: x.m.id, m: x.mese, t: x.tipo, acc: x.m.data, bonus: '0', netto: eu(x.m.centesimi), esenti: s7 ? eu(s7.c) : '' }); }, dopo: () => rinvia('bp-' + x.m.id, '9999-12-31', 'La trovi più in basso, in una riga') }), l = fun.paga ? busteDaFare() : [];
+  const v = (x) => ({ $id: x.m.id, n: x.nome, apri: () => { const s7 = (x.m.dentro || []).find((y) => y.k === 's7'); apriBusta({ mov: x.m.id, m: x.mese, t: x.tipo, acc: x.m.data, arrivati: x.m.centesimi, ...(s7 ? { co: ['s7'], x: { s7: eu(s7.c) } } : {}) }); }, dopo: () => rinvia('bp-' + x.m.id, '9999-12-31', 'La trovi in fondo a "Da fare"') }), l = fun.paga ? busteDaFare() : [];
   return { avB: l.filter((x) => !x.tardi).map(v), avBr: l.filter((x) => x.tardi).map(v) };
 }

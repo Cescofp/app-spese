@@ -1,7 +1,7 @@
 from base import *
 from prova_uso import avvia,semina
 def collega(d,k=None,u='io'):
-    d.tocca('GitHub',0) if d.p.viewport_size['width']<900 else d.tocca('Collegamento a GitHub')
+    d.p.locator('header').get_by_role('button',name='Telefono e PC insieme').click() if d.p.viewport_size['width']<900 else d.tocca('Collegamento a GitHub'); d.p.wait_for_timeout(80)
     d.scrivi('Nome utente di GitHub',u); d.scrivi('Chiave',k or d.hub.chiave); d.data('La chiave scade il','2027-03-15'); d.tocca('Collega GitHub'); d.p.wait_for_timeout(500)
 def sync(d): d.avanti(2500); d.p.wait_for_timeout(300)
 with sync_playwright() as pw:
@@ -19,11 +19,11 @@ with sync_playwright() as pw:
     p=Disp(b,h,tel=False); p.crea(); p.foto('pcavvio'); collega(p); p.p.wait_for_timeout(300); p.tocca('Home',0,True); x=p.t(); verifica('PC riceve i dati','2.314,95 €' in x and '528,60 €' in x,x[:600]); p.foto('pchome')
     verifica('nessun conflitto al primo collegamento','Quale versione' not in x and p.ev('CONFL.length')==0)
     # modifica da PC, arriva al telefono
-    p.scrivi('Importo in euro','10'); p.scrivi('Dove hai speso','cinema'); p.p.keyboard.press('Enter'); p.p.wait_for_timeout(100); sync(p); verifica('PC inserimento veloce','Salvato in Svago e regali' in p.t(),p.t()[:900]); verifica('su GitHub',any(m['nome']=='cinema' for m in h.dati()['movimenti']),h.msg)
+    p.tocca('Aggiungi'); p.scrivi('Importo in euro','10'); p.scrivi('Dove hai speso','cinema'); p.p.keyboard.press('Enter'); p.p.wait_for_timeout(100); sync(p); verifica('PC: aggiunta con Invio','Salvato, anche su GitHub' in p.t(),p.t()[-300:]); verifica('su GitHub',any(m['nome']=='cinema' for m in h.dati()['movimenti']),h.msg)
     t.ev('sincronizza()'); t.p.wait_for_timeout(300); t.tocca('Home',0,True); verifica('telefono aggiornato','2.304,95 €' in t.t(),t.t()[:300])
     # modifiche diverse insieme: si uniscono
-    h.giu=True; t.ev("window.dispatchEvent(new Event('offline'))"); t.tocca('+ Nuovo movimento'); t.scrivi('Importo in euro','5'); t.scrivi('Dove hai speso','bar'); t.tocca('Salva',0,True); verifica('senza internet','Parte appena torna internet' in t.t(),t.t()[-300:]); sync(t); verifica('stato in attesa','GitHub in attesa' in t.t(),t.t()[:100]); h.giu=False
-    p.scrivi('Importo in euro','7'); p.scrivi('Dove hai speso','gelato'); p.tocca('Aggiungi spesa'); sync(p)
+    h.giu=True; t.ev("window.dispatchEvent(new Event('offline'))"); t.tocca('+ Nuovo movimento'); t.scrivi('Importo in euro','5'); t.scrivi('Dove hai speso','bar'); t.tocca('Salva',0,True); verifica('senza internet','Parte appena torna internet' in t.t(),t.t()[-300:]); sync(t); verifica('stato in attesa','In attesa' in t.t(),t.t()[:100]); h.giu=False
+    p.tocca('Aggiungi'); p.scrivi('Importo in euro','7'); p.scrivi('Dove hai speso','gelato'); p.tocca('Salva',0,True); sync(p)
     t.ev("sincronizza()"); t.p.wait_for_timeout(400); p.ev('sincronizza()'); p.p.wait_for_timeout(300)
     a=[m['nome'] for m in t.D()['movimenti'] if not m.get('via')]; c=[m['nome'] for m in p.D()['movimenti'] if not m.get('via')]; verifica('unione',sorted(a)==sorted(c) and 'bar' in a and 'gelato' in a and len(a)==len(set(a))+1,(a,c))
     # conflitto
@@ -46,7 +46,7 @@ with sync_playwright() as pw:
     # blocco, password sbagliata, riapertura
     t.ev('fila'); t.p.wait_for_timeout(800); t.ev('blocca()'); t.p.wait_for_timeout(200); verifica('bloccata','Scrivi la password' in t.t() and t.ev('D')is None,t.t()); t.foto('blocco')
     t.scrivi('Password','sbagliata1234'); t.p.keyboard.press('Enter'); t.p.wait_for_timeout(1500); verifica('password sbagliata','Password sbagliata' in t.t(),t.t())
-    t.scrivi('Password',PW); t.p.keyboard.press('Enter'); t.p.wait_for_timeout(2500); verifica('riaperta','Disponibile' in t.t() and t.ev('S.stato')=='attivo',t.t()[:200])
+    t.scrivi('Password',PW); t.p.keyboard.press('Enter'); t.p.wait_for_timeout(2500); verifica('riaperta','Puoi ancora spendere' in t.t() and t.ev('S.stato')=='attivo',t.t()[:200])
     t.p.reload(); t.p.wait_for_timeout(300); verifica('ricarica pagina: chiede la password','Scrivi la password' in t.t())
     t.tocca('Ho dimenticato la password'); t.foto('persa'); t.tocca('Cancella i dati da questo dispositivo'); t.p.wait_for_timeout(300); verifica('cancellati',"Crea la password dell'app" in t.t() and t.ev("Object.keys(localStorage).filter(k=>/dati|github|cassa/.test(k)).length")==0,t.t())
     h.file,h.sha=tieni; t.crea(); collega(t); t.p.wait_for_timeout(300); verifica('i dati tornano da GitHub',len([m for m in t.D()['movimenti'] if not m.get('via')])>=15 and t.D()['impostazioni']['pronta'],t.t()[:200])

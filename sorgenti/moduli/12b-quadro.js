@@ -1,5 +1,5 @@
-// MODULO 17: fondi, potenza di spesa e quadro del mese. Leggono D e non lo cambiano
-const GENERI = { fissa: 'Spesa fissa', abb: 'Abbonamento', assic: 'Assicurazione', tassa: 'Tassa', rata: 'Finanziamento', maxi: 'Finanziamento' };
+// MODULO 17: soldi messi via, soldi del mese e quadro del mese. Leggono D e non lo cambiano
+const GENERI = { fissa: 'Spesa fissa', abb: 'Abbonamento', assic: 'Assicurazione', tassa: 'Tassa', rata: 'Rata', maxi: 'Rata finale' };
 const STIP = /stipend|emolument|salario/i;
 const viva = (r) => !r.fine || r.prossima <= r.fine;
 const fissa = (m) => !!(m.ricorrenza || m.finanziamento);
@@ -38,7 +38,7 @@ function ripetute() {
   for (const f of vivi(D.finanziamenti)) {
     const r = f.forma === 'quinto' ? null : prossimaRata(f), x = { fin: f.id, tipo: 'spesa', variabile: false, conto: f.conto || null, categoria: f.categoria, ogniMesi: 1, fine: null, chi: f.chi || 'banca' };
     if (r) l.push({ ...x, id: 'f-' + f.id, rata: r.id, nome: f.nome, centesimi: r.centesimi, prossima: r.data, giorno: +r.data.slice(8), genere: 'rata' });
-    if (f.maxi && f.fine === 'pago' && !f.maxiPagata && f.maxiData <= aggiungi(oggi(), 60)) l.push({ ...x, id: 'x-' + f.id, rata: 'maxi', nome: 'Maxi rata, ' + f.nome, centesimi: f.maxi, prossima: f.maxiData, giorno: +f.maxiData.slice(8), genere: 'maxi' });
+    if (f.maxi && f.fine === 'pago' && !f.maxiPagata && f.maxiData <= aggiungi(oggi(), 60)) l.push({ ...x, id: 'x-' + f.id, rata: 'maxi', nome: 'Rata finale, ' + f.nome, centesimi: f.maxi, prossima: f.maxiData, giorno: +f.maxiData.slice(8), genere: 'maxi' });
   }
   return l;
 }

@@ -4,20 +4,23 @@ App per tenere sotto controllo conti, spese e risparmi. Funziona su iPhone, Andr
 
 Ogni persona usa **la sua copia dell'app**, sul suo account GitHub. Qui c'è solo il codice: i tuoi dati stanno in una cartella privata che vedi solo tu.
 
-Versione di adesso: **1.2.1**. Le novità di ogni versione sono nel [registro delle modifiche](CHANGELOG.md).
+Versione di adesso: **1.3**. Le novità di ogni versione sono nel [registro delle modifiche](CHANGELOG.md).
 
-<img src="immagini/novita-1.2.1.png" width="720" alt="Tre schermate con dati inventati: la Home con il disponibile, le spese quotidiane spiegate voce per voce, la busta paga con il netto previsto">
+**Vuoi sapere a che cosa serve ogni voce?** C'è la [guida completa in PDF](guida/Guida-Le-mie-spese.pdf): ogni pagina con la sua immagine, ogni voce spiegata, le eccezioni.
+
+<img src="immagini/novita-1.3.png" width="720" alt="Tre schermate con dati inventati: Questo mese con quanto puoi ancora spendere, Stipendio con la previsione, la busta paga con una domanda sola">
 
 | Domanda | Dove lo vedi |
 | --- | --- |
-| Quanti soldi posso usare davvero? | **Home**, alla voce Disponibile |
-| Quanto posso spendere questo mese, questa settimana, oggi? | **Home**, poi Potenza di spesa |
-| L'app e la banca dicono la stessa cosa? | **Strumenti**, poi Importa Excel o CSV |
-| Quante rate mi mancano? | **Strumenti**, poi Finanziamenti |
-| Che cosa devo pagare e quando? | Avvisi in **Home**, due giorni prima |
-| Come nasce un numero? | **Home**, pulsante Dettaglio sotto il numero |
-| Quanto sarà il conguaglio? E il netto dei prossimi mesi? | **Tasse**, poi Buste paga |
-| Come si compila un F24? | **Tasse**, poi F24 |
+| Quanto posso ancora spendere, e quanto al giorno? | **Mese**, il numero in alto |
+| Come si divide il mio stipendio? | **Mese**, tasto **Soldi del mese** |
+| Che cosa devo pagare e quando? | **Mese**, riquadro **Da fare** |
+| Quante rate mi mancano? | **Mese**, tasto **Rate e prestiti** |
+| Quanti soldi ho sui conti, e quanti sono liberi? | **Mese**, tasto **Conti** |
+| L'app e la banca dicono la stessa cosa? | **Movimenti**, tasto **Carica dalla banca** |
+| Quanto prenderò nei prossimi tre mesi? | **Stipendio**, poi **Previsione** |
+| Quante tasse mi tornano o devo ancora pagare? | **Stipendio**, tasti **Tasse a fine anno** e **Rimborso del 730** |
+| Dove sta una cosa che non trovo? | **Menu**: scrivila nella ricerca |
 
 ## Come iniziare
 
@@ -60,9 +63,9 @@ Per le prime tre parti servono circa 15 minuti.
 
 Su iPhone crea la password solo dopo aver aperto l'icona. Safari e l'icona hanno memorie separate.
 
-Vuoi entrare con l'impronta o il volto? Dentro l'app apri **Strumenti**, poi **Impostazioni**, poi **Password e sblocco**. Vale per un dispositivo alla volta e la password resta. Serve un telefono aggiornato: Android con Chrome, oppure iPhone con iOS 18.4 o più nuovo.
+Vuoi entrare con l'impronta o il volto? Dentro l'app apri **Menu**, poi **Password e impronta**. Vale per un dispositivo alla volta e la password resta. Serve un telefono aggiornato: Android con Chrome, oppure iPhone con iOS 18.4 o più nuovo.
 
-<img src="immagini/icona-e-password.png" width="640" alt="Due schermate: le istruzioni per l'icona su iPhone e la pagina per creare la password">
+<img src="immagini/icona-e-password.png" width="640" alt="Due schermate: la pagina per creare la password e l'apertura con impronta o volto">
 
 ## Parte 3. Dentro l'app
 
@@ -70,11 +73,11 @@ Vuoi entrare con l'impronta o il volto? Dentro l'app apri **Strumenti**, poi **I
 
 1. **I tuoi conti:** scrivi nome e saldo di oggi, poi premi **Aggiungi conto**. Uno per ogni banca, carta o app che usi.
 2. **Il tuo mese:** scegli se va da stipendio a stipendio o dal giorno 1.
-3. **Soglie e risparmio:** scrivi quanto entra in un mese. Puoi cambiare tutto dopo.
+3. **Entrate e limiti:** scrivi quanto entra in un mese normale. L'app propone i limiti. Puoi cambiare tutto dopo.
 
 ### Collega GitHub
 
-Apri **Strumenti**, poi **Collegamento a GitHub**. I pulsanti aprono pagine già compilate.
+Apri **Menu**, poi **Telefono e PC insieme**. I pulsanti aprono pagine già compilate.
 
 | Punto | Che cosa premi | Che cosa controlli |
 | --- | --- | --- |
@@ -90,7 +93,7 @@ La chiave si vede una volta sola: copiala prima di chiudere la pagina.
 
 ## Parte 4. Aggiorna l'app
 
-La versione che usi è scritta nell'app: **Strumenti**, poi **Aggiorna l'app**. Lì trovi anche questi passaggi.
+La versione che usi è scritta nell'app: **Menu**, poi **Aggiorna l'app**. Lì trovi anche questi passaggi. Nelle versioni prima della 1.3 il Menu si chiama **Strumenti**.
 
 1. **Apri la [prima pagina della tua copia](../../).** In alto a sinistra deve esserci il tuo nome utente.
 2. **Premi Sync fork, poi Update branch.** Sync fork sta sopra l'elenco dei file. Se compare anche **Discard commits**, non premerlo.
@@ -99,21 +102,23 @@ La versione che usi è scritta nell'app: **Strumenti**, poi **Aggiorna l'app**. 
 
 **Controllo:** in **Aggiorna l'app** il numero della versione è cambiato. Password, dati e collegamento restano al loro posto.
 
-### Se passi dalla 1.2 alla 1.2.1
+### Se passi dalla 1.2 o dalla 1.2.1 alla 1.3
 
-- **I dati restano uguali.** Non c'è niente da copiare e niente da ricaricare.
-- **"Allo stipendio" può scendere.** Prima contava come soldi rimasti anche le quote non spese di casa, sport e simili.
-- **Le entrate chiedono il tipo.** Quelle già scritte restano come sono.
-- **Usi le buste paga?** Apri **Tasse**, poi **Buste paga**, e scegli chi ti paga in **La tua situazione**.
+- **I dati restano uguali.** Non c'è niente da copiare e niente da ricaricare. Password, impronta e collegamento restano.
+- **Aggiorna i dispositivi quando vuoi.** Quello rimasto alla versione vecchia continua a scambiare i dati e non perde le voci nuove.
+- **Molti nomi sono cambiati.** Home è **Mese**, Potenza di spesa è **Soldi del mese**, quota è **limite**, Strumenti è **Menu**, Tasse è **Stipendio**. L'elenco intero è nel [registro delle modifiche](CHANGELOG.md#nomi-nuovi).
+- **L'F24 non c'è più.** Quelli già salvati restano nei dati. Se sono da pagare li vedi tra le date da ricordare.
+- **Usi le buste paga?** Le buste già scritte restano. Apri **Stipendio** e controlla **Il tuo lavoro**. Se manca un mese, l'app lo dice.
+- **Usi le notifiche?** Il file che hai già continua a funzionare.
 
 ### Se passi dalla 1.0 o dalla 1.1
 
-- **I tuoi dati vecchi restano.** Prima di cambiarli l'app ne fa una copia. La trovi in **Strumenti**, poi **Copia dei dati**. Sta anche in `dati-spese`, nel file `copia-prima-della-1.2.json`.
+- **I tuoi dati vecchi restano.** Prima di cambiarli l'app ne fa una copia. La trovi in **Menu**, poi **Salva una copia**. Sta anche in `dati-spese`, nel file `copia-prima-della-1.2.json`.
 - **Aggiorna tutti i dispositivi.** Quello rimasto alla versione vecchia smette di sincronizzare. Non perde niente: riparte quando lo aggiorni.
-- **Usi le notifiche?** Ricopia il file degli avvisi: **Strumenti**, poi **Collegamento a GitHub**, passo 4 in fondo.
-- **Controlla le quote.** Adesso comprendono anche le spese fisse. In **Conti, categorie e regole** vedi quanto è fisso e quanto resta per ogni giorno.
+- **Usi le notifiche?** Ricopia il file degli avvisi: **Menu**, poi **Telefono e PC insieme**, punto 4 in fondo.
+- **Controlla i limiti.** Adesso comprendono anche le spese fisse. In **Menu**, poi **Categorie e limiti**, vedi quanto è fisso e quanto resta per ogni giorno.
 
-<img src="immagini/aggiorna-app.png" width="640" alt="Due schermate: la voce Aggiorna l'app in Strumenti e i quattro passaggi">
+<img src="immagini/aggiorna-app.png" width="640" alt="Due schermate: il Menu con tutte le funzioni e i quattro passaggi di Aggiorna l'app">
 
 ## Altre cose utili
 
@@ -121,6 +126,7 @@ La versione che usi è scritta nell'app: **Strumenti**, poi **Aggiorna l'app**. 
 | --- | --- |
 | Usare un altro dispositivo | Fai la parte 2. Poi premi **Collega GitHub**, salta il punto 1 e crea una chiave nuova. I dati arrivano da soli |
 | Passare l'app a un amico | Mandagli il link di questa pagina: farà la sua copia |
+| Sapere a che cosa serve una voce | Apri la [guida completa in PDF](guida/Guida-Le-mie-spese.pdf) |
 | Sapere che cosa è cambiato | Apri il [registro delle modifiche](CHANGELOG.md) |
 | Riavere una versione vecchia | Apri la cartella [archivio](archivio) e scarica il file di quella versione |
 | Riavere i dati com'erano un giorno | In `dati-spese` apri `dati.json`, poi **History**: ogni salvataggio resta |
@@ -140,7 +146,8 @@ La versione che usi è scritta nell'app: **Strumenti**, poi **Aggiorna l'app**. 
 | Un dispositivo dice che l'app è più vecchia dei dati | Aggiornalo con la parte 4 |
 | L'app è vuota | L'hai aperta da un altro punto. Usa l'icona, oppure ricollega GitHub |
 | Impronta o volto non si accende | Aggiorna sistema e browser. Se non basta, continua con la password: l'app funziona uguale |
-| Lo sblocco non vale più | Entra con la password e riaccendilo in Impostazioni |
+| Lo sblocco non vale più | Entra con la password e riaccendilo in **Menu**, poi **Password e impronta** |
+| Non trovo una funzione che avevo prima | Apri **Menu** e cercala con il nome vecchio: compare con quello nuovo |
 | Password dimenticata | L'app cancella i dati dal dispositivo. Ricollega GitHub e tornano |
 
 ## Tre regole di sicurezza

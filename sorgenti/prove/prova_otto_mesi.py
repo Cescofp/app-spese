@@ -29,6 +29,7 @@ if __name__=='__main__':
                 for _ in range(R.randint(0,2)):
                     n,c=R.choice([('Supermercato',(8,70)),('Bar',(1,9)),('Distributore',(20,60)),('Farmacia',(5,30)),('Pizzeria',(12,40)),('Cinema',(8,20))]); x=R.randint(c[0]*100,c[1]*100); righe.append((g,n,-x))
                     if R.random()<.3: d.ev("salvaMovimento({...F0(),imp:'%s',chi:'%s',k:D.conti[0].id,d:'%s'},{})"%(('%.2f'%(x/100)).replace('.',','),n,g))
+                if R.random()<.03: d.ev("(()=>{const C=conti_(),S=vivi(D.salvadanai).filter(x=>(C.salv.get(x.id)||0)>=2000);if(S.length)salvaMovimento({...F0(),imp:'20',chi:'Presa da '+S[0].nome,k:D.conti[0].id,d:'%s',da:S[0].id},{})})()"%g)
                 if R.random()<.04: d.ev("salvaMovimento({...F0(),imp:'7',chi:'Solo app',k:D.conti[0].id,d:'%s'},{})"%g)
                 g+=datetime.timedelta(days=1)
             fissi=[('Bonifico disposto a favore di Rossi Mario affitto',25,-40000),('Spotify',25,-1000),('Enel energia',5,-R.randint(5000,9000)),('Internet casa',17,-2790),('Rata auto finauto',15,-20000)]
@@ -51,7 +52,7 @@ if __name__=='__main__':
             # resoconto
             u=d.ev("(()=>{const f=fondiCategorie(conti_(),vivi(D.categorie)).ultimo;return f&&{resta:f.resta,dom:f.righe.filter(r=>r.chiedi>0).length}})()")
             if u and R.random()<.8:
-                d.ev("set({screen:'reso',rs:null})"); d.p.wait_for_timeout(60); d.ev("(()=>{const f=fondiCategorie(conti_(),vivi(D.categorie)).ultimo,s={};f.righe.filter(r=>r.chiedi>0).forEach(r=>s[r.c.id]=%s?'risp':'fondo');const v=vista().rs;set({rs:{scelte:s,x:String(Math.max(0,Math.floor(f.resta/100*%s))),sal:'%s',dove:'%s',k:D.conti[0].id,mod:true}})})()"%('Math.random()<.5',R.random(),R.choice(['s1','s2','s9']),R.choice(['altro','stesso']))); d.p.wait_for_timeout(40); d.ev('vista().rs.salva()'); d.p.wait_for_timeout(40); controlla(d,'seme %d mese %d dopo resoconto'%(seme,mese))
+                d.ev("set({screen:'reso',rs:null})"); d.p.wait_for_timeout(60); d.ev("(()=>{const v=vista().rs,n=cent(v.num)/100,m='%s',a=%s;set({rs:{modo:m,s:'%s',p:{s1:String(Math.floor(n*a*.6)),s2:String(Math.floor(n*a*.3)),s9:'0'},k:D.conti[0].id,mod:true}})})()"%(R.choice(['conto','salv','dividi']),R.random(),R.choice(['s1','s2','s9']))); d.p.wait_for_timeout(40); d.ev('vista().rs.salva()'); d.p.wait_for_timeout(40); controlla(d,'seme %d mese %d dopo resoconto'%(seme,mese))
             for s in SCH: d.ev("set({screen:'%s',foglio:'',imp:null,nf:null,nf24:null,rs:null,finId:'f1',f24Id:''})"%s); d.p.wait_for_timeout(8)
             if d.err: verifica('seme %d mese %d errori'%(seme,mese),False,d.err[:2]); break
             ultimo=fine

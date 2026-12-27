@@ -2,7 +2,7 @@
 from prova_stipendio import *
 import prova_import
 LARGO="(()=>{const m=document.querySelector('main'),z=document.querySelector('.foglio')||m;const f=[...z.querySelectorAll('*')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&b.right>innerWidth+1}).slice(0,2).map(e=>e.outerHTML.slice(0,200));const t=[...z.querySelectorAll('button,strong,span')].filter(e=>e.scrollWidth>e.clientWidth+2&&e.clientWidth>0&&getComputedStyle(e).display!=='inline'&&!e.closest('.barra2')).slice(0,2).map(e=>e.outerHTML.slice(0,160));return z.scrollWidth>z.clientWidth+1||document.querySelector('header').scrollWidth>innerWidth||f.length||t.length?[z.scrollWidth,z.clientWidth,f,t]:null})()"
-SCH=['home','movimenti','risparmi','analisi','tasse','strumenti','stip','reso','finanz','finnuovo','fin','s730','paga','busta','f24','f24nuovo','f24uno','github','importa','avvio','investi','calendario','ricorr','conticat','imposta','prove','copia','aggiorna','guida']
+SCH=['home','movimenti','risparmi','analisi','tasse','strumenti','stip','reso','finanz','finnuovo','fin','s730','paga','busta','cong','tfr','ferie','lavoro','dove','ridotta','github','importa','avvio','investi','calendario','ricorr','conticat','imposta','prove','copia','aggiorna','guida']
 def riempi(d):
     d.ev("cambia({f24:metti('f24',{id:'t1',nome:'IMU 2027, tutto insieme',scadenza:'2027-01-08',pagato:'',movimento:'',salvadanaio:'',righe:[{s:'EL',c:'3918',e:'H501',x:'tutto',n:'1',r:'',a:'2027',centesimi:150400},{s:'ER',c:'4001',e:'',x:'',n:'',r:'0101',a:'2026',centesimi:130000}]}),impostazioni:{...D.impostazioni,cosaTasse:['imu','irpef','ced','dat']}},{},false)")
 def giro(d,nome):
@@ -24,9 +24,9 @@ with sync_playwright() as pw:
     print('telefono controllato')
     # foto telefono scuro e 320
     t.p.set_viewport_size({'width':390,'height':1500}); t.ev("memoria.scrivi('tema','scuro');set({scuro:true,screen:'home',imp:null,foglio:''})"); t.p.wait_for_timeout(100); t.foto('s1')
-    for n,s in [('s2','stip'),('s3','fin'),('s4','f24uno'),('s5','conticat')]: t.ev("set({screen:'%s',finId:'f1',f24Id:'t1',scheda:2,vediP:false,tutteR:false})"%s); t.p.wait_for_timeout(100); t.foto(n)
+    for n,s in [('s2','stip'),('s3','fin'),('s4','tasse'),('s5','conticat')]: t.ev("set({screen:'%s',finId:'f1',f24Id:'t1',scheda:2,vediP:false,tutteR:false})"%s); t.p.wait_for_timeout(100); t.foto(n)
     p=Disp(b,Hub(),tel=False); prepara(p); riempi(p); giro(p,'PC')
     p.p.set_viewport_size({'width':1280,'height':1500}); 
-    for n,s in [('c1','home'),('c2','stip'),('c3','fin'),('c4','tasse'),('c5','movimenti'),('c6','reso'),('c7','f24nuovo')]: p.ev("set({screen:'%s',finId:'f1',f24Id:'t1',scheda:2,vediP:false,tutteR:false,rs:null,nf24:null})"%s); p.p.wait_for_timeout(120); p.foto(n)
+    for n,s in [('c1','home'),('c2','stip'),('c3','fin'),('c4','tasse'),('c5','movimenti'),('c6','reso'),('c7','strumenti')]: p.ev("set({screen:'%s',finId:'f1',f24Id:'t1',scheda:2,vediP:false,tutteR:false,rs:null,nf24:null})"%s); p.p.wait_for_timeout(120); p.foto(n)
     p.p.set_viewport_size({'width':900,'height':900}); p.p.wait_for_timeout(100); giro(p,'PC stretto')
     verifica('nessun errore',not t.err and not p.err,(t.err,p.err)); b.close(); print('errori:',verifica.no)

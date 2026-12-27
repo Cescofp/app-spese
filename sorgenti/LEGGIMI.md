@@ -7,7 +7,7 @@ Questa cartella serve a chi modifica l'app. Per usarla non ti serve niente di qu
 | `moduli` | Il codice diviso per argomento, le schermate e lo stile |
 | `sito` | File per l'apertura senza internet e per l'icona |
 | `avvisi` | Il file per le notifiche della sera |
-| `font` | Il carattere Hanken Grotesk, con la sua licenza libera |
+| `font` | Il carattere Wix Madefor Text, con la sua licenza libera |
 | `prove` | I controlli automatici. Usano dati inventati |
 
 ## Come si fa una versione nuova
@@ -16,7 +16,8 @@ Questa cartella serve a chi modifica l'app. Per usarla non ti serve niente di qu
 2. Lancia `python3 sorgenti/costruisci.py`: scrive `index.html` con dentro tutto.
 3. Lancia `python3 sorgenti/prove/tutte.py`. Pubblica solo se finisce con "TUTTO A POSTO".
 4. Scrivi che cosa cambia in `CHANGELOG.md` e aggiorna la guida.
-5. Metti in `archivio` lo zip della versione, poi pubblica.
+5. Aggiorna la guida in `guida` e le immagini in `immagini`, sempre con dati inventati.
+6. Metti in `archivio` lo zip della versione, poi pubblica.
 
 ## Regole da non rompere
 

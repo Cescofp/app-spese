@@ -1,26 +1,57 @@
-# busta paga a schermo: estesa, NoiPA, anno chiuso, 730, tendine
+# 1.3 a schermo: busta paga dalla prima all'ultima, come la usa una persona; TFR, ferie, lavoro, 730; ogni cifra ricalcolata qui
 from base import *
-from prova_stipendio import prepara,ha,vai,strum
-def lungo(d,n,w=390):
-    h=d.p.evaluate("(()=>{const m=document.querySelector('main');return m.scrollHeight+(innerHeight-m.clientHeight)})()"); d.p.set_viewport_size({'width':w,'height':int(h)+4}); d.p.wait_for_timeout(120); d.foto(n); d.p.set_viewport_size({'width':w,'height':844 if w<900 else 900})
-def busta(d,m,acc,v,tipo='Mensile'):
-    vai(d,'Tasse'); d.p.locator('main').get_by_role('button',name='Buste paga').click(); d.p.wait_for_timeout(60); d.tocca('Aggiungi busta paga'); d.p.get_by_label('Mese di riferimento').fill(m); d.p.get_by_label('Mese di riferimento').dispatch_event('change'); d.data('Data di accredito',acc); d.tocca(tipo,0,True)
-    for k,x in v.items(): d.scrivi(k,x)
-B=lambda impo,irp,pi,pr,bo='0':{'Imponibile fiscale del mese':impo,'IRPEF del mese':irp,'Imponibile da gennaio':pi,'IRPEF da gennaio':pr,'Bonus avuti da gennaio':bo}
+from prova_stipendio import prepara
+from prova_paga import anno,R,C,lorda,dom,vicino
+import calendar
+it=lambda x:('%.2f'%x).replace('.',',')
+def n_(t): return float(t.replace('.','').replace(',','.').replace('€','').replace('−','-').replace('+','').replace(' ','').strip())
 if __name__=='__main__':
   with sync_playwright() as pw:
-    b=pw.chromium.launch(); d=Disp(b,Hub()); prepara(d); d.p.clock.run_for(9000); vai(d,'Tasse'); d.p.locator('main').get_by_role('button',name='Buste paga').click(); d.p.wait_for_timeout(60); ha(d,'vuota',"Aggiungi l'ultima busta paga"); verifica('avanzati spenti di partenza','Netto previsto' not in d.t() and d.D()['impostazioni']['paga']['estesa'] is False)
-    busta(d,'2026-12','2026-12-15',B('2.036,47','205','24.936,47','2.634,90')); ha(d,'compatta','✓ I numeri stanno insieme.'); verifica('compatta: niente lordo','Lordo, totale competenze' not in d.t()); d.scrivi('Imponibile da gennaio','1.000'); ha(d,'controllo','non può essere più basso'); d.scrivi('Imponibile da gennaio','24.936,47')
-    d.p.get_by_role('switch',name='Calcoli avanzati').click(); d.p.wait_for_timeout(60); d.tocca('Netto dei prossimi mesi'); [d.scrivi(k,v) for k,v in {'Lordo, totale competenze':'2.250','Contributi a tuo carico':'213,53','Addizionali, rata di un mese':'48','Netto in busta':'1.831,47'}.items()]; ha(d,'estesa: torna','9,49% del lordo','✓ I conti tornano'); d.scrivi('Netto in busta','2.300'); ha(d,'netto troppo alto','Il netto è più alto di 468,53 €','730'); d.scrivi('Netto in busta','1.831,47'); d.tocca('Voci solo di questo mese'); d.tocca('Premio o compensi extra'); d.tocca('15%'); ha(d,'limite privato','fino a 1.500 €'); lungo(d,'g1'); d.tocca('Salva busta paga'); lungo(d,'g2')
-    ha(d,'estesa salvata','Netto previsto, gennaio 2027','la tredicesima'); d.tocca('Dettaglio'); d.tocca('Mese per mese'); d.tocca('Gennaio 2027'); ha(d,'mese aperto','Contributi','Addizionali regionale e comunale','I mesi del 2027 usano le regole IRPEF del 2026'); lungo(d,'g3')
-    # NoiPA: conguaglio a febbraio, anno chiuso ancora visibile a gennaio
-    d.tocca('La tua situazione'); d.tocca('NoiPA',0,True); d.foto('g4'); ha(d,'NoiPA','Conguaglio a febbraio','nella busta di febbraio 2027'); d.tocca('No',0,True); ha(d,'parte dell\'anno',"L'app conta i giorni"); d.tocca('Sì',0,True); n0=d.ev('vista().cg.num')
-    d.p.clock.set_fixed_time(datetime.datetime.fromisoformat('2027-01-25T10:00:00+01:00')); d.ev('ridisegna()'); busta(d,'2027-01','2027-01-23',B('2.036,47','205','2.036,47','205')); d.tocca('Salva busta paga'); ha(d,'a gennaio resta il 2026','Conguaglio stimato 2026','Quale anno'); verifica('stessa cifra',d.ev('vista().cg.num')==n0,(n0,d.ev('vista().cg.num'))); d.tocca('2027',0,True); ha(d,'si può vedere il 2027','Conguaglio stimato 2027'); d.foto('g5')
-    busta(d,'2027-02','2027-02-23',B('2.036,47','205','4.072,94','410')); d.tocca('Salva busta paga'); ha(d,'da febbraio passa al 2027','Conguaglio stimato 2027')
-    # chi riceve la paga di dicembre il 15 gennaio: conta nell'anno nuovo
-    verifica('paga di novembre arrivata il 15 dicembre: anno finito',d.ev("mesePagato({mese:'2026-11',accredito:'2026-12-15'})")=='2026-12')
-    # cambiare una busta
-    d.tocca('Febbraio 2027'); ha(d,'si riapre','Modifica la busta') if False else None; verifica('campi pieni',d.p.get_by_label('Imponibile da gennaio').input_value()=='4.072,94'); d.scrivi('IRPEF del mese','210'); d.tocca('Salva busta paga'); verifica('una sola busta per mese',len([x for x in d.D()['bustePaga'] if x['mese']=='2027-02' and not x.get('via')])==1)
-    # 730
-    d.tocca('2026',0,True); d.tocca('Apri il 730'); d.scrivi("Pagate nell'anno",'600'); d.scrivi('Rimborsate da un fondo','150'); ha(d,'730 con il rimborso','60,97 €'); d.tocca('Dettaglio'); d.tocca('Spese mediche'); ha(d,'730 spiegato','Rimborsate','Il 19% di 320,89 €'); d.p.locator('main section',has_text='Hai avuto altri redditi').last.get_by_role('button',name='Sì',exact=True).click(); d.p.wait_for_timeout(60); d.scrivi('Quanto','4.000'); ha(d,'altri redditi','730: da pagare','Tasse sugli altri redditi'); lungo(d,'g6'); d.tocca('Agosto',0,True); verifica('mese del 730',d.D()['impostazioni']['mese730']==8)
-    vai(d,'Tasse'); ha(d,'Tasse: riga 730','− '); d.foto('g7'); verifica('nessun errore',not d.err,d.err); b.close(); print('errori:',verifica.no)
+    b=pw.chromium.launch(); d=Disp(b,Hub()); prepara(d); d.p.clock.run_for(9000); M=d.p.locator('main')
+    B=lambda:sorted([x for x in d.D()['bustePaga'] if not x.get('via')],key=lambda x:(x['mese'],x['tipo']!='Mensile'))
+    def campo(l,v): e=M.get_by_label(l,exact=True); (e if e.count() else M.get_by_label(l)).first.fill(v); d.p.wait_for_timeout(40)
+    def premi(n,ex=True): M.get_by_role('button',name=n,exact=ex).first.click(); d.p.wait_for_timeout(110)
+    def errore(*x):
+        t=d.t()
+        for y in x: verifica('si legge "%s"'%y,y in t,t[:1500])
+    A=anno('priv',2300,.0919,13,40); G=[None]+A['b']
+    d.barra('Stipendio'); premi('Aggiungi la prima busta'); d.p.get_by_label('Mese della busta').fill('2026-03'); d.p.wait_for_timeout(60)
+    # controlli quando manca qualcosa
+    premi('Salva la busta'); errore('Scrivi almeno il netto e il lordo'); d.p.clock.run_for(9000)
+    x=G[3]; campo('Netto',it(x['netto']-x['bonus'])); campo('Lordo',it(x['lordo'])); campo('Contributi',it(x['contr'])); campo('IRPEF',it(x['irpef'])); campo('Regione e Comune',it(x['addiz']))
+    campo('Imponibile da gennaio',it(sum(y['impo'] for y in G[1:4]))); campo('IRPEF da gennaio',it(sum(y['irpef'] for y in G[1:4]))); d.foto('b1'); premi('Salva la busta'); q=B()[0]; verifica('prima busta salvata',(q['mese'],q['lordo'],q['contributi'],q['irpef'],q['netto'],q['cat'])==('2026-03',C(x['lordo']),C(x['contr']),C(x['irpef']),C(x['netto']-x['bonus']),False),q); d.foto('b2')
+    premi('Vai a Stipendio'); errore('Ultimo stipendio, marzo')
+    # aprile: una domanda sola. 2026: nessuna festa di domenica ad aprile
+    premi('Nuova busta',False); errore('Sul cedolino leggi questi numeri?','Sì, sono questi'); d.foto('b3'); y=G[4]; premi('Sì, sono questi'); q=B()[1]; verifica('aprile: tutti i numeri come il simulatore',q['mese']=='2026-04' and all(abs(q[a]-C(y[k]))<=2 for a,k in (('lordo','lordo'),('contributi','contr'),('irpef','irpef'),('addizionali','addiz'))) and abs(q['netto']-C(y['netto']-y['bonus']))<=3,(q,y)); verifica('totali sommati dall’app',q['cat'] and q['imponibileAnno']==sum(z['imponibile'] for z in B() if z['mese']=='2026-04')+C(sum(z['impo'] for z in G[1:4])),q)
+    # maggio: straordinari, 100 euro a tassa ridotta, rimborso spese
+    d.ev('apriBusta()'); d.p.wait_for_timeout(100); premi('No, qualcosa è diverso'); premi('Straordinari e turni'); premi('Soldi a tassa ridotta'); premi('Rimborsi senza tasse'); d.foto('b4')
+    L=[l for l in d.ev("[...document.querySelectorAll('main .sch input')].map(e=>(e.closest('label')||{}).innerText||e.getAttribute('aria-label'))")]; print(L)
+    I=M.locator('.sch input'); I.nth(0).fill('260'); I.nth(1).fill('100'); I.nth(2).fill('33,50'); d.p.wait_for_timeout(80); premi('15%',False); d.foto('b5')
+    base=G[5]['lordo']; lo=R(base+260+100); co=R(lo*.0919); cr=co/lo; ir=R(100*(1-cr)); tr=R(ir*.15); im=R(lo-co-ir); irp=R(G[5]['irpef']+(im-G[5]['impo'])*.23); net=R(lo-co-irp-tr-40+33.5)
+    premi('Salva la busta'); q=B()[2]; verifica('maggio: straordinari, tassa ridotta, rimborso',abs(q['lordo']-C(lo))<=2 and abs(q['netto']-C(net))<=4 and abs(q['ridT']-C(tr))<=1 and q['rid']==10000 and q['esenti']==3350 and abs(q['imponibile']-C(im))<=2,(q,lo,net,tr,im))
+    r=d.p.evaluate("()=>{const K=contoAnno(2026);return previsione(K).map(x=>[x.key,x.puro,x.x.lordo])}"); y=[z for z in r if z[0]=='2026-07'][0]; verifica('gli straordinari non si ripetono nella previsione',abs(y[2]-G[7]['lordo'])<.02 and abs(y[1]-(G[7]['netto']-G[7]['bonus']))<=.6,(y,G[7]))
+    # giugno: assenza di due giorni e 730
+    d.ev('apriBusta()'); d.p.wait_for_timeout(100); premi('No, qualcosa è diverso'); premi('Assenza non pagata'); premi('Rimborso del 730'); I=M.locator('.sch input'); v=d.ev("[...document.querySelectorAll('main .sch')].map(e=>e.innerText)"); k=0 if 'giorni' in v[0].lower() else 1; I.nth(k).fill('2'); I.nth(1-k).fill('412'); d.p.wait_for_timeout(80); premi('Salva la busta'); q=B()[3]; lo=R(2300-2300/26*2); verifica('giugno: assenza e 730',abs(q['lordo']-C(lo))<=2 and q['s7']==41200 and q['menoG']==2 and abs(q['netto']-C(R(lo-R(lo*.0919)-(q['irpef']/100)-40+412)))<=2,(q,lo))
+    d.ev("set({screen:'s730',anno730:2026})"); d.p.wait_for_timeout(80); errore('Nella busta di giugno')
+    # aumento vero: cambia il lordo e dice che resta
+    d.ev('apriBusta()'); d.p.wait_for_timeout(100); premi('No, qualcosa è diverso'); campo('Lordo','2.400,00'); errore('Resta così anche nei prossimi mesi?'); premi("Sì, d'ora in poi"); premi('Salva la busta'); r=d.p.evaluate("()=>previsione(contoAnno(2026)).slice(0,1).map(x=>x.x.lordo)"); verifica('aumento: il mese dopo riparte da lì',abs(r[0]-2400)<.02,r)
+    # agosto: numeri a mano che non tornano, l'app avvisa ma salva quello che leggi
+    d.ev('apriBusta()'); d.p.wait_for_timeout(100); premi('No, qualcosa è diverso'); campo('Netto','1.000,00'); t=d.t(); verifica('avvisa che i conti non tornano',bool(re.search(r'Mancano [\d.,]+.€ nei conti',t,re.I)),t[-1400:]); premi('Salva la busta'); verifica('salva quello che hai scritto',B()[5]['netto']==100000)
+    # correggere e riaprire: niente cambia da solo
+    for z in B():
+        prima=dict(z); d.p.evaluate("id=>modificaBusta(D.bustePaga.find(b=>b.id===id))",z['id']); d.p.wait_for_timeout(80); premi('Salva',False); dopo=[w for w in B() if w['id']==z['id']][0]; diff={k:(prima.get(k),dopo.get(k)) for k in set(prima)|set(dopo) if k!='mod' and prima.get(k)!=dopo.get(k)}; verifica('riaprire %s e salvare non cambia niente'%z['mese'],not {k:v for k,v in diff.items() if k not in('sempre','cong','menoG')},diff)
+    # tutte le buste: apri, elimina, annulla
+    n=len(B()); d.ev("set({screen:'paga'})"); d.p.wait_for_timeout(80); errore('Agosto 2026','Marzo 2026'); d.foto('b6'); 
+    el=M.get_by_role('button',name=re.compile('Elimina')).first; el.click(); d.p.wait_for_timeout(120); c=d.p.get_by_role('button',name=re.compile('^(Sì, elimina|Elimina)')); 
+    if len(B())==n and c.count(): c.last.click(); d.p.wait_for_timeout(120)
+    verifica('eliminata',len(B())==n-1,len(B())); d.p.get_by_role('button',name='Annulla').first.click(); d.p.wait_for_timeout(100); verifica('annulla la riporta',len(B())==n,len(B()))
+    # stipendio sul conto: chiede la busta con il netto già scritto
+    d.ev("(()=>{apriBusta({m:'2026-09',arrivati:200000})})()"); d.p.wait_for_timeout(80); errore('2.000'); d.foto('b7'); d.p.go_back(); d.p.wait_for_timeout(100)
+    # TFR, solo la quota del mese: gli altri mesi li somma l'app
+    d.ev("set({screen:'tfr'})"); d.p.wait_for_timeout(80); t=d.t(); print('TFR',t[:900].replace('\n',' | ')); d.foto('b8')
+    d.ev("set({screen:'ferie'})"); d.p.wait_for_timeout(80); print('FERIE',d.t()[:700].replace('\n',' | ')); d.foto('b9')
+    # scuola: due competenze
+    d.ev("(()=>{cambia({bustePaga:D.bustePaga.map(b=>({...b,via:true})),impostazioni:{...D.impostazioni,paga:{...D.impostazioni.paga,chi:'noipa',scelto:true}}},{screen:'tasse',bp:null},false)})()"); d.p.wait_for_timeout(80); premi('Aggiungi la prima busta'); d.p.get_by_label('Mese della busta').fill('2026-03'); d.p.wait_for_timeout(60)
+    for l,v in (('Totale netto','1.700,00'),('Competenze fisse','2.200,00'),('Competenze accessorie','150,00'),('Ritenute previdenziali','258,50'),('IRPEF','340,00'),('Regione e Comune','51,50'),('Imponibile AC','6.300,00'),('IRPEF AC','1.000,00')): campo(l,v)
+    premi('Salva la busta'); q=B()[0]; verifica('scuola: competenze fisse e accessorie',(q['lordo'],q['fisse'],q['accessorie'],q['imponibile'])==(235000,220000,15000,209150),q); premi('Vai a Stipendio'); errore('Ultimo stipendio, marzo'); t=d.t(); verifica('scuola: niente TFR e ferie',not M.get_by_role('button',name=re.compile('^TFR')).count() and not M.get_by_role('button',name=re.compile('^Ferie')).count(),t[:900])
+    verifica('nessun errore',not d.err,d.err); b.close(); print('errori:',verifica.no)

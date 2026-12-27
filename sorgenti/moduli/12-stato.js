@@ -16,7 +16,7 @@ function datiNuovi() {
   d.categorie = CATEGORIE.map(([id, nome, , quotidiana, essenziale]) => ({ id, mod: MAI, nome, area: id, quotidiana, essenziale, attiva: true }));
   d.aree = CATEGORIE.map(([id, nome, gruppo]) => ({ id, mod: MAI, nome, gruppo, quota: 0 }));
   d.buste = CATEGORIE.map(([id]) => ({ id: 'b-' + id, mod: MAI, categoria: id, quota: 0, saldo: 0 }));
-  d.impostazioni = { mod: MAI, pronta: false, tipoMese: 'stipendio', giornoStipendio: 15, fineSettimana: 'prima', entrateMese: 0, percentuali: { bisogni: 50, desideri: 30, risparmi: 20 }, avvisoMese: 15, avvisoSettimana: 30, margineRicarica: 15, vicinoQuota: 80, obiettivoSpesa: 0, sogliaGrossa: 10, preavviso: 2, modoQuote: 'fisse', formeSpente: [], cosaTasse: ['dat'], come730: 'dat', fondiDal: '', fondiMese: '', funzioniSpente: [], notifiche: { ritmo: true, settimana: true, ricariche: true, scadenze: true, stipendio: true, importi: false }, mensilita: 13, mancano: null, dati730: { mediche: 0, rimb: 0, altriOn: false, altri: 0, altriT: 0, altre: 0, detrazioni: 0, deduzioni: 0 }, mese730: 7, paga: { chi: 'priv', tutto: true, dal: '', al: '', nonPag: 0, famOn: false, fam: 0, estesa: false }, premio: { lordo: 0, m: '', tassa: 'n', usati: 0 }, saldiVisti: '' };
+  d.impostazioni = { mod: MAI, pronta: false, tipoMese: 'stipendio', giornoStipendio: 15, fineSettimana: 'prima', entrateMese: 0, percentuali: { bisogni: 50, desideri: 30, risparmi: 20 }, avvisoMese: 15, avvisoSettimana: 30, margineRicarica: 15, vicinoQuota: 80, obiettivoSpesa: 0, sogliaGrossa: 10, preavviso: 2, modoQuote: 'fisse', formeSpente: [], come730: 'dat', fondiDal: '', fondiMese: '', funzioniSpente: [], notifiche: { ritmo: true, settimana: true, ricariche: true, scadenze: true, stipendio: true, importi: false }, mensilita: 13, mancano: null, dati730: { mediche: 0, rimb: 0, altriOn: false, altri: 0, altriT: 0, altre: 0, detrazioni: 0, deduzioni: 0 }, mese730: 7, paga: { chi: 'priv', tutto: true, dal: '', al: '', nonPag: 0, famOn: false, fam: 0, estesa: true }, premio: { lordo: 0, m: '', tassa: 'n', usati: 0 }, saldiVisti: '' };
   return d;
 }
 // Dati letti da fuori: completa quello che manca, senza toccare il resto
@@ -28,6 +28,7 @@ function completa(d) {
   x.impostazioni.notifiche = { ...n.impostazioni.notifiche, ...(d.impostazioni || {}).notifiche };
   x.impostazioni.percentuali = { ...n.impostazioni.percentuali, ...(d.impostazioni || {}).percentuali };
   for (const k of ['dati730', 'paga', 'premio']) x.impostazioni[k] = { ...n.impostazioni[k], ...(d.impostazioni || {})[k] };
+  if (d.impostazioni && !('d730' in d.impostazioni)) x.impostazioni.paga.estesa = true; // la busta della 1.3 ha sempre i calcoli completi
   x.formato = FORMATO;
   return x;
 }
@@ -155,7 +156,7 @@ function conti_() {
     if (m.tipo === 'rimborso' && m.collegato) rimborsi.set(m.collegato, (rimborsi.get(m.collegato) || 0) + m.centesimi);
   }
   // quanto è entrato in un salvadanaio tra due date. senza = origine da non contare
-  const nelSalv = (id, da, a, senza) => entrati.reduce((t, m) => t + (m.fermo === 'esce' || m.data < da || m.data > a || (senza && m.origine === senza) ? 0 : (m.versoConto === id ? m.centesimi : 0) - (m.conto === id ? m.centesimi : 0)), 0);
+  const nelSalv = (id, da, a, senza) => entrati.reduce((t, m) => t + (m.fermo === 'esce' || m.data < da || m.data > a || (senza && (m.origine === senza || m.collegato)) ? 0 : (m.versoConto === id ? m.centesimi : 0) - (m.conto === id ? m.centesimi : 0)), 0);
   return { mov, rimborsi, saldi, salv, fermi, nelSalv, vera: (m) => spesaVera(m, rimborsi.get(m.id) || 0) };
 }
 // Saldo di un conto a una certa data

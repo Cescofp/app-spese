@@ -1,4 +1,4 @@
-const VERSIONE = '1.2.1', FORMATO = 2;
+const VERSIONE = '1.3', FORMATO = 2;
 
 // MODULO 1: numeri
 // Scrive un numero come euro italiani: 1234.5 diventa "1.234,50"

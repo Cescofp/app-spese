@@ -3,15 +3,15 @@
 import base64, os, re, shutil
 QUI = os.path.dirname(os.path.abspath(__file__)); FUORI = os.path.dirname(QUI)
 r = lambda f: open(os.path.join(QUI, f), encoding='utf-8').read()
-MODULI = ['01-06-moduli', '07-simulatore', '08-lettura', '09-paga-ricorrenze', '09b-piani', '10-memoria-github', '11-motore', '12-stato', '12b-quadro', '13-vista', '14-vista2', '15-vista3', '16-importa', '17-stipendio', '18-finanziamenti', '19-tasse', '20-paga', '21-entrate', '22-casa', '23-sblocco', '16-porta']
+MODULI = ['01-06-moduli', '07-simulatore', '08-lettura', '09-ricorrenze', '09b-piani', '09c-paga', '10-memoria-github', '11-motore', '11b-icone', '12-stato', '12b-quadro', '13-vista', '14-vista2', '15-vista3', '16-importa', '17-stipendio', '18-finanziamenti', '20-paga', '21-entrate', '22-casa', '23-sblocco', '16-porta']
 js = '\n'.join(r('moduli/' + m + '.js').strip() + '\n' for m in MODULI)
 js=js.replace('// p: valori già letti come numeri. puro','// MODULO 7: simulatore di investimento\n// p: valori già letti come numeri. puro',1) if 'MODULO 7' not in js else js
 assert '</script' not in js
 v=re.search(r"VERSIONE = '([^']+)'",js).group(1)
-font=base64.b64encode(open(os.path.join(QUI, 'font/hanken-grotesk-latin-wght-normal.woff2'), 'rb').read()).decode()
+font=base64.b64encode(open(os.path.join(QUI, 'font/wix-madefor-text-latin-wght-normal.woff2'), 'rb').read()).decode()
 avvisi=r('avvisi/avvisi.yml'); assert '</script' not in avvisi
-css="@font-face{font-family:'Hanken Grotesk';font-weight:100 900;font-display:block;src:url(data:font/woff2;base64,"+font+") format('woff2')}\n"+r('moduli/classi.css')+r('moduli/stile.css')
-icona="data:image/svg+xml,"+"%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B6470'/%3E%3Cpath d='M18 46V32M32 46V18M46 46V26' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E"
+css="@font-face{font-family:'Wix Madefor Text';font-weight:400 800;font-display:block;src:url(data:font/woff2;base64,"+font+") format('woff2')}\n"+r('moduli/classi.css')+r('moduli/stile.css')
+icona="data:image/svg+xml,"+"%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F4FBF'/%3E%3Cpath d='M18 46V32M32 46V18M46 46V26' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E"
 h='''<!DOCTYPE html>
 <!-- App spese, versione %s. Un solo file: stile, schermate e codice. Non contiene dati, password o chiavi. -->
 <html lang="it">
@@ -57,7 +57,7 @@ try:
     import cairo
     for n in [180, 192, 512]:
         im = cairo.ImageSurface(cairo.FORMAT_RGB24, n, n); c = cairo.Context(im); c.scale(n / 64, n / 64)
-        c.set_source_rgb(0x0B / 255, 0x64 / 255, 0x70 / 255); c.paint(); c.set_source_rgb(1, 1, 1); c.set_line_width(6); c.set_line_cap(cairo.LINE_CAP_ROUND)
+        c.set_source_rgb(0x1F / 255, 0x4F / 255, 0xBF / 255); c.paint(); c.set_source_rgb(1, 1, 1); c.set_line_width(6); c.set_line_cap(cairo.LINE_CAP_ROUND)
         for x, a, b in [(20, 44, 33), (32, 44, 20), (44, 44, 27)]: c.move_to(x, a); c.line_to(x, b)
         c.stroke(); im.write_to_png(os.path.join(FUORI, 'icona-%d.png' % n))
 except ImportError: print('icone: lasciate come sono')

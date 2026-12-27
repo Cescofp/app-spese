@@ -1,8 +1,8 @@
 // MODULO 14: finanziamenti
 // tipo, id, nome, spiegazione, opzioni possibili (1 accesa in partenza, 0 spenta)
 const FORME = [
-  ['Auto e moto', 'classico', 'Finanziamento classico', 'Rate uguali e auto subito tua.', { ant: 0, ver: 0 }],
-  ['Auto e moto', 'maxi', 'Con maxi rata finale', 'Rate basse e una cifra alta alla fine. Alla fine paghi o restituisci.', { ant: 0, fin: 1, ver: 0 }],
+  ['Auto e moto', 'classico', 'A rate, classico', 'Rate uguali e auto subito tua.', { ant: 0, ver: 0 }],
+  ['Auto e moto', 'maxi', 'Con rata finale alta', 'Rate basse e una cifra alta alla fine. Alla fine paghi o restituisci.', { ant: 0, fin: 1, ver: 0 }],
   ['Auto e moto', 'leasing', 'Leasing', 'Paghi un canone. Alla fine riscatti l\'auto o la restituisci.', { ant: 0, fin: 1 }],
   ['Auto e moto', 'noleggio', 'Noleggio a lungo termine', 'Paghi un canone. Alla fine restituisci: il riscatto non c\'è.', { ant: 0 }],
   ['Casa', 'fisso', 'Mutuo a tasso fisso', 'La rata resta uguale fino alla fine.', { ant: 0, ver: 0 }],
@@ -52,25 +52,7 @@ function rateDaFile(fogli, oggi) {
   return null;
 }
 
-// MODULO 15: codici dell'F24. Controllati a dicembre 2026 sul sito dell'Agenzia delle Entrate.
-const CODICI = { 4001: 'IRPEF, saldo', 4033: 'IRPEF, primo acconto', 4034: 'IRPEF, secondo acconto o unico', 3801: 'Addizionale regionale', 3844: 'Addizionale comunale, saldo', 3843: 'Addizionale comunale, acconto', 1840: 'Cedolare secca, primo acconto', 1841: 'Cedolare secca, secondo acconto o unico', 1842: 'Cedolare secca, saldo', 3912: 'IMU abitazione principale', 3914: 'IMU terreni', 3916: 'IMU aree fabbricabili', 3918: 'IMU altri fabbricati', 3944: 'TARI' };
-const SEZIONI = { ER: 'Stato', RG: 'Regione', EL: 'Comune' };
-const codiceImu = (c) => /^39(12|14|16|18)$/.test(c);
-// Se il termine cade di sabato o domenica, si paga il lunedì
-const lavorativo = (d) => { const g = new Date(d).getUTCDay(); return g === 6 ? aggiungi(d, 2) : g === 0 ? aggiungi(d, 1) : d; };
-const due2 = (x) => Math.round(x * 100) / 100;
-// IMU di un anno intero, in euro. tipo: codice tributo
-function imuAnno(tipo, base, aliquota, moltiplicatore, quota, mesi) {
-  const b = tipo === '3916' ? base : tipo === '3914' ? base * 1.25 * 135 : base * 1.05 * moltiplicatore;
-  return due2(b * aliquota / 100 * quota / 100 * Math.min(12, mesi) / 12);
-}
-// Acconto IRPEF o cedolare: non dovuto fino a 51,65 euro, tutto a novembre sotto 257,52, altrimenti 40% e 60%
-function dividiAcconto(tot) {
-  if (tot <= 51.65) return { giugno: 0, novembre: 0 };
-  if (tot < 257.52) return { giugno: 0, novembre: due2(tot) };
-  const giugno = due2(tot * 0.4);
-  return { giugno, novembre: due2(tot - giugno) };
-}
+// Gli F24 salvati con la 1.2.1 restano nei dati e, se sono ancora da pagare, tra le date da ricordare
 const totaleF24 = (f) => f.righe.reduce((t, r) => t + r.centesimi, 0);
 
 // MODULO 16: spese che si ripetono, trovate da sole

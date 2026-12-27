@@ -1,5 +1,5 @@
 # File: .github/workflows/avvisi.yml
-# Versione 1.2: conosce spese fisse, rate, F24 e quote nuove
+# Versione 1.3: solo parole nuove. Il file della 1.2 continua a funzionare
 name: Avvisi della sera
 on:
   schedule:
@@ -83,7 +83,7 @@ jobs:
               const s = speso(mese.dal, oggi), atteso = budget * passati / totale, scarto = atteso ? s / atteso - 1 : 0;
               if (n.ritmo && passati >= 3 && scarto > (imp.avvisoMese ?? 15) / 100) esito.push({
                 chiave: 'ritmo-' + mese.dal + '-' + Math.floor((passati - 1) / 7),
-                testo: 'La spesa del mese è sopra il ritmo.' + con('+' + Math.round(scarto * 100) + '%. Per rientrare: ' + euro(Math.max(0, budget - s) / Math.max(1, totale - passati)) + ' al giorno fino al ' + it(mese.al) + '.')
+                testo: 'Stai spendendo più del previsto.' + con('+' + Math.round(scarto * 100) + '%. Per rientrare: ' + euro(Math.max(0, budget - s) / Math.max(1, totale - passati)) + ' al giorno fino al ' + it(mese.al) + '.')
               });
               const s7 = speso(aggiungi(oggi, -6), oggi);
               if (n.settimana && budget && s7 > budget / totale * 7 * (1 + (imp.avvisoSettimana ?? 30) / 100)) esito.push({

@@ -4,10 +4,88 @@ Qui trovi che cosa cambia in ogni versione, che cosa è stato corretto e che cos
 
 | Versione | Data | In breve | Formato dei dati |
 | --- | --- | --- | --- |
+| [1.3](#13) | 27 dicembre 2026 | Tutto in vista, nomi chiari, busta paga in una domanda, previsione a tre mesi, 730 rifatto | 2 |
 | [1.2.1](#121) | 26 dicembre 2026 | Home spiegata, tipi di entrata, buste paga nuove anche per NoiPA, sblocco con impronta | 2 |
 | [1.2](#12) | 24 dicembre 2026 | Potenza di spesa, finanziamenti, confronto con la banca, tasse | 2 |
 | [1.1](#11) | 23 dicembre 2026 | L'app funziona anche su iPhone, da un indirizzo web | 1 |
 | [1.0](#10) | 23 dicembre 2026 | Prima versione completa, in un solo file | 1 |
+
+## 1.3
+
+### Novità
+
+| Dove | Che cosa fa |
+| --- | --- |
+| Navigazione | Cinque sezioni sempre in vista, con il nome: Mese, Movimenti, Risparmi, Stipendio, Menu. Sotto il numero grande ci sono i tasti di tutte le funzioni di quella sezione |
+| Menu | L'elenco di tutto quello che c'è, con la ricerca. Trova anche i nomi vecchi |
+| Grafica | Scritte più grandi, tasti facili da toccare, un'icona e un colore per ogni categoria, tema chiaro e scuro |
+| Questo mese | Un numero solo: quanto puoi ancora spendere, e quanto al giorno. La riga arancione dice dove dovresti essere oggi |
+| Soldi del mese | Lo stipendio diviso in colonna: spese fisse, rate, spese non mensili, salvadanai, limiti. Se dei soldi non hanno un posto, lo dice prima |
+| Da dove li prendi | Una spesa si paga con i soldi del mese o con un salvadanaio. Con il salvadanaio il mese non cambia |
+| Chiudi il mese | Una domanda sola su tutto quello che è avanzato |
+| Imprevisti | Salvadanaio già pronto, e un avviso quando il mese non si regge |
+| Busta paga | L'app propone i numeri e tu rispondi "Sì, sono questi". Se qualcosa è diverso, tocchi solo quello |
+| Il tuo lavoro | Otto tipi: azienda privata, NoiPA, altri enti pubblici, edile, agenzia, colf e badante, collaborazione, pensione. Ognuno ha le sue voci e le sue regole |
+| Stipendio, Presente | Le buste passate in un grafico, con il motivo quando un mese è diverso dagli altri |
+| Stipendio, Previsione | I prossimi tre mesi, che cosa li cambia, e di quanto l'app può sbagliare |
+| Soldi a tassa ridotta | 1, 5 e 15%, anche per NoiPA. Stanno in un conto a parte e non cambiano tasse a fine anno e 730 |
+| Rimborso del 730 | Una voce per ogni spesa, anno per anno. Entra nella previsione solo se arriva in busta |
+| TFR | Si scrive il totale oppure solo la quota del mese. C'è la rivalutazione |
+| Ferie e permessi | Le ferie in giorni, i permessi in ore. Si può cambiare |
+| Buste mancanti | Se tra gennaio e oggi manca un mese, l'app lo dice prima di mostrare le tasse a fine anno |
+| Guida | Dentro l'app per ogni sezione, e [completa in PDF](guida/Guida-Le-mie-spese.pdf) |
+
+### Nomi nuovi
+
+| Prima | Adesso |
+| --- | --- |
+| Home | Mese, "Questo mese" |
+| Potenza di spesa | Soldi del mese |
+| Quota | Limite |
+| Ritmo, tacca | Il previsto, la riga arancione |
+| Disponibile | Liberi adesso |
+| Allo stipendio | Ti avanzano |
+| Fondi | Già messi da parte |
+| Resoconto | Chiudi il mese |
+| Giroconto | Sposta |
+| Ricorrenze e scadenze | Spese fisse, Date da ricordare |
+| Finanziamenti, maxi rata | Rate e prestiti, rata finale |
+| Analisi | Andamento, dentro Movimenti |
+| Import | Carica dalla banca |
+| Conflitti | Doppioni |
+| Regole | Parole riconosciute |
+| Tasse | Stipendio |
+| Conguaglio | Tasse a fine anno |
+| Strumenti | Menu |
+| Collegamento a GitHub | Telefono e PC insieme |
+| Copia dei dati | Salva una copia |
+| Prove | Spendi meno in… |
+
+### Correzioni
+
+| Problema | Adesso |
+| --- | --- |
+| La busta nuova proponeva la data di oggi, e la previsione usciva sbagliata | Propone la data giusta per quel mese |
+| La previsione non contava le feste di domenica e i giorni diversi di ogni mese | Li conta |
+| Nel 730 le spese di anni diversi si mescolavano | Ogni spesa sta nel suo anno |
+| Con la quattordicesima non inserita il conto delle tasse era sbagliato senza dirlo | C'è l'avviso "Manca una busta" |
+| Senza internet poteva aprirsi l'ultimo file visto nella cartella invece dell'app | Si apre sempre l'app |
+
+### Tolto
+
+- **F24.** La costruzione e il calendario degli F24 non ci sono più. Quelli già salvati restano nei dati e, se sono da pagare, tra le date da ricordare.
+
+### Dati
+
+- Il formato resta 2. I dati della 1.2 e della 1.2.1 si leggono senza cambiare niente.
+- Un dispositivo ancora alla 1.2 o alla 1.2.1 continua a sincronizzare. Non mostra le voci nuove, ma non le perde.
+- Il file degli avvisi della 1.2 continua a funzionare: cambiano solo le parole.
+
+### Che cosa non fa ancora
+
+- Regole IRPEF del 2027: si aggiungono quando la legge è pubblicata. Fino ad allora l'app usa quelle del 2026 e lo scrive.
+- Tasse a fine anno e 730 sono stime: non sostituiscono il cedolino né il CAF.
+- Investimenti veri: c'è solo una prova con cifre a scelta.
 
 ## 1.2.1
 
