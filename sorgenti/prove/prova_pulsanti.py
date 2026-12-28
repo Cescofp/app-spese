@@ -3,7 +3,7 @@
 from base import *
 from prova_stipendio import prepara
 import re
-P=['home','movimenti','risparmi','analisi','tasse','strumenti','stip','reso','finanz','finnuovo','s730','cong','tfr','ferie','lavoro','dove','ridotta','fin','github','importa','avvio','investi','calendario','ricorr','conticat','imposta','prove','paga','busta','copia','aggiorna','guida']
+P=['home','movimenti','risparmi','analisi','tasse','strumenti','stip','reso','finanz','finnuovo','s730','cong','tfr','ferie','lavoro','dove','ridotta','fin','github','importa','carica','avvio','investi','calendario','ricorr','conticat','imposta','prove','paga','busta','copia','aggiorna','guida']
 AP="U.calc={d:1,p:1,q:1,s:1,r:1,a:1,cg:1,np:1,z7:1};U.av2={pn:1,a:1,b:1,c:1,d:1,z:1};U.spOn=true;U.revOn=true;"
 BUSTA="cambia({bustePaga:metti('bustePaga',{id:'b1',mese:'2026-11',tipo:'Mensile',accredito:'2026-12-10',lordo:225000,contributi:21353,imponibile:203647,irpef:20500,addizionali:4800,netto:178347,imponibileAnno:2293647,irpefAnno:243490,bonus:0,vari:0,esenti:0,giorni:334,ferie:0,permessi:0,tfr:0,premio:0}),impostazioni:{...D.impostazioni,paga:{...D.impostazioni.paga,estesa:true}}},{},false)"
 tot=0; muti=[]; err=[]; rotti=[]

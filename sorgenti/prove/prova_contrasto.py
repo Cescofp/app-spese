@@ -8,7 +8,7 @@ const c=rgb(s.color),a=lum(c),z=lum(bg),k=(Math.max(a,z)+.05)/(Math.min(a,z)+.05
 if(k<(grande?3:4.5)-.02&&!e.disabled)err.add('contrasto '+k.toFixed(2)+': '+e.textContent.trim().slice(0,34));if(px<12)err.add('piccolo '+px+': '+e.textContent.trim().slice(0,30))}
 if(innerWidth<900)for(const b of document.querySelectorAll('#app button,#app input:not([type=file])')){const r=b.getBoundingClientRect();if(!r.width||getComputedStyle(b).visibility==='hidden')continue;if(r.height<43.5&&!b.classList.contains('link'))err.add('basso '+Math.round(r.height)+': '+(b.textContent.trim()||b.getAttribute('aria-label')||b.type).slice(0,30))}
 return [...err].slice(0,9)}"""
-P=['home','movimenti','risparmi','analisi','calendario','tasse','tasse2','strumenti','stip','reso','finanz','finnuovo','fin','s730','cong','tfr','ferie','lavoro','dove','ridotta','paga','busta','github','importa','avvio','investi','ricorr','conticat1','conticat','conticat3','imposta','prove','copia','aggiorna','guida']
+P=['home','movimenti','risparmi','analisi','calendario','tasse','tasse2','strumenti','stip','reso','finanz','finnuovo','fin','s730','cong','tfr','ferie','lavoro','dove','ridotta','paga','busta','github','importa','carica','avvio','investi','ricorr','conticat1','conticat','conticat3','imposta','prove','copia','aggiorna','guida']
 if __name__=='__main__':
   with sync_playwright() as pw:
     b=pw.chromium.launch()

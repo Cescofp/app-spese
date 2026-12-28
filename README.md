@@ -4,7 +4,7 @@ App per tenere sotto controllo conti, spese e risparmi. Funziona su iPhone, Andr
 
 Ogni persona usa **la sua copia dell'app**, sul suo account GitHub. Qui c'è solo il codice: i tuoi dati stanno in una cartella privata che vedi solo tu.
 
-Versione di adesso: **1.3**. Le novità di ogni versione sono nel [registro delle modifiche](CHANGELOG.md).
+Versione di adesso: **1.3.1**. Le novità di ogni versione sono nel [registro delle modifiche](CHANGELOG.md).
 
 **Vuoi sapere a che cosa serve ogni voce?** C'è la [guida completa in PDF](guida/Guida-Le-mie-spese.pdf): ogni pagina con la sua immagine, ogni voce spiegata, le eccezioni.
 
@@ -20,6 +20,7 @@ Versione di adesso: **1.3**. Le novità di ogni versione sono nel [registro dell
 | L'app e la banca dicono la stessa cosa? | **Movimenti**, tasto **Carica dalla banca** |
 | Quanto prenderò nei prossimi tre mesi? | **Stipendio**, poi **Previsione** |
 | Quante tasse mi tornano o devo ancora pagare? | **Stipendio**, tasti **Tasse a fine anno** e **Rimborso del 730** |
+| Come carico tutti i dati che ho già? | **Menu**, poi **Carica i tuoi dati** |
 | Dove sta una cosa che non trovo? | **Menu**: scrivila nella ricerca |
 
 ## Come iniziare
@@ -63,7 +64,15 @@ Per le prime tre parti servono circa 15 minuti.
 
 Su iPhone crea la password solo dopo aver aperto l'icona. Safari e l'icona hanno memorie separate.
 
-Vuoi entrare con l'impronta o il volto? Dentro l'app apri **Menu**, poi **Password e impronta**. Vale per un dispositivo alla volta e la password resta. Serve un telefono aggiornato: Android con Chrome, oppure iPhone con iOS 18.4 o più nuovo.
+Vuoi entrare con l'impronta o il volto? Dentro l'app apri **Menu**, poi **Password e impronta**. Sono tre passi: password, registrazione, prova. Vale per un dispositivo alla volta e la password resta.
+
+| Dispositivo | Che cosa serve | Dove salvare la passkey |
+| --- | --- | --- |
+| iPhone | iOS 18.4 o più nuovo | Password, l'app di Apple |
+| Android | Chrome aggiornato | Gestore delle password di Google |
+| Windows 11 | Windows aggiornato, Chrome o Edge 147 o più nuovo | Windows Hello o Google Password Manager |
+
+Se il dispositivo ti riconosce ma non basta, l'app propone una protezione semplice: è meno forte e la scegli tu.
 
 <img src="immagini/icona-e-password.png" width="640" alt="Due schermate: la pagina per creare la password e l'apertura con impronta o volto">
 
@@ -74,6 +83,16 @@ Vuoi entrare con l'impronta o il volto? Dentro l'app apri **Menu**, poi **Passwo
 1. **I tuoi conti:** scrivi nome e saldo di oggi, poi premi **Aggiungi conto**. Uno per ogni banca, carta o app che usi.
 2. **Il tuo mese:** scegli se va da stipendio a stipendio o dal giorno 1.
 3. **Entrate e limiti:** scrivi quanto entra in un mese normale. L'app propone i limiti. Puoi cambiare tutto dopo.
+
+### Hai già i tuoi dati da un'altra parte?
+
+Non riscriverli uno per uno. Dal primo avvio, o da **Menu**, apri **Carica i tuoi dati**.
+
+1. **Scarica il modello vuoto.** È un file Excel con un foglio per ogni cosa: conti, movimenti, spese fisse, rate, buste paga e altro.
+2. **Compilalo.** Bastano i fogli che ti servono. Oppure premi **Copia la richiesta**, incollala in una chat con Claude e allega il modello con le tue schermate. Prima copri nome, codice fiscale e IBAN.
+3. **Caricalo.** L'app ti mostra che cosa cambia prima di salvare. I dati si aggiungono a quelli che hai.
+
+<img src="immagini/carica-i-tuoi-dati.png" width="720" alt="Tre schermate con dati inventati: scarica il modello, l'anteprima con le righe nuove e diverse, il risultato con Annulla">
 
 ### Collega GitHub
 
@@ -102,7 +121,13 @@ La versione che usi è scritta nell'app: **Menu**, poi **Aggiorna l'app**. Lì t
 
 **Controllo:** in **Aggiorna l'app** il numero della versione è cambiato. Password, dati e collegamento restano al loro posto.
 
-### Se passi dalla 1.2 o dalla 1.2.1 alla 1.3
+### Se passi dalla 1.3 alla 1.3.1
+
+- **I dati restano uguali.** Non c'è niente da copiare e niente da ricaricare.
+- **Impronta e volto già accesi continuano a funzionare.** Se prima non si accendevano, riprova: **Menu**, poi **Password e impronta**.
+- **Trovi una voce nuova nel Menu:** **Carica i tuoi dati**.
+
+### Se passi dalla 1.2 o dalla 1.2.1 alla 1.3 o a una più nuova
 
 - **I dati restano uguali.** Non c'è niente da copiare e niente da ricaricare. Password, impronta e collegamento restano.
 - **Aggiorna i dispositivi quando vuoi.** Quello rimasto alla versione vecchia continua a scambiare i dati e non perde le voci nuove.
@@ -145,7 +170,9 @@ La versione che usi è scritta nell'app: **Menu**, poi **Aggiorna l'app**. Lì t
 | Manca il permesso di scrivere | Nella chiave, **Contents** deve essere **Read and write** |
 | Un dispositivo dice che l'app è più vecchia dei dati | Aggiornalo con la parte 4 |
 | L'app è vuota | L'hai aperta da un altro punto. Usa l'icona, oppure ricollega GitHub |
-| Impronta o volto non si accende | Aggiorna sistema e browser. Se non basta, continua con la password: l'app funziona uguale |
+| Impronta o volto non si accende | Segui il consiglio che scrive l'app. Se la prova non riesce scegli la protezione semplice, oppure continua con la password |
+| Su Windows manca l'interruttore | Accendi Windows Hello: Impostazioni di Windows, Account, Opzioni di accesso. Basta il PIN |
+| Il modello Excel ha righe da correggere | L'app scrive foglio, riga e motivo. Correggi e ricarica: quello che c'è già non si ripete |
 | Lo sblocco non vale più | Entra con la password e riaccendilo in **Menu**, poi **Password e impronta** |
 | Non trovo una funzione che avevo prima | Apri **Menu** e cercala con il nome vecchio: compare con quello nuovo |
 | Password dimenticata | L'app cancella i dati dal dispositivo. Ricollega GitHub e tornano |
@@ -154,4 +181,4 @@ La versione che usi è scritta nell'app: **Menu**, poi **Aggiorna l'app**. Lì t
 
 - La cartella `dati-spese` resta privata. Non invitare nessuno.
 - La chiave non si manda a nessuno, nemmeno in chat.
-- Non mettere mai i tuoi dati in `app-spese`: è pubblica.
+- Non mettere mai i tuoi dati in `app-spese`: è pubblica. Vale anche per il modello Excel compilato.

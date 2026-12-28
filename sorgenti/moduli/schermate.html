@@ -252,6 +252,7 @@
 </sc-if>
 <sc-if value="{{is.paga}}">
 <button onClick="{{pg.nuova}}" class="b1">Aggiungi una busta</button>
+<button onClick="{{go.carica}}" class="b2">Caricane tante insieme, da un file Excel</button>
 <sc-if value="{{pg.vuoto}}"><p class="p14m">Nessuna busta paga. Aggiungi la prima: bastano quattro o cinque numeri.</p></sc-if>
 <sc-for list="{{pg.gruppi}}" as="g"><section class="sez" style="gap: 6px"><h2 class="t2">{{g.a}}</h2><div class="lis"><sc-for list="{{g.v}}" as="x"><div class="voc"><button onClick="{{x.apri}}" class="f0" style="min-height: 54px; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px"><span class="f0"><strong class="bl">{{x.n}}</strong><span class="pic">{{x.d}}</span></span><strong class="nw">{{x.i}}</strong></button><button onClick="{{x.via}}" aria-label="Elimina {{x.n}}" class="bx">✕</button></div></sc-for></div></section></sc-for>
 </sc-if>
@@ -331,7 +332,7 @@
 <sc-if value="{{imp.err}}"><div role="status" class="avv"><strong>!</strong> {{imp.err}}</div></sc-if>
 <sc-if value="{{imp.f1}}">
 <sc-if value="{{imp.senza}}"><p class="p14">Prima aggiungi il conto da cui arriva il file.</p><button onClick="{{go.conticat}}" class="b1">Aggiungi un conto</button></sc-if>
-<sc-if value="{{imp.con}}"><h2 class="t2b">Da quale conto arriva il file?</h2><p class="p14m">Poi facciamo insieme quattro controlli. Finché non salvi, non cambia niente.</p>
+<sc-if value="{{imp.con}}"><p class="nota">Qui va il file della banca. Per conti, buste paga, rate e spese fisse c'è un modello apposta. <button onClick="{{go.carica}}" class="bt" style="min-height: 44px">Carica i tuoi dati</button></p><h2 class="t2b">Da quale conto arriva il file?</h2><p class="p14m">Poi facciamo insieme quattro controlli. Finché non salvi, non cambia niente.</p>
 <sc-for list="{{imp.conti}}" as="c"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="min-height: 52px; border-radius: 16px; border: 2px solid {{c.bd}}; background: var(--bg); color: inherit; font: inherit; font-weight: 600; text-align: left; padding: 0 16px; cursor: pointer">{{c.n}}</button></sc-for>
 <label class="file" style="min-height: 120px">{{imp.leggo}}<span style="display: block; font-weight: 400; font-size: 14px; color: var(--mute)">Il file resta sul dispositivo</span><input type="file" onChange="{{imp.file}}"></label>
 <p class="nota">Scaricalo dal sito della banca: lista dei movimenti, in formato Excel o CSV.</p></sc-if>
@@ -410,6 +411,7 @@
 <sc-if value="{{is.avvio}}">
 <p style="margin: 0; color: var(--mute)">L'app parte vuota. Aggiungi solo quello che usi: puoi cambiare tutto dopo.</p>
 <sc-if value="{{av.prima}}"><sc-if value="{{gh.no}}"><section class="sch"><strong>Usi già l'app su un altro dispositivo?</strong><p class="nota">Collega GitHub: conti, mesi e movimenti arrivano da soli. Non devi riscrivere niente.</p><button onClick="{{go.github}}" class="b3">Collega GitHub</button></section></sc-if></sc-if>
+<sc-if value="{{av.prima}}"><section class="sch"><strong>Hai già i dati in un file o in tante schermate?</strong><p class="nota">Scarica il modello Excel, compilalo e carica tutto insieme: conti, movimenti, spese fisse, rate, buste paga.</p><button onClick="{{go.carica}}" class="b3">Carica i tuoi dati</button></section></sc-if>
 <h2 class="t2b">1. I tuoi conti</h2>
 <sc-for list="{{avConti}}" as="c"><div style="display: flex; justify-content: space-between; background: var(--soft); border-radius: 14px; padding: 12px 14px"><span><strong>{{c.n}}</strong> <span class="mu">{{c.t}}</span></span><span>{{c.s}} €</span></div></sc-for>
 <div data-modulo="1" class="c14"><usa pezzo="campi" lista="{{avCampi}}" n="2"></usa>
@@ -446,7 +448,18 @@
 <button onClick="{{pwd.blocca}}" class="b2">Blocca adesso</button>
 <sc-if value="{{pwd.off}}"><button onClick="{{pwd.apri}}" class="b3">Cambia la password</button></sc-if>
 <sc-if value="{{pwd.on}}"><div class="c14" data-modulo="1"><usa pezzo="campi" lista="{{pwd.campi}}" n="1"></usa><button onClick="{{pwd.vedi}}" class="bt" style="align-self: flex-start">{{pwd.vediNome}}</button><sc-if value="{{pwd.err}}"><div role="alert" class="avv"><strong>!</strong> {{pwd.err}}</div></sc-if><button onClick="{{pwd.salva}}" data-invio="1" class="b1">{{pwd.bottone}}</button><button onClick="{{pwd.chiudi}}" class="b3">Lascia stare</button></div></sc-if>
-<div style="border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px"><usa pezzo="interruttori" lista="{{bio.leva}}"></usa><sc-if value="{{bio.no}}"><strong class="m14">Impronta o volto</strong><p class="p14m">{{bio.no}}</p></sc-if><sc-if value="{{bio.chiedi}}"><div class="c14" data-modulo="1"><p class="p14">Scrivi una volta la password, poi segui il dispositivo.</p><usa pezzo="campi" lista="{{bio.campi}}" n="1"></usa><sc-if value="{{bio.err}}"><div role="alert" class="avv"><strong>!</strong> {{bio.err}}</div></sc-if><button onClick="{{bio.accendi}}" data-invio="1" class="b1">{{bio.bottone}}</button><button onClick="{{bio.lascia}}" class="b3">Lascia stare</button></div></sc-if><p class="nota">Il riconoscimento lo fa il dispositivo: l'app non vede mai impronta o volto. La password funziona sempre.</p></div></sc-if>
+<div style="border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px"><usa pezzo="interruttori" lista="{{bio.leva}}"></usa><sc-if value="{{bio.no}}"><strong class="m14">Impronta o volto</strong><p class="p14m">{{bio.no}}</p><sc-if value="{{bio.forse}}"><button onClick="{{bio.forse}}" class="b3 sin">Prova lo stesso</button></sc-if></sc-if><sc-if value="{{bio.chiedi}}"><div class="c14" data-modulo="1"><sc-if value="{{bio.passo}}"><span class="pic">{{bio.passo}}</span></sc-if>
+<sc-if value="{{bio.f1}}"><p class="p14">Scrivi una volta la password dell'app.</p><usa pezzo="campi" lista="{{bio.campi}}" n="1"></usa></sc-if>
+<sc-if value="{{bio.f2}}"><p class="p14">Password giusta. Adesso il dispositivo ti chiede impronta, volto o PIN e crea una passkey.</p></sc-if>
+<sc-if value="{{bio.f3}}"><p class="p14">Fatto. Manca una prova: è la stessa cosa che farai quando apri l'app.</p></sc-if>
+<sc-if value="{{bio.f4}}"><div class="forte"><strong>! {{bio.f4t}}</strong><span>{{bio.consiglio}}</span></div><p class="p14">Puoi usare la <strong>protezione semplice</strong>: apri l'app con impronta, volto o PIN lo stesso. È meno forte: chi usa questo dispositivo già sbloccato, e conosce gli strumenti per programmatori, può aggirarla. Per il resto i dati restano cifrati.</p></sc-if>
+<sc-if value="{{bio.err}}"><div role="alert" class="avv"><strong>!</strong> {{bio.err}}</div></sc-if>
+<sc-if value="{{bio.f1}}"><button onClick="{{bio.accendi}}" data-invio="1" class="b1">{{bio.b1}}</button></sc-if>
+<sc-if value="{{bio.f2}}"><button onClick="{{bio.registra}}" class="b1">{{bio.b2}}</button></sc-if>
+<sc-if value="{{bio.f3}}"><button onClick="{{bio.prova}}" class="b1">{{bio.b3}}</button></sc-if>
+<sc-if value="{{bio.f4}}"><button onClick="{{bio.usaSemplice}}" class="b1">{{bio.b4}}</button><button onClick="{{bio.prova}}" class="b2">Riprova quella forte</button></sc-if>
+<button onClick="{{bio.lascia}}" class="b3">Lascia stare, uso la password</button>
+<sc-if value="{{bio.codice}}"><p class="nota">Se chiedi aiuto, manda questo codice. Non contiene dati tuoi: {{bio.codice}}</p><button onClick="{{bio.copia}}" class="bt sin">Copia il codice</button></sc-if><sc-if value="{{bio.f2}}"><sc-if value="{{bio.cod}}"><p class="nota">Se chiedi aiuto, manda questo codice: {{bio.cod}}</p></sc-if></sc-if></div></sc-if><p class="nota">Il riconoscimento lo fa il dispositivo: l'app non vede mai impronta o volto. La password funziona sempre.</p></div></sc-if>
 </section>
 <section class="riq2"><h2 class="t2">Il tuo stipendio</h2><usa pezzo="campi" lista="{{st.campi}}" n="2"></usa>
 <span class="eti">Se quel giorno cade nel fine settimana</span>
@@ -520,7 +533,46 @@
 <sc-if value="{{cp.p3}}"><div role="status" class="avv"><strong>! Vuoi sostituire tutto?</strong> {{cp.persi}}</div><button onClick="{{cp.sostituisci}}" class="b2">Sì, sostituisci</button><button onClick="{{cp.torna}}" class="b1">No, torna indietro</button></sc-if>
 </section>
 <sc-if value="{{cp.vecchia}}"><section class="riq2"><h2 class="t2">Copia di prima della 1.2</h2><p class="p14">Prima di cambiare i dati l'app ne ha fatto una copia, com'erano nella versione vecchia. Se qualcosa non ti torna, li ritrovi qui.</p><button onClick="{{cp.vecchia}}" class="b2">Scarica la copia vecchia</button><p class="nota">Con GitHub attivo sta anche in dati-spese, nel file copia-prima-della-1.2.json.</p></section></sc-if>
+<section class="sch"><h2 class="t3">Vuoi un file Excel, da leggere o da correggere?</h2><p class="p14">La copia serve all'app. Per vedere i dati in Excel, o per aggiungerne tanti insieme, usa il modello.</p><button onClick="{{go.carica}}" class="b3 sin">Carica i tuoi dati</button></section>
 <section class="sch"><h2 class="t3">Un numero non ti torna?</h2><p class="p14">Scarica la copia e allegala a una chat con Claude. Descrivi che cosa ti aspettavi e che cosa vedi. Riceverai un file dell'app corretto.</p></section>
+</sc-if>
+<sc-if value="{{is.carica}}">
+<sc-if value="{{ct.p1}}">
+<p class="p14" style="font-size: 16px">Hai già i dati in un foglio, in tante schermate o in un'altra app? Scrivili in un solo file Excel e caricali tutti insieme. <strong>Si aggiungono a quelli che hai: non cancellano niente.</strong></p>
+<sc-if value="{{ct.err}}"><div role="alert" class="forte"><strong>! {{ct.err}}</strong></div></sc-if>
+<section class="riq2"><h2 class="t2">1. Scarica il modello</h2>
+<button onClick="{{ct.vuoto}}" class="b1">Scarica il modello vuoto</button>
+<button onClick="{{ct.pieno}}" class="b2">Scaricalo con i miei dati dentro</button>
+<sc-if value="{{ct.pronto}}"><div role="status" class="avv">✓ File pronto: <strong>{{ct.pronto}}</strong></div></sc-if>
+<p class="nota">Con i tuoi dati dentro vedi che cosa c'è già, correggi e ricarichi. <strong>Quel file non è cifrato:</strong> chi lo apre legge tutto.</p></section>
+<section class="riq2"><h2 class="t2">2. Compilalo</h2>
+<p class="p14">C'è un foglio per ogni cosa. Compila solo quelli che ti servono: le istruzioni sono nel primo, "Leggimi".</p>
+<usa pezzo="righef" lista="{{ct.fogliM}}"></usa>
+<div class="sch"><strong>Fallo compilare a Claude</strong><p class="p14">Copia la richiesta, incollala in una chat con Claude e allega il modello con le tue schermate, i PDF o i fogli. Ti ridà il file compilato. Prima copri nome, codice fiscale e IBAN.</p><button onClick="{{ct.copia}}" class="b2">Copia la richiesta</button></div></section>
+<section class="riq2"><h2 class="t2">3. Carica il file compilato</h2>
+<label class="file">Scegli il file Excel<span style="display: block; font-weight: 400; font-size: 14px; color: var(--mute)">Prima di salvare ti mostro che cosa cambia</span><input type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" onChange="{{ct.file}}"></label>
+<p class="nota">Con questo file non si caricano password, chiave di GitHub, impostazioni degli avvisi e prove di investimento. Per spostare tutto da un dispositivo a un altro usa "Salva una copia" oppure GitHub.</p></section>
+</sc-if>
+<sc-if value="{{ct.p2}}">
+<p class="p14" style="font-size: 16px">Ho letto il file. <strong>Non ho ancora cambiato niente.</strong> Controlla, poi premi il pulsante in fondo.</p>
+<sc-if value="{{ct.conErr}}"><section role="status" class="forte"><strong>! {{ct.errT}}</strong><span>Queste righe restano fuori. Puoi correggere il file e caricarlo di nuovo: quello che c'è già non si ripete.</span><sc-for list="{{ct.errN}}" as="x"><span><strong class="bl">{{x.t}}</strong>{{x.d}}</span></sc-for></section></sc-if>
+<sc-for list="{{ct.avvisi}}" as="t"><div class="avv">{{t}}</div></sc-for>
+<section class="riq2"><h2 class="t2">Che cosa c'è nel file</h2>
+<div class="lis"><sc-for list="{{ct.fogli}}" as="f"><div><button onClick="{{f.apri}}" aria-expanded="{{f.on}}" class="rv"><usa pezzo="qua" d="{{f.ic}}"></usa><span class="f0"><span class="bl s6">{{f.n}}</span><span class="blp">{{f.d}}</span></span><usa pezzo="fr" d="{{f.fr}}" n="18"></usa></button>
+<sc-if value="{{f.dv}}"><div class="vos"><strong>{{f.dvT}}</strong><sc-for list="{{f.dvL}}" as="x"><span class="nota"><strong class="bl">{{x.n}}</strong>{{x.d}}</span></sc-for><usa pezzo="scelte" lista="{{f.dvS}}"></usa></div></sc-if>
+<sc-if value="{{f.du}}"><div class="vos"><strong>{{f.duT}}</strong><sc-for list="{{f.duL}}" as="x"><span class="nota"><strong class="bl">{{x.n}}</strong>{{x.d}}</span></sc-for><usa pezzo="scelte" lista="{{f.duS}}"></usa></div></sc-if>
+<sc-if value="{{f.en}}"><div class="vos"><strong>{{f.enT}}</strong><usa pezzo="scelte" lista="{{f.enS}}"></usa></div></sc-if>
+<sc-if value="{{f.on}}"><div class="vos"><sc-for list="{{f.righe}}" as="x"><div class="rr"><span class="f0"><span class="bl s6">{{x.n}}</span><span class="blp">{{x.d}}</span></span><span class="dx"><strong class="bl nw">{{x.v}}</strong><span class="blp nw">{{x.st}}</span></span></div></sc-for><sc-if value="{{f.altre}}"><span class="mu">{{f.altre}}</span></sc-if><sc-if value="{{f.solo}}"><span class="mu">{{f.solo}}</span></sc-if></div></sc-if></div></sc-for></div></section>
+<sc-if value="{{ct.conSaldi}}"><section class="riq2"><h2 class="t2">Come cambiano i saldi</h2><sc-for list="{{ct.saldi}}" as="x"><div class="rr"><span>{{x.n}}</span><strong class="dx">{{x.v}}</strong></div></sc-for><p class="nota">Se un saldo non è quello della banca, torna indietro e correggi il file.</p></section></sc-if>
+<sc-if value="{{ct.nien}}"><p class="p14">{{ct.nien}}</p></sc-if>
+<sc-if value="{{ct.prima_}}"><div role="status" class="avv">{{ct.prima_}}</div></sc-if><sc-if value="{{ct.ok}}"><button onClick="{{ct.unisci}}" class="b1">{{ct.bott}}</button></sc-if><button onClick="{{ct.lascia}}" class="b2">Lascia stare, non cambiare niente</button>
+</sc-if>
+<sc-if value="{{ct.p3}}">
+<div class="pa ver"><usa pezzo="ico" d="{{ic.ok}}" n="30" s="2.6"></usa><h2 class="t2">{{ct.fine}}</h2></div>
+<sc-if value="{{ct.fuori}}"><div class="avv">{{ct.fuori}}</div></sc-if><sc-if value="{{ct.riv}}"><div class="avv">{{ct.riv}}</div></sc-if>
+<sc-if value="{{ct.avvio}}"><button onClick="{{ct.vaiAvvio}}" class="b1">Continua il primo avvio</button></sc-if><sc-if value="{{ct.home}}"><button onClick="{{ct.home}}" class="b2">Vai a Questo mese</button></sc-if><button onClick="{{ct.altro}}" class="b2">Carica un altro file</button>
+<section class="riq2"><h2 class="t2">Qualcosa non torna?</h2><p class="p14">Finché resti in questa pagina puoi tornare indietro: tolgo quello che ho aggiunto e rimetto quello che ho cambiato.</p><button onClick="{{ct.annulla}}" class="b3 sin">Annulla il caricamento</button></section>
+</sc-if>
 </sc-if>
 <sc-if value="{{is.aggiorna}}">
 <section class="riq2"><div><div class="pic">Su questo dispositivo</div><div style="font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">Versione {{VERSIONE}}</div></div>
@@ -528,6 +580,7 @@
 <sc-for list="{{ag.passi}}" as="x"><div style="display: flex; gap: 12px"><span style="width: 28px; height: 28px; flex: none; border-radius: 14px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 14px; font-weight: 700">{{x.k}}</span><div class="f1" style="display: flex; flex-direction: column; gap: 8px"><strong>{{x.t}}</strong><p class="nota">{{x.d}}</p><sc-if value="{{x.link}}"><a href="{{x.link}}" target="_blank" rel="noopener noreferrer" class="b1" style="display: grid; place-items: center; text-decoration: none; text-align: center; padding: 0 12px">Apri la mia copia</a></sc-if></div></div></sc-for>
 </section>
 <section class="riq2"><h2 class="t2">Che cosa cambia nella {{VERSIONE}}</h2><ul class="el"><sc-for list="{{ag.novita}}" as="x"><li>{{x}}</li></sc-for></ul><sc-if value="{{ag.avvisi}}"><div class="avv"><strong>Usi le notifiche sul telefono?</strong> Ricopia il file degli avvisi: {{ag.avvisi}}</div><button onClick="{{ag.vaiAvvisi}}" class="b3 sin">Come si fa</button></sc-if></section>
+<section class="riq2"><h2 class="t2">Se vieni dalla 1.2.1 o da una prima</h2><ul class="el"><sc-for list="{{ag.prima13}}" as="x"><li>{{x}}</li></sc-for></ul></section>
 <sc-if value="{{ag.conAiuti}}"><section class="riq2"><h2 class="t2">Se qualcosa non va</h2>
 <sc-for list="{{ag.aiuti}}" as="e"><div style="font-size: 14px"><strong class="bl">{{e.t}}</strong><span>{{e.r}}</span></div></sc-for></section></sc-if>
 </sc-if>
@@ -712,4 +765,5 @@
 
 <template id="buchi"><sc-if value="{{x.ci}}"><section role="status" class="gia"><strong>{{x.t}}</strong><p class="p14" style="margin: 4px 0 10px">{{x.d}}</p><span class="bot"><button onClick="{{x.add}}" class="b1">{{x.addN}}</button><button onClick="{{x.tot}}" class="b3">Copia i totali</button></span></section></sc-if></template>
 
+<template id="righef"><div class="lis"><sc-for list="{{lista}}" as="x"><div class="rv"><usa pezzo="qua" d="{{x.ic}}"></usa><span class="f0"><span class="bl s6">{{x.n}}</span><span class="blp">{{x.d}}</span></span></div></sc-for></div></template>
 <template id="rigacorpo"><usa pezzo="qua" d="{{x.ic}}"></usa><span class="f0"><span class="bl s6">{{x.n}}</span><span class="blp">{{x.d}}</span></span><sc-if value="{{x.v}}"><span class="dx"><strong class="bl nw" style="color: {{x.c}}">{{x.v}}</strong><sc-if value="{{x.v2}}"><span class="blp nw">{{x.v2}}</span></sc-if></span></sc-if></template>

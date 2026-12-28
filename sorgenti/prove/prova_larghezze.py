@@ -2,7 +2,7 @@
 from prova_stipendio import *
 import prova_import
 LARGO="(()=>{const m=document.querySelector('main'),z=document.querySelector('.foglio')||m;const f=[...z.querySelectorAll('*')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&b.right>innerWidth+1}).slice(0,2).map(e=>e.outerHTML.slice(0,200));const t=[...z.querySelectorAll('button,strong,span')].filter(e=>e.scrollWidth>e.clientWidth+2&&e.clientWidth>0&&getComputedStyle(e).display!=='inline'&&!e.closest('.barra2')).slice(0,2).map(e=>e.outerHTML.slice(0,160));return z.scrollWidth>z.clientWidth+1||document.querySelector('header').scrollWidth>innerWidth||f.length||t.length?[z.scrollWidth,z.clientWidth,f,t]:null})()"
-SCH=['home','movimenti','risparmi','analisi','tasse','strumenti','stip','reso','finanz','finnuovo','fin','s730','paga','busta','cong','tfr','ferie','lavoro','dove','ridotta','github','importa','avvio','investi','calendario','ricorr','conticat','imposta','prove','copia','aggiorna','guida']
+SCH=['home','movimenti','risparmi','analisi','tasse','strumenti','stip','reso','finanz','finnuovo','fin','s730','paga','busta','cong','tfr','ferie','lavoro','dove','ridotta','github','importa','carica','avvio','investi','calendario','ricorr','conticat','imposta','prove','copia','aggiorna','guida']
 def riempi(d):
     d.ev("cambia({f24:metti('f24',{id:'t1',nome:'IMU 2027, tutto insieme',scadenza:'2027-01-08',pagato:'',movimento:'',salvadanaio:'',righe:[{s:'EL',c:'3918',e:'H501',x:'tutto',n:'1',r:'',a:'2027',centesimi:150400},{s:'ER',c:'4001',e:'',x:'',n:'',r:'0101',a:'2026',centesimi:130000}]}),impostazioni:{...D.impostazioni,cosaTasse:['imu','irpef','ced','dat']}},{},false)")
 def giro(d,nome):

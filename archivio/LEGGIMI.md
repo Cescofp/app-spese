@@ -2,6 +2,7 @@
 
 | File | Versione | Che cosa contiene |
 | --- | --- | --- |
+| [app-spese-1.3.1.zip](app-spese-1.3.1.zip) | 1.3.1, 28 dicembre 2026 | App e sorgenti |
 | [app-spese-1.3.zip](app-spese-1.3.zip) | 1.3, 27 dicembre 2026 | App e sorgenti |
 | [app-spese-1.2.1.zip](app-spese-1.2.1.zip) | 1.2.1, 26 dicembre 2026 | App e sorgenti |
 | [app-spese-1.2.zip](app-spese-1.2.zip) | 1.2, 24 dicembre 2026 | App e sorgenti |

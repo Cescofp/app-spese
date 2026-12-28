@@ -32,15 +32,19 @@ async function leggiXlsx(b) {
   for (const f of tutti(cartella, 'sheet')) {
     const id = f.getAttribute('r:id') || f.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'), t = dove.get(id) || '';
     const doc = xml(await leggi(t.startsWith('/') ? t.slice(1) : 'xl/' + t) || '<a/>');
-    fogli.push(tutti(doc, 'row').map((riga) => {
+    const righe = tutti(doc, 'row').map((riga, n) => {
       const celle = [];
       tutti(riga, 'c').forEach((c, i) => {
         const rif = (c.getAttribute('r') || '').replace(/\d+/g, ''), tipo = c.getAttribute('t'), val = tutti(c, 'v')[0];
         const col = rif ? [...rif].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) - 1 : i;
         celle[col] = tipo === 's' ? testi[+val?.textContent] ?? '' : tipo === 'inlineStr' ? tutti(c, 't').map((x) => x.textContent).join('') : !val ? '' : tipo === 'str' || tipo === 'd' || tipo === 'b' ? val.textContent : Number(val.textContent);
       });
-      return Array.from(celle, (x) => x ?? '');
-    }));
+      const l = Array.from(celle, (x) => x ?? '');
+      l.riga = +riga.getAttribute('r') || n + 1; // il numero che la persona vede in Excel
+      return l;
+    });
+    righe.nome = f.getAttribute('name') || '';
+    fogli.push(righe);
   }
   return fogli;
 }

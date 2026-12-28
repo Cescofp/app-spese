@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- App spese, versione 1.3. Un solo file: stile, schermate e codice. Non contiene dati, password o chiavi. -->
+<!-- App spese, versione 1.3.1. Un solo file: stile, schermate e codice. Non contiene dati, password o chiavi. -->
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -468,6 +468,7 @@ main,main.pie{padding:4px 36px 48px;gap:30px 40px;grid-template-columns:repeat(a
 </sc-if>
 <sc-if value="{{is.paga}}">
 <button onClick="{{pg.nuova}}" class="b1">Aggiungi una busta</button>
+<button onClick="{{go.carica}}" class="b2">Caricane tante insieme, da un file Excel</button>
 <sc-if value="{{pg.vuoto}}"><p class="p14m">Nessuna busta paga. Aggiungi la prima: bastano quattro o cinque numeri.</p></sc-if>
 <sc-for list="{{pg.gruppi}}" as="g"><section class="sez" style="gap: 6px"><h2 class="t2">{{g.a}}</h2><div class="lis"><sc-for list="{{g.v}}" as="x"><div class="voc"><button onClick="{{x.apri}}" class="f0" style="min-height: 54px; border: 0; background: none; color: inherit; font: inherit; text-align: left; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px"><span class="f0"><strong class="bl">{{x.n}}</strong><span class="pic">{{x.d}}</span></span><strong class="nw">{{x.i}}</strong></button><button onClick="{{x.via}}" aria-label="Elimina {{x.n}}" class="bx">✕</button></div></sc-for></div></section></sc-for>
 </sc-if>
@@ -547,7 +548,7 @@ main,main.pie{padding:4px 36px 48px;gap:30px 40px;grid-template-columns:repeat(a
 <sc-if value="{{imp.err}}"><div role="status" class="avv"><strong>!</strong> {{imp.err}}</div></sc-if>
 <sc-if value="{{imp.f1}}">
 <sc-if value="{{imp.senza}}"><p class="p14">Prima aggiungi il conto da cui arriva il file.</p><button onClick="{{go.conticat}}" class="b1">Aggiungi un conto</button></sc-if>
-<sc-if value="{{imp.con}}"><h2 class="t2b">Da quale conto arriva il file?</h2><p class="p14m">Poi facciamo insieme quattro controlli. Finché non salvi, non cambia niente.</p>
+<sc-if value="{{imp.con}}"><p class="nota">Qui va il file della banca. Per conti, buste paga, rate e spese fisse c'è un modello apposta. <button onClick="{{go.carica}}" class="bt" style="min-height: 44px">Carica i tuoi dati</button></p><h2 class="t2b">Da quale conto arriva il file?</h2><p class="p14m">Poi facciamo insieme quattro controlli. Finché non salvi, non cambia niente.</p>
 <sc-for list="{{imp.conti}}" as="c"><button onClick="{{c.pick}}" aria-pressed="{{c.on}}" style="min-height: 52px; border-radius: 16px; border: 2px solid {{c.bd}}; background: var(--bg); color: inherit; font: inherit; font-weight: 600; text-align: left; padding: 0 16px; cursor: pointer">{{c.n}}</button></sc-for>
 <label class="file" style="min-height: 120px">{{imp.leggo}}<span style="display: block; font-weight: 400; font-size: 14px; color: var(--mute)">Il file resta sul dispositivo</span><input type="file" onChange="{{imp.file}}"></label>
 <p class="nota">Scaricalo dal sito della banca: lista dei movimenti, in formato Excel o CSV.</p></sc-if>
@@ -626,6 +627,7 @@ main,main.pie{padding:4px 36px 48px;gap:30px 40px;grid-template-columns:repeat(a
 <sc-if value="{{is.avvio}}">
 <p style="margin: 0; color: var(--mute)">L'app parte vuota. Aggiungi solo quello che usi: puoi cambiare tutto dopo.</p>
 <sc-if value="{{av.prima}}"><sc-if value="{{gh.no}}"><section class="sch"><strong>Usi già l'app su un altro dispositivo?</strong><p class="nota">Collega GitHub: conti, mesi e movimenti arrivano da soli. Non devi riscrivere niente.</p><button onClick="{{go.github}}" class="b3">Collega GitHub</button></section></sc-if></sc-if>
+<sc-if value="{{av.prima}}"><section class="sch"><strong>Hai già i dati in un file o in tante schermate?</strong><p class="nota">Scarica il modello Excel, compilalo e carica tutto insieme: conti, movimenti, spese fisse, rate, buste paga.</p><button onClick="{{go.carica}}" class="b3">Carica i tuoi dati</button></section></sc-if>
 <h2 class="t2b">1. I tuoi conti</h2>
 <sc-for list="{{avConti}}" as="c"><div style="display: flex; justify-content: space-between; background: var(--soft); border-radius: 14px; padding: 12px 14px"><span><strong>{{c.n}}</strong> <span class="mu">{{c.t}}</span></span><span>{{c.s}} €</span></div></sc-for>
 <div data-modulo="1" class="c14"><usa pezzo="campi" lista="{{avCampi}}" n="2"></usa>
@@ -662,7 +664,18 @@ main,main.pie{padding:4px 36px 48px;gap:30px 40px;grid-template-columns:repeat(a
 <button onClick="{{pwd.blocca}}" class="b2">Blocca adesso</button>
 <sc-if value="{{pwd.off}}"><button onClick="{{pwd.apri}}" class="b3">Cambia la password</button></sc-if>
 <sc-if value="{{pwd.on}}"><div class="c14" data-modulo="1"><usa pezzo="campi" lista="{{pwd.campi}}" n="1"></usa><button onClick="{{pwd.vedi}}" class="bt" style="align-self: flex-start">{{pwd.vediNome}}</button><sc-if value="{{pwd.err}}"><div role="alert" class="avv"><strong>!</strong> {{pwd.err}}</div></sc-if><button onClick="{{pwd.salva}}" data-invio="1" class="b1">{{pwd.bottone}}</button><button onClick="{{pwd.chiudi}}" class="b3">Lascia stare</button></div></sc-if>
-<div style="border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px"><usa pezzo="interruttori" lista="{{bio.leva}}"></usa><sc-if value="{{bio.no}}"><strong class="m14">Impronta o volto</strong><p class="p14m">{{bio.no}}</p></sc-if><sc-if value="{{bio.chiedi}}"><div class="c14" data-modulo="1"><p class="p14">Scrivi una volta la password, poi segui il dispositivo.</p><usa pezzo="campi" lista="{{bio.campi}}" n="1"></usa><sc-if value="{{bio.err}}"><div role="alert" class="avv"><strong>!</strong> {{bio.err}}</div></sc-if><button onClick="{{bio.accendi}}" data-invio="1" class="b1">{{bio.bottone}}</button><button onClick="{{bio.lascia}}" class="b3">Lascia stare</button></div></sc-if><p class="nota">Il riconoscimento lo fa il dispositivo: l'app non vede mai impronta o volto. La password funziona sempre.</p></div></sc-if>
+<div style="border-top: 1px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 10px"><usa pezzo="interruttori" lista="{{bio.leva}}"></usa><sc-if value="{{bio.no}}"><strong class="m14">Impronta o volto</strong><p class="p14m">{{bio.no}}</p><sc-if value="{{bio.forse}}"><button onClick="{{bio.forse}}" class="b3 sin">Prova lo stesso</button></sc-if></sc-if><sc-if value="{{bio.chiedi}}"><div class="c14" data-modulo="1"><sc-if value="{{bio.passo}}"><span class="pic">{{bio.passo}}</span></sc-if>
+<sc-if value="{{bio.f1}}"><p class="p14">Scrivi una volta la password dell'app.</p><usa pezzo="campi" lista="{{bio.campi}}" n="1"></usa></sc-if>
+<sc-if value="{{bio.f2}}"><p class="p14">Password giusta. Adesso il dispositivo ti chiede impronta, volto o PIN e crea una passkey.</p></sc-if>
+<sc-if value="{{bio.f3}}"><p class="p14">Fatto. Manca una prova: è la stessa cosa che farai quando apri l'app.</p></sc-if>
+<sc-if value="{{bio.f4}}"><div class="forte"><strong>! {{bio.f4t}}</strong><span>{{bio.consiglio}}</span></div><p class="p14">Puoi usare la <strong>protezione semplice</strong>: apri l'app con impronta, volto o PIN lo stesso. È meno forte: chi usa questo dispositivo già sbloccato, e conosce gli strumenti per programmatori, può aggirarla. Per il resto i dati restano cifrati.</p></sc-if>
+<sc-if value="{{bio.err}}"><div role="alert" class="avv"><strong>!</strong> {{bio.err}}</div></sc-if>
+<sc-if value="{{bio.f1}}"><button onClick="{{bio.accendi}}" data-invio="1" class="b1">{{bio.b1}}</button></sc-if>
+<sc-if value="{{bio.f2}}"><button onClick="{{bio.registra}}" class="b1">{{bio.b2}}</button></sc-if>
+<sc-if value="{{bio.f3}}"><button onClick="{{bio.prova}}" class="b1">{{bio.b3}}</button></sc-if>
+<sc-if value="{{bio.f4}}"><button onClick="{{bio.usaSemplice}}" class="b1">{{bio.b4}}</button><button onClick="{{bio.prova}}" class="b2">Riprova quella forte</button></sc-if>
+<button onClick="{{bio.lascia}}" class="b3">Lascia stare, uso la password</button>
+<sc-if value="{{bio.codice}}"><p class="nota">Se chiedi aiuto, manda questo codice. Non contiene dati tuoi: {{bio.codice}}</p><button onClick="{{bio.copia}}" class="bt sin">Copia il codice</button></sc-if><sc-if value="{{bio.f2}}"><sc-if value="{{bio.cod}}"><p class="nota">Se chiedi aiuto, manda questo codice: {{bio.cod}}</p></sc-if></sc-if></div></sc-if><p class="nota">Il riconoscimento lo fa il dispositivo: l'app non vede mai impronta o volto. La password funziona sempre.</p></div></sc-if>
 </section>
 <section class="riq2"><h2 class="t2">Il tuo stipendio</h2><usa pezzo="campi" lista="{{st.campi}}" n="2"></usa>
 <span class="eti">Se quel giorno cade nel fine settimana</span>
@@ -736,7 +749,46 @@ main,main.pie{padding:4px 36px 48px;gap:30px 40px;grid-template-columns:repeat(a
 <sc-if value="{{cp.p3}}"><div role="status" class="avv"><strong>! Vuoi sostituire tutto?</strong> {{cp.persi}}</div><button onClick="{{cp.sostituisci}}" class="b2">Sì, sostituisci</button><button onClick="{{cp.torna}}" class="b1">No, torna indietro</button></sc-if>
 </section>
 <sc-if value="{{cp.vecchia}}"><section class="riq2"><h2 class="t2">Copia di prima della 1.2</h2><p class="p14">Prima di cambiare i dati l'app ne ha fatto una copia, com'erano nella versione vecchia. Se qualcosa non ti torna, li ritrovi qui.</p><button onClick="{{cp.vecchia}}" class="b2">Scarica la copia vecchia</button><p class="nota">Con GitHub attivo sta anche in dati-spese, nel file copia-prima-della-1.2.json.</p></section></sc-if>
+<section class="sch"><h2 class="t3">Vuoi un file Excel, da leggere o da correggere?</h2><p class="p14">La copia serve all'app. Per vedere i dati in Excel, o per aggiungerne tanti insieme, usa il modello.</p><button onClick="{{go.carica}}" class="b3 sin">Carica i tuoi dati</button></section>
 <section class="sch"><h2 class="t3">Un numero non ti torna?</h2><p class="p14">Scarica la copia e allegala a una chat con Claude. Descrivi che cosa ti aspettavi e che cosa vedi. Riceverai un file dell'app corretto.</p></section>
+</sc-if>
+<sc-if value="{{is.carica}}">
+<sc-if value="{{ct.p1}}">
+<p class="p14" style="font-size: 16px">Hai già i dati in un foglio, in tante schermate o in un'altra app? Scrivili in un solo file Excel e caricali tutti insieme. <strong>Si aggiungono a quelli che hai: non cancellano niente.</strong></p>
+<sc-if value="{{ct.err}}"><div role="alert" class="forte"><strong>! {{ct.err}}</strong></div></sc-if>
+<section class="riq2"><h2 class="t2">1. Scarica il modello</h2>
+<button onClick="{{ct.vuoto}}" class="b1">Scarica il modello vuoto</button>
+<button onClick="{{ct.pieno}}" class="b2">Scaricalo con i miei dati dentro</button>
+<sc-if value="{{ct.pronto}}"><div role="status" class="avv">✓ File pronto: <strong>{{ct.pronto}}</strong></div></sc-if>
+<p class="nota">Con i tuoi dati dentro vedi che cosa c'è già, correggi e ricarichi. <strong>Quel file non è cifrato:</strong> chi lo apre legge tutto.</p></section>
+<section class="riq2"><h2 class="t2">2. Compilalo</h2>
+<p class="p14">C'è un foglio per ogni cosa. Compila solo quelli che ti servono: le istruzioni sono nel primo, "Leggimi".</p>
+<usa pezzo="righef" lista="{{ct.fogliM}}"></usa>
+<div class="sch"><strong>Fallo compilare a Claude</strong><p class="p14">Copia la richiesta, incollala in una chat con Claude e allega il modello con le tue schermate, i PDF o i fogli. Ti ridà il file compilato. Prima copri nome, codice fiscale e IBAN.</p><button onClick="{{ct.copia}}" class="b2">Copia la richiesta</button></div></section>
+<section class="riq2"><h2 class="t2">3. Carica il file compilato</h2>
+<label class="file">Scegli il file Excel<span style="display: block; font-weight: 400; font-size: 14px; color: var(--mute)">Prima di salvare ti mostro che cosa cambia</span><input type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" onChange="{{ct.file}}"></label>
+<p class="nota">Con questo file non si caricano password, chiave di GitHub, impostazioni degli avvisi e prove di investimento. Per spostare tutto da un dispositivo a un altro usa "Salva una copia" oppure GitHub.</p></section>
+</sc-if>
+<sc-if value="{{ct.p2}}">
+<p class="p14" style="font-size: 16px">Ho letto il file. <strong>Non ho ancora cambiato niente.</strong> Controlla, poi premi il pulsante in fondo.</p>
+<sc-if value="{{ct.conErr}}"><section role="status" class="forte"><strong>! {{ct.errT}}</strong><span>Queste righe restano fuori. Puoi correggere il file e caricarlo di nuovo: quello che c'è già non si ripete.</span><sc-for list="{{ct.errN}}" as="x"><span><strong class="bl">{{x.t}}</strong>{{x.d}}</span></sc-for></section></sc-if>
+<sc-for list="{{ct.avvisi}}" as="t"><div class="avv">{{t}}</div></sc-for>
+<section class="riq2"><h2 class="t2">Che cosa c'è nel file</h2>
+<div class="lis"><sc-for list="{{ct.fogli}}" as="f"><div><button onClick="{{f.apri}}" aria-expanded="{{f.on}}" class="rv"><usa pezzo="qua" d="{{f.ic}}"></usa><span class="f0"><span class="bl s6">{{f.n}}</span><span class="blp">{{f.d}}</span></span><usa pezzo="fr" d="{{f.fr}}" n="18"></usa></button>
+<sc-if value="{{f.dv}}"><div class="vos"><strong>{{f.dvT}}</strong><sc-for list="{{f.dvL}}" as="x"><span class="nota"><strong class="bl">{{x.n}}</strong>{{x.d}}</span></sc-for><usa pezzo="scelte" lista="{{f.dvS}}"></usa></div></sc-if>
+<sc-if value="{{f.du}}"><div class="vos"><strong>{{f.duT}}</strong><sc-for list="{{f.duL}}" as="x"><span class="nota"><strong class="bl">{{x.n}}</strong>{{x.d}}</span></sc-for><usa pezzo="scelte" lista="{{f.duS}}"></usa></div></sc-if>
+<sc-if value="{{f.en}}"><div class="vos"><strong>{{f.enT}}</strong><usa pezzo="scelte" lista="{{f.enS}}"></usa></div></sc-if>
+<sc-if value="{{f.on}}"><div class="vos"><sc-for list="{{f.righe}}" as="x"><div class="rr"><span class="f0"><span class="bl s6">{{x.n}}</span><span class="blp">{{x.d}}</span></span><span class="dx"><strong class="bl nw">{{x.v}}</strong><span class="blp nw">{{x.st}}</span></span></div></sc-for><sc-if value="{{f.altre}}"><span class="mu">{{f.altre}}</span></sc-if><sc-if value="{{f.solo}}"><span class="mu">{{f.solo}}</span></sc-if></div></sc-if></div></sc-for></div></section>
+<sc-if value="{{ct.conSaldi}}"><section class="riq2"><h2 class="t2">Come cambiano i saldi</h2><sc-for list="{{ct.saldi}}" as="x"><div class="rr"><span>{{x.n}}</span><strong class="dx">{{x.v}}</strong></div></sc-for><p class="nota">Se un saldo non è quello della banca, torna indietro e correggi il file.</p></section></sc-if>
+<sc-if value="{{ct.nien}}"><p class="p14">{{ct.nien}}</p></sc-if>
+<sc-if value="{{ct.prima_}}"><div role="status" class="avv">{{ct.prima_}}</div></sc-if><sc-if value="{{ct.ok}}"><button onClick="{{ct.unisci}}" class="b1">{{ct.bott}}</button></sc-if><button onClick="{{ct.lascia}}" class="b2">Lascia stare, non cambiare niente</button>
+</sc-if>
+<sc-if value="{{ct.p3}}">
+<div class="pa ver"><usa pezzo="ico" d="{{ic.ok}}" n="30" s="2.6"></usa><h2 class="t2">{{ct.fine}}</h2></div>
+<sc-if value="{{ct.fuori}}"><div class="avv">{{ct.fuori}}</div></sc-if><sc-if value="{{ct.riv}}"><div class="avv">{{ct.riv}}</div></sc-if>
+<sc-if value="{{ct.avvio}}"><button onClick="{{ct.vaiAvvio}}" class="b1">Continua il primo avvio</button></sc-if><sc-if value="{{ct.home}}"><button onClick="{{ct.home}}" class="b2">Vai a Questo mese</button></sc-if><button onClick="{{ct.altro}}" class="b2">Carica un altro file</button>
+<section class="riq2"><h2 class="t2">Qualcosa non torna?</h2><p class="p14">Finché resti in questa pagina puoi tornare indietro: tolgo quello che ho aggiunto e rimetto quello che ho cambiato.</p><button onClick="{{ct.annulla}}" class="b3 sin">Annulla il caricamento</button></section>
+</sc-if>
 </sc-if>
 <sc-if value="{{is.aggiorna}}">
 <section class="riq2"><div><div class="pic">Su questo dispositivo</div><div style="font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em">Versione {{VERSIONE}}</div></div>
@@ -744,6 +796,7 @@ main,main.pie{padding:4px 36px 48px;gap:30px 40px;grid-template-columns:repeat(a
 <sc-for list="{{ag.passi}}" as="x"><div style="display: flex; gap: 12px"><span style="width: 28px; height: 28px; flex: none; border-radius: 14px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font-size: 14px; font-weight: 700">{{x.k}}</span><div class="f1" style="display: flex; flex-direction: column; gap: 8px"><strong>{{x.t}}</strong><p class="nota">{{x.d}}</p><sc-if value="{{x.link}}"><a href="{{x.link}}" target="_blank" rel="noopener noreferrer" class="b1" style="display: grid; place-items: center; text-decoration: none; text-align: center; padding: 0 12px">Apri la mia copia</a></sc-if></div></div></sc-for>
 </section>
 <section class="riq2"><h2 class="t2">Che cosa cambia nella {{VERSIONE}}</h2><ul class="el"><sc-for list="{{ag.novita}}" as="x"><li>{{x}}</li></sc-for></ul><sc-if value="{{ag.avvisi}}"><div class="avv"><strong>Usi le notifiche sul telefono?</strong> Ricopia il file degli avvisi: {{ag.avvisi}}</div><button onClick="{{ag.vaiAvvisi}}" class="b3 sin">Come si fa</button></sc-if></section>
+<section class="riq2"><h2 class="t2">Se vieni dalla 1.2.1 o da una prima</h2><ul class="el"><sc-for list="{{ag.prima13}}" as="x"><li>{{x}}</li></sc-for></ul></section>
 <sc-if value="{{ag.conAiuti}}"><section class="riq2"><h2 class="t2">Se qualcosa non va</h2>
 <sc-for list="{{ag.aiuti}}" as="e"><div style="font-size: 14px"><strong class="bl">{{e.t}}</strong><span>{{e.r}}</span></div></sc-for></section></sc-if>
 </sc-if>
@@ -928,6 +981,7 @@ main,main.pie{padding:4px 36px 48px;gap:30px 40px;grid-template-columns:repeat(a
 
 <template id="buchi"><sc-if value="{{x.ci}}"><section role="status" class="gia"><strong>{{x.t}}</strong><p class="p14" style="margin: 4px 0 10px">{{x.d}}</p><span class="bot"><button onClick="{{x.add}}" class="b1">{{x.addN}}</button><button onClick="{{x.tot}}" class="b3">Copia i totali</button></span></section></sc-if></template>
 
+<template id="righef"><div class="lis"><sc-for list="{{lista}}" as="x"><div class="rv"><usa pezzo="qua" d="{{x.ic}}"></usa><span class="f0"><span class="bl s6">{{x.n}}</span><span class="blp">{{x.d}}</span></span></div></sc-for></div></template>
 <template id="rigacorpo"><usa pezzo="qua" d="{{x.ic}}"></usa><span class="f0"><span class="bl s6">{{x.n}}</span><span class="blp">{{x.d}}</span></span><sc-if value="{{x.v}}"><span class="dx"><strong class="bl nw" style="color: {{x.c}}">{{x.v}}</strong><sc-if value="{{x.v2}}"><span class="blp nw">{{x.v2}}</span></sc-if></span></sc-if></template>
 
 <!-- FILE DEGLI AVVISI per GitHub (passo 7 della guida) -->
@@ -1069,7 +1123,7 @@ jobs:
 <!-- CODICE -->
 <script>
 'use strict';
-const VERSIONE = '1.3', FORMATO = 2;
+const VERSIONE = '1.3.1', FORMATO = 2;
 
 // MODULO 1: numeri
 // Scrive un numero come euro italiani: 1234.5 diventa "1.234,50"
@@ -1337,15 +1391,19 @@ async function leggiXlsx(b) {
   for (const f of tutti(cartella, 'sheet')) {
     const id = f.getAttribute('r:id') || f.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id'), t = dove.get(id) || '';
     const doc = xml(await leggi(t.startsWith('/') ? t.slice(1) : 'xl/' + t) || '<a/>');
-    fogli.push(tutti(doc, 'row').map((riga) => {
+    const righe = tutti(doc, 'row').map((riga, n) => {
       const celle = [];
       tutti(riga, 'c').forEach((c, i) => {
         const rif = (c.getAttribute('r') || '').replace(/\d+/g, ''), tipo = c.getAttribute('t'), val = tutti(c, 'v')[0];
         const col = rif ? [...rif].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) - 1 : i;
         celle[col] = tipo === 's' ? testi[+val?.textContent] ?? '' : tipo === 'inlineStr' ? tutti(c, 't').map((x) => x.textContent).join('') : !val ? '' : tipo === 'str' || tipo === 'd' || tipo === 'b' ? val.textContent : Number(val.textContent);
       });
-      return Array.from(celle, (x) => x ?? '');
-    }));
+      const l = Array.from(celle, (x) => x ?? '');
+      l.riga = +riga.getAttribute('r') || n + 1; // il numero che la persona vede in Excel
+      return l;
+    });
+    righe.nome = f.getAttribute('name') || '';
+    fogli.push(righe);
   }
   return fogli;
 }
@@ -2443,12 +2501,12 @@ const U0 = () => ({
   sf: null, vs: { on: false, k: '', s: '' }, inv: INV0(), invTab: false, invNome: '', areaOn: '', calM: oggi().slice(0, 7), calG: oggi(),
   nric: { n: '', i: '', d: '', m: 1, k: '', c: '', t: 'spesa', v: false, chi: 'io', ge: 'fissa' }, rcF: null, simX: null, simY: '', rs: null, finId: '', nf: null, rtF: null, vediP: false, tutteR: false, exF: null, nsca: { n: '', d: '', p: '30' }, scheda: 1, ce: null, ncOn: false, av: { n: '', t: 'corrente', s: '' }, ncat: null,
   nr: { t: '', c: 'cibo' }, npr: { ipo: '', c: 'ristoranti', n: 28, ob: '20' }, bp: BP0(), stp: null, passo: 0, git: { u: '', r: 'dati-spese', k: '', s: '' }, gitNo: false, gitPiu: false,
-  calc: {}, voce: {}, av2: {}, scia: [], revOn: false, spOn: false, catOn: '', cosaOn: false, anM: 0, annoP: 0, stV: 'ora', stS: '', anno730: 0, v7: {}, dvK: '', mq: { q: '' }, bioOn: false, usaPw: false, cp: null, cpF: '', canc: false, gq: { q: '' }, gOn: [], gU: 0, imp: null, impC: ''
+  calc: {}, voce: {}, av2: {}, scia: [], revOn: false, spOn: false, catOn: '', cosaOn: false, anM: 0, annoP: 0, stV: 'ora', stS: '', anno730: 0, v7: {}, dvK: '', mq: { q: '' }, bioOn: false, usaPw: false, cp: null, cpF: '', canc: false, gq: { q: '' }, gOn: [], gU: 0, imp: null, impC: '', ct: null, ctF: ''
 });
 let U = U0();
 // Le cinque sezioni in basso e le schermate che stanno dentro ognuna
-const FIGLIE = { stip: 'home', reso: 'home', ricorr: 'home', finanz: 'home', finnuovo: 'finanz', fin: 'finanz', conticat: 'home', analisi: 'movimenti', calendario: 'movimenti', importa: 'movimenti', prove: 'movimenti', investi: 'risparmi', paga: 'tasse', busta: 'tasse', s730: 'tasse', cong: 'tasse', tfr: 'tasse', ferie: 'tasse', lavoro: 'tasse', dove: 'tasse', ridotta: 'tasse', github: 'strumenti', avvio: 'strumenti', imposta: 'strumenti', copia: 'strumenti', aggiorna: 'strumenti', guida: 'strumenti' };
-const TITOLI_SCH = { home: 'Questo mese', movimenti: 'Movimenti', risparmi: 'Risparmi', analisi: 'Movimenti', tasse: 'Stipendio', strumenti: 'Menu', stip: 'Soldi del mese', reso: 'Chiudi il mese', finanz: 'Rate e prestiti', finnuovo: 'Nuova rata o prestito', fin: 'Rata o prestito', s730: 'Rimborso del 730', cong: 'Tasse a fine anno', tfr: 'Liquidazione, cioè TFR', ferie: 'Ferie e permessi', lavoro: 'Il tuo lavoro', dove: 'Dove leggo i numeri', ridotta: 'Soldi a tassa ridotta', github: 'Telefono e PC insieme', importa: 'Carica dalla banca', avvio: 'Primo avvio', investi: 'Prova un investimento', calendario: 'Movimenti', ricorr: 'Spese fisse', conticat: 'Conti e categorie', imposta: 'Impostazioni', prove: 'Spendi meno in…', paga: 'Tutte le buste', busta: 'Busta paga', copia: 'Salva una copia', aggiorna: 'Aggiorna l\'app', guida: 'Guida' };
+const FIGLIE = { stip: 'home', reso: 'home', ricorr: 'home', finanz: 'home', finnuovo: 'finanz', fin: 'finanz', conticat: 'home', analisi: 'movimenti', calendario: 'movimenti', importa: 'movimenti', prove: 'movimenti', investi: 'risparmi', paga: 'tasse', busta: 'tasse', s730: 'tasse', cong: 'tasse', tfr: 'tasse', ferie: 'tasse', lavoro: 'tasse', dove: 'tasse', ridotta: 'tasse', github: 'strumenti', avvio: 'strumenti', imposta: 'strumenti', copia: 'strumenti', carica: 'strumenti', aggiorna: 'strumenti', guida: 'strumenti' };
+const TITOLI_SCH = { home: 'Questo mese', movimenti: 'Movimenti', risparmi: 'Risparmi', analisi: 'Movimenti', tasse: 'Stipendio', strumenti: 'Menu', stip: 'Soldi del mese', reso: 'Chiudi il mese', finanz: 'Rate e prestiti', finnuovo: 'Nuova rata o prestito', fin: 'Rata o prestito', s730: 'Rimborso del 730', cong: 'Tasse a fine anno', tfr: 'Liquidazione, cioè TFR', ferie: 'Ferie e permessi', lavoro: 'Il tuo lavoro', dove: 'Dove leggo i numeri', ridotta: 'Soldi a tassa ridotta', github: 'Telefono e PC insieme', importa: 'Carica dalla banca', avvio: 'Primo avvio', investi: 'Prova un investimento', calendario: 'Movimenti', ricorr: 'Spese fisse', conticat: 'Conti e categorie', imposta: 'Impostazioni', prove: 'Spendi meno in…', paga: 'Tutte le buste', busta: 'Busta paga', copia: 'Salva una copia', carica: 'Carica i tuoi dati', aggiorna: 'Aggiorna l\'app', guida: 'Guida' };
 const FASCIA = ['home', 'movimenti', 'analisi', 'calendario', 'risparmi', 'tasse', 'strumenti', 'stip', 'reso', 's730', 'cong', 'tfr', 'ferie', 'finanz', 'ricorr', 'ridotta'], CON_PIU = ['home', 'movimenti', 'analisi', 'calendario', 'risparmi', 'tasse', 'strumenti', 'stip'];
 const TIPI = [['corrente', 'Conto corrente'], ['carta', 'Carta'], ['app', 'App di pagamento'], ['contanti', 'Contanti']];
 const NOTIPO = Object.fromEntries([...TIPI, ['credito', 'Carta di credito']]);
@@ -2554,7 +2612,7 @@ function vista() {
     nav: nav.map(([id, n, k]) => { const on = id === radice; return { $id: id, n, d: IC[k], go: vai(id), cur: on ? 'page' : 'false', c: on ? 'var(--blu)' : 'var(--mute)', w: on ? 750 : 550, sw: on ? 2.3 : 1.8 }; }), menuPc: pc ? menuPc(scr, radice, nav, fun) : [],
     trio: [['movimenti', 'Elenco'], ['analisi', 'Andamento'], ...(fun.calendario ? [['calendario', 'Calendario']] : [])].map(([k, n]) => segno(n, scr === k, () => set({ screen: k, foglio: '', aperto: '', toast: '', scia: U.scia }))), trioN: fun.calendario ? 3 : 2,
     gh, tot: eu(tot), speso: eu(quot), nRiv: riv.length, fun, stipF: eu(stip), menu,
-    ...DF, ...CA, ...AV, ...PO, ...RS, ...PG, ...vistaMese(X), ...vistaDenaro(X), ...vistaFinanz(X), ...vistaSalvadanai(X), ...SA, ...vistaMovimenti(X), ...vistaNuovo(X), ...vistaRimborsi(X), ...vistaAnalisi(X), ...vistaRicorrenze(X), ...vistaConti(X), ...vistaImpostazioni(X), ...vistaProve(X), ...vistaGit(X), ...vistaCopia(X), ...vistaAggiorna(), ...vistaGuida(X), ...vistaImporta(X),
+    ...DF, ...CA, ...AV, ...PO, ...RS, ...PG, ...vistaMese(X), ...vistaDenaro(X), ...vistaFinanz(X), ...vistaSalvadanai(X), ...SA, ...vistaMovimenti(X), ...vistaNuovo(X), ...vistaRimborsi(X), ...vistaAnalisi(X), ...vistaRicorrenze(X), ...vistaConti(X), ...vistaImpostazioni(X), ...vistaProve(X), ...vistaGit(X), ...vistaCopia(X), ...vistaAggiorna(), ...vistaGuida(X), ...vistaImporta(X), ...vistaCarica(X),
     inv: scr === 'investi' ? vistaInvesti() : {},
     apriNuovo: () => apriNuovo(), chiudi, sh: Object.fromEntries(['mese', 'saldo', 'nuovo', 'rimborso', 'condivisa', 'conflitto', 'ricor', 'simile', 'rata', 'rateexcel'].map((k) => [k, U.foglio === k])),
     cambiaTema: () => { memoria.scrivi('tema', scuro ? 'chiaro' : 'scuro'); set({ scuro: !scuro }); }, temaNome: scuro ? 'Passa al tema chiaro' : 'Passa al tema scuro', scuro, blocca: () => blocca()
@@ -2568,7 +2626,7 @@ function funzioni(fun, gh, scuro) {
     ['Movimenti', [['Aggiungi una spesa o un\'entrata', 'Anche spostamenti tra i tuoi conti', 'piu', () => apriNuovo(), 'nuovo movimento giroconto ricarica'], ['Carica dalla banca', 'File Excel o CSV', 'carica', () => vaiDa('importa', { imp: null })(), 'importa excel csv estratto conto'], ['Elenco e ricerca', 'Tutti i movimenti', 'mov', vaiDa('movimenti'), 'cerca categoria rimborso dividi'], ['Andamento', 'Mese per mese e per categoria', 'graf', vaiDa('analisi'), 'analisi grafico bisogni desideri consigli'], ...(fun.calendario ? [['Calendario', 'Spese giorno per giorno', 'mese', vaiDa('calendario'), 'giorni']] : []), ['Parole riconosciute', 'Quale parola va in quale categoria', 'etic', vaiDa('conticat', { scheda: 3, ce: null }), 'regole categoria automatica'], ...(fun.prove ? [['Spendi meno in…', 'Una sfida di qualche settimana', 'prova', vaiDa('prove'), 'prove esperimenti']] : [])]],
     ['Risparmi', [['Salvadanai', 'Quanto hai messo da parte', 'risp', vaiDa('risparmi'), 'obiettivo emergenza imprevisti vacanze'], ...(fun.investimenti ? [['Prova un investimento', 'Quanto diventano i tuoi soldi', 'graf', vaiDa('investi'), 'simulatore etf pac fondo']] : [])]],
     ...(fun.paga ? [['Stipendio', [['Stipendio', 'Presente e previsione', 'stip', vaiDa('tasse'), 'grafico netto previsto tasse'], ['Nuova busta paga', 'Una domanda sola', 'piu', () => apriBusta(), 'cedolino aggiungi'], ['Tutte le buste', 'Apri, correggi, elimina', 'file', vaiDa('paga'), 'cedolini elenco'], ['Rimborso del 730', 'Spese mediche, casa, fondo pensione', 'file', vaiDa('s730'), 'dichiarazione detrazioni rimborso'], ['Tasse a fine anno', 'Il conguaglio di IRPEF', 'data', vaiDa('cong'), 'conguaglio irpef'], ['Liquidazione, cioè TFR', 'Quanto hai maturato', 'risp', vaiDa('tfr'), 'tfr liquidazione'], ['Ferie e permessi', 'Quelli che ti restano', 'svago', vaiDa('ferie'), 'rol ore giorni'], ['Soldi a tassa ridotta', '1, 5 e 15%', 'etic', vaiDa('ridotta'), 'detassazione imposta sostitutiva premio agevolata'], ['Il tuo lavoro', 'Azienda, NoiPA, pensione, colf…', 'azienda', vaiDa('lavoro'), 'contratto situazione mensilità familiari'], ['Dove leggo i numeri', 'Il cedolino spiegato', 'cerca', vaiDa('dove'), 'aiuto cedolino noipa']]]] : []),
-    ['App', [['Telefono e PC insieme', gh.stato + (G ? '' : ': i dati sono solo qui'), 'sync', vaiDa('github'), 'github sincronizzazione collegamento'], ['Salva una copia', 'Scarica o ricarica tutti i dati', 'scarica', vaiDa('copia'), 'backup copia dei dati'], ['Password e impronta', 'Come si apre l\'app', 'lucch', () => { vaiDa('imposta')(); mostra('#password-sblocco'); }, 'sblocco sicurezza volto'], ...(memoria.leggi('cassa') ? [['Blocca l\'app adesso', 'Richiede password o impronta', 'lucch', () => blocca(), 'blocco esci']] : []), ['Impostazioni', 'Avvisi, sezioni da mostrare, notifiche', 'ingr', vaiDa('imposta'), 'notifiche opzioni'], [scuro ? 'Tema chiaro' : 'Tema scuro', 'Cambia i colori', 'tema', () => { memoria.scrivi('tema', scuro ? 'chiaro' : 'scuro'); set({ scuro: !scuro }); }, 'notte colori'], ['Primo avvio', 'Conti, mese e limiti da capo', 'ok', vaiDa('avvio', { stp: null }), 'inizio configurazione'], ['Guida', 'Come si usa e che cosa vuol dire ogni numero', 'libro', vaiDa('guida'), 'aiuto glossario'], ['Aggiorna l\'app', 'Versione ' + VERSIONE, 'rip', vaiDa('aggiorna'), 'versione novità']]]
+    ['App', [['Telefono e PC insieme', gh.stato + (G ? '' : ': i dati sono solo qui'), 'sync', vaiDa('github'), 'github sincronizzazione collegamento'], ['Carica i tuoi dati', 'Conti, movimenti, buste, rate: tutto da un file Excel', 'carica', vaiDa('carica'), 'importa modello excel struttura unisci esporta foglio'], ['Salva una copia', 'Scarica o ricarica tutti i dati', 'scarica', vaiDa('copia'), 'backup copia dei dati'], ['Password e impronta', 'Come si apre l\'app', 'lucch', () => { vaiDa('imposta')(); mostra('#password-sblocco'); }, 'sblocco sicurezza volto'], ...(memoria.leggi('cassa') ? [['Blocca l\'app adesso', 'Richiede password o impronta', 'lucch', () => blocca(), 'blocco esci']] : []), ['Impostazioni', 'Avvisi, sezioni da mostrare, notifiche', 'ingr', vaiDa('imposta'), 'notifiche opzioni'], [scuro ? 'Tema chiaro' : 'Tema scuro', 'Cambia i colori', 'tema', () => { memoria.scrivi('tema', scuro ? 'chiaro' : 'scuro'); set({ scuro: !scuro }); }, 'notte colori'], ['Primo avvio', 'Conti, mese e limiti da capo', 'ok', vaiDa('avvio', { stp: null }), 'inizio configurazione'], ['Guida', 'Come si usa e che cosa vuol dire ogni numero', 'libro', vaiDa('guida'), 'aiuto glossario'], ['Aggiorna l\'app', 'Versione ' + VERSIONE, 'rip', vaiDa('aggiorna'), 'versione novità']]]
   ];
 }
 const semplice = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -2580,7 +2638,7 @@ function vistaMenu(X, gh) {
 }
 // PC: tutte le sezioni a sinistra, sempre visibili
 function menuPc(scr, radice, nav, fun) {
-  const F = { home: [['stip', 'Soldi del mese'], ['conticat', 'Conti', 1], ['conticat', 'Categorie e limiti', 2], ['ricorr', 'Spese fisse e date'], ['finanz', 'Rate e prestiti'], ['reso', 'Chiudi il mese']], movimenti: [['analisi', 'Andamento'], ...(fun.calendario ? [['calendario', 'Calendario']] : []), ['importa', 'Carica dalla banca']], risparmi: fun.investimenti ? [['investi', 'Prova un investimento']] : [], tasse: [['busta', 'Nuova busta'], ['paga', 'Tutte le buste'], ['s730', 'Rimborso del 730'], ['cong', 'Tasse a fine anno'], ['lavoro', 'Il tuo lavoro']], strumenti: [['github', 'Telefono e PC insieme'], ['copia', 'Salva una copia'], ['imposta', 'Impostazioni'], ['guida', 'Guida']] };
+  const F = { home: [['stip', 'Soldi del mese'], ['conticat', 'Conti', 1], ['conticat', 'Categorie e limiti', 2], ['ricorr', 'Spese fisse e date'], ['finanz', 'Rate e prestiti'], ['reso', 'Chiudi il mese']], movimenti: [['analisi', 'Andamento'], ...(fun.calendario ? [['calendario', 'Calendario']] : []), ['importa', 'Carica dalla banca']], risparmi: fun.investimenti ? [['investi', 'Prova un investimento']] : [], tasse: [['busta', 'Nuova busta'], ['paga', 'Tutte le buste'], ['s730', 'Rimborso del 730'], ['cong', 'Tasse a fine anno'], ['lavoro', 'Il tuo lavoro']], strumenti: [['github', 'Telefono e PC insieme'], ['carica', 'Carica i tuoi dati'], ['copia', 'Salva una copia'], ['imposta', 'Impostazioni'], ['guida', 'Guida']] };
   const st = (on, f) => ({ cl: f ? 'figlia' : '', cur: on ? 'page' : 'false', bg: on ? 'var(--ink)' : 'transparent', fg: on ? 'var(--bg)' : 'var(--ink)', w: on || !f ? 700 : 500 });
   return nav.flatMap(([id, n, k]) => [{ $id: id, n, d: IC[k], conI: true, go: vai(id), ...st(scr === id, false) }, ...(F[id] || []).map(([s, t, sch]) => ({ $id: id + s + (sch || ''), n: t, conI: false, go: s === 'busta' ? () => apriBusta() : s === 'importa' ? () => set({ screen: 'importa', imp: null, foglio: '', toast: '' }) : sch ? () => set({ screen: s, scheda: sch, ce: null, foglio: '', toast: '' }) : vai(s), ...st(scr === s && (!sch || U.scheda === sch), true) }))]);
 }
@@ -3168,8 +3226,9 @@ function vistaAggiorna() {
     ['Il numero non cambia', 'Aspetta altri 10 minuti. Poi chiudi l\'app del tutto e riaprila con internet acceso.'],
     ['Si apre l\'app GitHub', 'Tieni premuto il pulsante del punto 1 e apri il link nel browser.']
   ] : web ? [['Il numero non cambia', 'Chiudi l\'app del tutto e riaprila con internet acceso.']] : [];
-  const novita = ['Tutto in vista: cinque sezioni in basso, sempre con il loro nome, e sotto ogni numero grande i tasti di tutte le sue funzioni. In Menu c\'è l\'elenco completo, con la ricerca.', 'Grafica nuova: scritte più grandi, un colore e un\'icona per ogni categoria, la riga arancione che dice dove dovresti essere oggi.', 'Nomi più chiari: "Potenza di spesa" ora è "Soldi del mese", "Quota" è "Limite", "Ricorrenze" è "Spese fisse", "Tasse" è "Stipendio". Se cerchi un nome vecchio in Menu, lo trovi.', 'Busta paga in una domanda: ti propongo i numeri e tu rispondi "Sì, sono questi". Se qualcosa è diverso tocchi solo quello.', 'Otto tipi di lavoro: privato, NoiPA, altri enti, edile, agenzia, colf, collaborazioni, pensione. Ognuno ha le sue regole.', 'Stipendio: "Presente" ti dice perché un mese è diverso dagli altri, "Previsione" ti dice i prossimi tre mesi e di quanto posso sbagliare. Ora conta le feste di domenica e i giorni di ogni mese.', 'Soldi a tassa ridotta (1, 5 e 15%) in un conto a parte: non falsano più tasse a fine anno e 730.', '730 rifatto: una voce per ogni spesa, anno per anno. Il rimborso entra nella previsione solo se arriva in busta.', 'Quando segni una spesa scegli da dove prendi i soldi: dal mese o da un salvadanaio. Se usi un salvadanaio, il mese non cambia.', 'A fine mese una sola domanda su tutto quello che è avanzato. Se dei soldi non hanno un posto, te lo dico prima.', 'Salvadanaio "Imprevisti" già pronto, e un avviso se il mese non si regge.', 'Tolto l\'F24. Quelli che avevi salvato restano nei dati.', 'Corretto: la busta nuova proponeva la data di oggi, e la previsione usciva sbagliata.'];
-  return { ag: { novita, avvisi: G ? 'serve solo se arrivi dalla 1.1 o da una versione prima.' : '', vaiAvvisi: () => set({ screen: 'github', passo: 4, toast: '' }), nota: web ? 'Password, dati e collegamento a GitHub restano al loro posto.' : 'Usi l\'app da un file: per aggiornarla si cambia il file.', passi: passi.map(([t, d, link], n) => ({ k: n + 1, t, d, link: link || '' })), aiuti: aiuti.map(([t, r]) => ({ t, r })), conAiuti: aiuti.length > 0 } };
+  const novita = ['Carica i tuoi dati: scarichi un modello Excel dall\'app, lo compili (o lo fai compilare a Claude) e carichi tutto insieme. Conti, salvadanai, categorie, movimenti, spese fisse, rate, date, lavoro, buste paga, spese del 730, parole. Lo trovi in Menu.', 'I dati si aggiungono a quelli che hai. Prima di salvare vedi che cosa è nuovo, che cosa c\'è già, che cosa è diverso e le righe sbagliate, con il loro numero. Dopo puoi annullare.', 'Impronta o volto rifatto per Windows e iPhone: tre passi, e una prova vera prima di accenderlo. Se non funziona, ti dice perché e che cosa puoi fare.', 'Se il dispositivo ti riconosce ma non sa proteggere la chiave dei dati, puoi scegliere la protezione semplice. È meno forte: la scelta è tua.', 'Il formato dei dati non cambia. Dopo l\'aggiornamento trovi tutto come prima.'];
+  const prima13 = ['Tutto in vista: cinque sezioni in basso, sempre con il loro nome, e sotto ogni numero grande i tasti di tutte le sue funzioni. In Menu c\'è l\'elenco completo, con la ricerca.', 'Grafica nuova: scritte più grandi, un colore e un\'icona per ogni categoria, la riga arancione che dice dove dovresti essere oggi.', 'Nomi più chiari: "Potenza di spesa" ora è "Soldi del mese", "Quota" è "Limite", "Ricorrenze" è "Spese fisse", "Tasse" è "Stipendio". Se cerchi un nome vecchio in Menu, lo trovi.', 'Busta paga in una domanda: ti propongo i numeri e tu rispondi "Sì, sono questi". Se qualcosa è diverso tocchi solo quello.', 'Otto tipi di lavoro: privato, NoiPA, altri enti, edile, agenzia, colf, collaborazioni, pensione. Ognuno ha le sue regole.', 'Stipendio: "Presente" ti dice perché un mese è diverso dagli altri, "Previsione" ti dice i prossimi tre mesi e di quanto posso sbagliare. Ora conta le feste di domenica e i giorni di ogni mese.', 'Soldi a tassa ridotta (1, 5 e 15%) in un conto a parte: non falsano più tasse a fine anno e 730.', '730 rifatto: una voce per ogni spesa, anno per anno. Il rimborso entra nella previsione solo se arriva in busta.', 'Quando segni una spesa scegli da dove prendi i soldi: dal mese o da un salvadanaio. Se usi un salvadanaio, il mese non cambia.', 'A fine mese una sola domanda su tutto quello che è avanzato. Se dei soldi non hanno un posto, te lo dico prima.', 'Salvadanaio "Imprevisti" già pronto, e un avviso se il mese non si regge.', 'Tolto l\'F24. Quelli che avevi salvato restano nei dati.', 'Corretto: la busta nuova proponeva la data di oggi, e la previsione usciva sbagliata.'];
+  return { ag: { novita, prima13, avvisi: G ? 'serve solo se arrivi dalla 1.1 o da una versione prima.' : '', vaiAvvisi: () => set({ screen: 'github', passo: 4, toast: '' }), nota: web ? 'Password, dati e collegamento a GitHub restano al loro posto.' : 'Usi l\'app da un file: per aggiornarla si cambia il file.', passi: passi.map(([t, d, link], n) => ({ k: n + 1, t, d, link: link || '' })), aiuti: aiuti.map(([t, r]) => ({ t, r })), conAiuti: aiuti.length > 0 } };
 }
 
 const USO = [
@@ -3189,7 +3248,8 @@ const USO = [
   ['Se non trovi qualcosa', ['Apri Menu: c\'è l\'elenco di tutte le funzioni.', 'Scrivi una parola in "Che cosa cerchi?". Vanno bene anche i nomi della versione vecchia.']],
   ['Una volta al mese', ['Guarda Movimenti, "Andamento", e tocca un mese per vedere che cosa è cambiato.', 'Correggi i limiti in "Soldi del mese".', 'Salva una copia dei dati e conservala sul PC.']],
   ['Quando esce una versione nuova', ['Apri Menu, poi "Aggiorna l\'app".', 'Segui i punti: password, dati e collegamento restano al loro posto.', 'Aggiorna tutti i dispositivi.']],
-  ['Se vuoi entrare con l\'impronta', ['Apri Menu, poi "Password e impronta".', 'Accendi "Impronta o volto", scrivi una volta la password e segui il dispositivo.', 'Vale solo su quel dispositivo. La password funziona sempre.', 'Funziona con l\'indirizzo web dell\'app, non aprendo un file.']],
+  ['Se vuoi entrare con l\'impronta', ['Apri Menu, poi "Password e impronta".', 'Accendi "Impronta o volto". Sono tre passi: scrivi la password, registra l\'impronta o il volto, fai una prova.', 'Quando chiede dove salvare la passkey: su iPhone scegli Password, l\'app di Apple. Su Windows scegli Windows Hello o Google Password Manager.', 'Se la prova non riesce, scegli: la protezione semplice, meno forte, oppure solo la password.', 'Vale solo su quel dispositivo. La password funziona sempre.', 'Funziona con l\'indirizzo web dell\'app, non aprendo un file.']],
+  ['Quando hai già tanti dati', ['Apri Menu, poi "Carica i tuoi dati", e scarica il modello Excel.', 'Compila solo i fogli che ti servono. Oppure tocca "Copia la richiesta", incollala in una chat con Claude e allega il modello con le tue schermate.', 'Scegli il file compilato. L\'app ti mostra che cosa cambia: non ha ancora salvato niente.', 'Se una cosa c\'è già ma è diversa, scegli se tenere la tua o quella del file. Le righe sbagliate restano fuori, con il loro numero.', 'Tocca "Unisci ai miei dati". Se qualcosa non torna, tocca "Annulla il caricamento" prima di uscire dalla pagina.']],
   ['Quando cambi telefono', ['Apri l\'indirizzo dell\'app sul telefono nuovo, oppure copia lì il file.', 'Crea la password e collega GitHub con una chiave nuova: i dati arrivano da soli.', 'Se la usavi, riaccendi "Impronta o volto": vale per un dispositivo alla volta.', 'Su GitHub elimina la chiave del telefono vecchio.', 'Senza GitHub: apri "Salva una copia" e ricarica l\'ultima copia.']],
   ['Se dimentichi la password', ['All\'apertura tocca "Ho dimenticato la password".', 'L\'app cancella i dati da questo dispositivo: nessuno può leggerli senza password.', 'Crea una password nuova e ricollega GitHub con una chiave nuova. I dati tornano.', 'Perdi solo le modifiche non ancora sincronizzate.']]
 ];
@@ -3203,7 +3263,7 @@ function vistaGuida(X) {
     ['Risparmi', [['Salvadanaio', 'Soldi messi da parte per un obiettivo. Quando è attivo, toglie la sua parte dai soldi del mese. Quando è fermo, no.'], ['Quanto al mese', 'Quanto mettere da parte ogni mese per arrivare in tempo.', '(obiettivo − messi da parte) ÷ mesi che mancano.', v0 ? v0.nome + ': (' + E(v0.obiettivo) + ' − ' + E(a0) + ') ÷ ' + mesiDa(me.dal, v0.scadenza) + ' = ' + E(quotaPerMese(v0.obiettivo, a0, mesiDa(me.dal, v0.scadenza))) + ' €' : ''], ['Imprevisti', 'Un salvadanaio per dentista, gomme, caldaia. L\'app te lo propone con un obiettivo pari a un mese di spese.'], ['Emergenza', 'Soldi per quando perdi il lavoro o ti ammali. Di solito coprono da 3 a 6 mesi di spese necessarie.']]],
     ['Stipendio', [['Mese normale', 'Lo stipendio più tipico dei tuoi mesi: metà sono più alti, metà più bassi. Serve a capire perché un mese è diverso.'], ['Lordo', 'Tutto quello che guadagni nel mese, prima di contributi e tasse.'], ['Contributi', 'La parte che va alla pensione. Si toglie prima delle tasse.'], ['Imponibile IRPEF', 'La parte dello stipendio su cui si pagano le tasse.', 'lordo − contributi − soldi a tassa ridotta.'], ['IRPEF', 'Le tasse sullo stipendio. Sul cedolino conta quella netta, dopo le detrazioni.'], ['Regione e Comune', 'Le addizionali. Si pagano l\'anno dopo, a rate: fino a novembre, da gennaio o da marzo.'], ['Tasse a fine anno', 'Il conguaglio: confronta l\'IRPEF già trattenuta con quella dovuta davvero.', 'IRPEF trattenuta − IRPEF dovuta. Con il + è a tuo favore.'], ['Soldi a tassa ridotta', 'Premi, aumenti del contratto, notti e festivi: pagano l\'1, il 5 o il 15% e non entrano nell\'imponibile, nelle tasse a fine anno e nel 730.'], ['Festa di domenica', 'Se una festa cade di domenica, molti contratti privati pagano un giorno in più.', 'lordo ÷ 26, per ogni festa.'], ['Giorni del mese', 'Lo sconto sulle tasse si calcola sui giorni: a febbraio è più basso, nei mesi di 31 giorni più alto.'], ['Previsione', 'Ripete l\'ultima busta senza le voci di un mese solo, e aggiunge giorni, feste, addizionali, tasse a fine anno e 730. Per sapere di quanto può sbagliare, l\'app rifà il conto sui tuoi mesi passati.'], ['Bonus in busta', 'Soldi in più per redditi bassi: "Trattamento integrativo" fino a 28.000 €, somma aggiuntiva fino a 20.000 €. Se il reddito cambia, a fine anno si correggono.'], ['Ulteriore detrazione', 'Uno sconto sulle tasse per redditi tra 20.000 e 40.000 €. È già dentro l\'IRPEF netta.'], ['Detrazione', 'Uno sconto sulle tasse. 100 € di detrazione valgono 100 € in meno di IRPEF.'], ['Deduzione', 'Uno sconto sul reddito. Il risparmio dipende dalla tua aliquota.', 'deduzione × aliquota.'], ['730', 'La dichiarazione dei redditi. Fa tornare una parte delle spese, al massimo quanto le tasse pagate nell\'anno.'], ['TFR', 'La liquidazione: ogni mese matura una parte che prendi quando lasci il lavoro.', 'lordo ÷ 13,5 − 0,5% del lordo.'], ['Mensilità', '13 con la tredicesima di dicembre, 14 se c\'è anche la quattordicesima di luglio.']]],
     ['Investimenti', [['Rendimento netto', 'Quanto resta all\'anno, in media, dopo costi e tasse.'], ['TER', 'Il costo annuo di un fondo o di un ETF. Si toglie dal valore, senza un addebito visibile.'], ['Fondo ad accumulazione', 'Un fondo che reinveste i dividendi da solo. La tassa si paga solo alla vendita.'], ['Imposta di bollo', 'La tassa annua sugli investimenti: di solito 0,20% del valore.'], ['Inflazione', 'L\'aumento dei prezzi. Con la stessa cifra, tra dieci anni compri meno cose.']]],
-    ['App e sicurezza', [['Password dell\'app', 'Apre i dati su questo dispositivo. Non sta scritta da nessuna parte: se la dimentichi, nessuno può recuperarla.'], ['Impronta o volto', 'Il dispositivo ti riconosce e apre la chiave che protegge i dati. L\'app non vede l\'impronta né il volto.'], ['Salvato, In attesa, Solo qui', 'La scritta in alto a destra. "Salvato": i dati sono anche su GitHub. "In attesa": partono appena possibile. "Solo qui": sono solo su questo dispositivo.'], ['Chiave di GitHub', 'Permette all\'app di leggere e scrivere solo la tua cartella dei dati. Sul dispositivo è cifrata con la password.'], ['Sincronizzazione', 'Telefono e PC leggono e scrivono lo stesso file, quindi vedono gli stessi dati.'], ['Versioni diverse', 'Hai cambiato lo stesso movimento da due dispositivi. L\'app ti chiede quale tenere.'], ['Notifica', 'Un avviso che GitHub manda al telefono la sera. Funziona solo con i dati già sincronizzati.']]]
+    ['App e sicurezza', [['Password dell\'app', 'Apre i dati su questo dispositivo. Non sta scritta da nessuna parte: se la dimentichi, nessuno può recuperarla.'], ['Impronta o volto', 'Il dispositivo ti riconosce e apre la chiave che protegge i dati. L\'app non vede l\'impronta né il volto.'], ['Protezione forte e semplice', 'Forte: la chiave dei dati si apre solo con un segreto che il dispositivo dà quando ti riconosce. Semplice: la chiave resta nel browser e l\'app la usa dopo averti riconosciuto. Chi ha il dispositivo già sbloccato e sa programmare può aggirare quella semplice.'], ['Passkey', 'Una chiave che il dispositivo crea e custodisce al posto di una password. Qui serve solo ad aprire l\'app con impronta, volto o PIN.'], ['Modello Excel', 'Il file da compilare per caricare tanti dati insieme. Si scarica da "Carica i tuoi dati". Non è cifrato: quando hai finito, cancellalo.'], ['Unire i dati', 'Aggiungere quello che manca senza ripetere quello che c\'è. Un movimento è già presente se ha stessa data, stesso importo, stesso conto e stesso nome. Se cambia solo il nome, l\'app te lo chiede.'], ['Salvato, In attesa, Solo qui', 'La scritta in alto a destra. "Salvato": i dati sono anche su GitHub. "In attesa": partono appena possibile. "Solo qui": sono solo su questo dispositivo.'], ['Chiave di GitHub', 'Permette all\'app di leggere e scrivere solo la tua cartella dei dati. Sul dispositivo è cifrata con la password.'], ['Sincronizzazione', 'Telefono e PC leggono e scrivono lo stesso file, quindi vedono gli stessi dati.'], ['Versioni diverse', 'Hai cambiato lo stesso movimento da due dispositivi. L\'app ti chiede quale tenere.'], ['Notifica', 'Un avviso che GitHub manda al telefono la sera. Funziona solo con i dati già sincronizzati.']]]
   ];
   const q = U.gq.q.trim().toLowerCase();
   const gruppi_ = T.map(([t, l]) => ({ t, voci: l.filter((x) => !q || (x[0] + ' ' + x[1]).toLowerCase().includes(q)).map(([n, s, c, e]) => { const on = q ? true : U.gOn.includes(n); return { $id: n, n, s, c, e, on, f: on ? '−' : '+', apri: () => set({ gOn: U.gOn.includes(n) ? U.gOn.filter((y) => y !== n) : [...U.gOn, n] }) }; }) })).filter((g) => g.voci.length);
@@ -3771,12 +3831,13 @@ function conTotali(lista) {
 const Z0 = { mediche: 0, rimb: 0, casa: 0, casaP: 50, mutuo: 0, affitto: '', scuola: 0, pens: 0, altre: 0, detrazioni: 0, deduzioni: 0, altriOn: false, altri: 0, altriT: 0 };
 const annoVecchio730 = () => { const b = busteOrdinate().find((x) => x.tipo === 'Mensile'); return b ? annoB(b) : +oggi().slice(0, 4); };
 function dati730(anno) { const i = D.impostazioni, t = i.d730; return { ...Z0, ...(t ? t[anno] : anno === annoVecchio730() ? i.dati730 : null) }; }
-function scrivi730(anno, o, ui) {
+function con730(anno, o) { // le impostazioni con le spese di quell'anno
   const i = D.impostazioni, t = { ...(i.d730 || { [annoVecchio730()]: i.dati730 }) }, z = { ...dati730(anno), ...o }; t[anno] = z;
   // la versione 1.2.1 legge ancora le vecchie sei caselle
   const u = t[Math.max(...Object.keys(t).map(Number))], v = { ...Z0, ...u };
-  imposta({ d730: t, dati730: { mediche: v.mediche, rimb: v.rimb, altriOn: v.altriOn, altri: v.altri, altriT: v.altriT, altre: v.altre + v.scuola + Math.min(v.mutuo, 400000), detrazioni: v.detrazioni + Math.round(v.casa * v.casaP / 1000), deduzioni: v.deduzioni + v.pens } }, ui);
+  return { d730: t, dati730: { mediche: v.mediche, rimb: v.rimb, altriOn: v.altriOn, altri: v.altri, altriT: v.altriT, altre: v.altre + v.scuola + Math.min(v.mutuo, 400000), detrazioni: v.detrazioni + Math.round(v.casa * v.casaP / 1000), deduzioni: v.deduzioni + v.pens } };
 }
+const scrivi730 = (anno, o, ui) => imposta(con730(anno, o), ui);
 const euro730 = (z) => { const e = (c) => (c || 0) / 100; return { mediche: e(z.mediche), rimb: e(z.rimb), casa: e(z.casa), casaP: z.casaP || 50, mutuo: e(z.mutuo), affitto: z.affitto, scuola: e(z.scuola), pens: e(z.pens), altre: e(z.altre), detr: e(z.detrazioni), ded: e(z.deduzioni), altri: z.altriOn ? e(z.altri) : 0, altriT: e(z.altriT) }; };
 
 const inEuro = (b) => { const e = (c) => (c || 0) / 100; return { m: b.mese, impo: e(b.imponibile), irpef: e(b.irpef), lordo: e(b.lordo), contr: e(b.contributi), addiz: e(b.addizionali), netto: e(b.netto), vari: e(b.vari), esenti: e(b.esenti), rid: e(b.rid), ridT: e(b.ridT), meno: e(b.meno), cong: e(b.cong), bonusM: e(b.bonusM) }; };
@@ -3877,7 +3938,9 @@ function modificaBusta(b) {
 }
 // I numeri del modulo. Quelli scritti a mano restano; gli altri li calcolo dalla proposta e da quello che c'è di diverso
 function calcolaBusta(b, p) {
-  const L = lavoroDi(D.impostazioni.paga.chi), noi = D.impostazioni.paga.chi === 'noipa', e = (k) => cent(b.v[k] ?? '') / 100, q = (k) => (b.co.includes(k) ? Math.abs(cent(b.x[k] ?? '')) / 100 : 0), man = (k) => !!b.mano[k] || !p, norm = p ? p.norm : e('lordo') || e('fisse');
+  const L = lavoroDi(D.impostazioni.paga.chi), noi = D.impostazioni.paga.chi === 'noipa', e = (k) => cent(b.v[k] ?? '') / 100, q = (k) => (b.co.includes(k) ? Math.abs(cent(b.x[k] ?? '')) / 100 : 0), man = (k) => !!b.mano[k] || !p, 
+    // senza una proposta il lordo di un mese normale si ricava dal totale: tolgo le voci in più, e feste e assenze valgono un ventiseiesimo l'una
+    norm = p ? p.norm : Math.max(0, (e('lordo') ? e('lordo') - q('stra') - q('pre') - q('arr') - q('rid') : e('fisse')) / Math.max(0.1, 1 + (q('fest') - q('ass')) / 26));
   const giorno_ = norm / 26, festeN = b.co.includes('fest') ? q('fest') : p && !b.id ? p.feste.length : 0, festeE = r2(giorno_ * festeN), meno = r2(giorno_ * q('ass')), rid = q('rid'), solo = r2(q('stra') + q('pre') + q('arr') + festeE), c = p ? p.c : 0;
   const atteso = p ? r2(p.lordo - p.ex + solo + rid - meno) : 0;
   const acc = noi ? (man('acc') ? e('acc') : r2(q('stra') + q('pre') + rid)) : 0, fisse = noi ? (man('fisse') ? e('fisse') : r2(atteso - acc)) : 0, lordo = noi ? r2(fisse + acc) : man('lordo') ? e('lordo') : atteso;
@@ -3887,18 +3950,23 @@ function calcolaBusta(b, p) {
   return { lordo, fisse, acc, contr, impo, irpef, addiz, netto, rid, impRid, ridT, solo, meno, menoG: q('ass'), festeN, festeE, s7, ese, bon, altre, resta: r2(r2(lordo - contr - irpef - ridT - addiz + bon + s7 + ese) - netto), giusto, norm, cambio: p ? r2(lordo - atteso) : 0, cong: p && !b.mano.irpef ? p.cong : 0, cr };
 }
 function salvaBusta(b, p) {
-  const x = calcolaBusta(b, p), L = lavoroDi(D.impostazioni.paga.chi), C = (n) => Math.round(n * 100), no = (toast) => set({ toast, prima: null });
+  const x = calcolaBusta(b, p), no = (toast) => set({ toast, prima: null });
   if (!/^\d{4}-\d{2}$/.test(b.m || '')) return no('Scegli il mese della busta');
   if (!x.netto && !x.impo) return no('Scrivi almeno il netto e il lordo');
   if (!x.lordo && !x.impo) return no('Scrivi il lordo');
   if (x.contr > x.lordo && x.lordo) return no('I contributi non possono superare il lordo');
   if (x.irpef > Math.max(x.impo, x.lordo)) return no('L\'IRPEF non può superare il lordo');
-  const v = vivi(D.bustePaga).find((y) => y.id === b.id) || vivi(D.bustePaga).find((y) => y.mese === b.m && y.tipo === b.t), pg = D.impostazioni.paga, da = !pg.tutto && pg.dal > b.m.slice(0, 5) + '01-01' ? pg.dal : b.m.slice(0, 5) + '01-01', conT = b.tI.trim() !== '' && cent(b.tI) > 0;
+  const nuova = bustaDa(b, p, x);
+  const lista = conTotali(metti('bustePaga', nuova)), pagaN = { ...D.impostazioni.paga, scelto: true };
+  cambia({ bustePaga: lista, impostazioni: { ...D.impostazioni, paga: pagaN } }, { bp: { ...b, id: nuova.id, f: 'fatto' }, toast: '' });
+}
+// La busta da salvare, dai numeri del modulo
+function bustaDa(b, p, x) {
+  const C = (n) => Math.round(n * 100), v = vivi(D.bustePaga).find((y) => y.id === b.id) || vivi(D.bustePaga).find((y) => y.mese === b.m && y.tipo === b.t), pg = D.impostazioni.paga, da = !pg.tutto && pg.dal > b.m.slice(0, 5) + '01-01' ? pg.dal : b.m.slice(0, 5) + '01-01', conT = b.tI.trim() !== '' && cent(b.tI) > 0;
   const solo = b.sempre || !p ? x.solo : r2(x.solo + Math.max(0, x.cambio)), meno = b.sempre || !p ? x.meno : r2(x.meno + Math.max(0, -x.cambio));
   const nuova = { ...(v || {}), id: v ? v.id : 'l-' + b.m + '-' + chiaveTesto(b.t), mese: b.m, tipo: b.t, accredito: dataValida(b.acc) ? b.acc : accreditoPer(b.m), lordo: C(x.lordo), contributi: C(x.contr), imponibile: C(x.impo), irpef: C(x.irpef), addizionali: C(x.addiz), netto: C(x.netto), vari: C(solo), meno: C(meno), menoG: x.menoG || 0, feste: x.festeN || 0, festeC: C(x.festeE), arr: b.co.includes('arr') ? Math.abs(cent(b.x.arr)) : 0, pre: b.co.includes('pre') ? Math.abs(cent(b.x.pre)) : 0, rid: C(x.rid), ridA: x.rid ? b.al : 0, ridT: C(x.ridT), s7: C(x.s7), esenti: C(x.s7 + x.ese), bonusM: C(x.bon), cong: C(x.cong), fisse: C(x.fisse), accessorie: C(x.acc), movimento: b.mov || (v ? v.movimento : ''), giorni: Math.max(1, Math.min(365, giorni(da, aggiungi(avanza(b.m + '-01', 1), -1)) + 1 - (pg.tutto ? 0 : pg.nonPag || 0))), ferie: v ? v.ferie : 0, permessi: v ? v.permessi : 0, tfr: v ? v.tfr : 0, premio: v ? v.premio : 0, imponibileAnno: 0, irpefAnno: 0, bonus: 0, cat: !conT };
   if (conT) Object.assign(nuova, { imponibileAnno: cent(b.tI), irpefAnno: cent(b.tR), bonus: cent(b.tB) || C(x.bon) });
-  const lista = conTotali(metti('bustePaga', nuova)), pagaN = { ...D.impostazioni.paga, scelto: true };
-  cambia({ bustePaga: lista, impostazioni: { ...D.impostazioni, paga: pagaN } }, { bp: { ...b, id: nuova.id, f: 'fatto' }, toast: '' });
+  return nuova;
 }
 
 // ---------- viste ----------
@@ -4205,68 +4273,738 @@ function vistaDaFare(X, { avvisi, avB, avBr, vicine, rs, sett7, settGiorno, limS
 }
 
 // MODULO 24: sblocco con impronta o volto
-// Il dispositivo riconosce la persona e consegna un segreto (estensione PRF delle passkey). Quel segreto apre una seconda copia
-// della chiave che cifra i dati. Senza riconoscimento la copia non si apre. La password continua a funzionare sempre.
-const BIO = { ci: null, perche: 'Controllo in corso…' };
+// Protezione forte: il dispositivo riconosce la persona e consegna un segreto (estensione PRF delle passkey). Quel segreto apre una
+// seconda copia della chiave che cifra i dati. Senza riconoscimento la copia non si apre.
+// Protezione semplice, solo se la persona la sceglie: per i dispositivi che riconoscono ma non consegnano il segreto. La seconda copia si apre
+// con una chiave che resta nel browser e non si può copiare via codice; l'app la usa solo dopo il riconoscimento.
+// La password continua a funzionare sempre.
+const BIO = { ci: null, perche: 'Controllo in corso…', chiave: null, id: null, sale: null, prf: '', prf2: '', cod: '', no: 0 };
 async function controllaBio() {
-  const no = (t) => { BIO.ci = false; BIO.perche = t; ridisegna(); };
+  const no = (t, forse) => { BIO.ci = false; BIO.forse = !!forse; BIO.perche = t; ridisegna(); };
   if (!sulWeb() || !puoCifrare()) return no('Serve l\'indirizzo web dell\'app: da un file non funziona.');
   if (!window.PublicKeyCredential || !navigator.credentials) return no('Questo browser non lo permette. Aggiornalo e riprova.');
-  try {
-    if (!await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) return no('Prima imposta impronta, volto o PIN nelle impostazioni del dispositivo.');
-    const c = PublicKeyCredential.getClientCapabilities ? await PublicKeyCredential.getClientCapabilities() : {};
-    if (c['extension:prf'] === false) return no('Questo browser non lo permette. Aggiornalo e riprova.');
-  } catch { /* se non risponde, provo lo stesso */ }
+  // non guardo che cosa dichiara il browser sulla protezione forte: spesso è sbagliato. Lo scopro con una prova vera
+  let c = true;
+  try { c = await Promise.race([PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(), new Promise((k) => setTimeout(() => k(true), 3000))]); } catch { /* se non risponde, provo lo stesso */ }
+  if (!c) return no(/Windows/.test(navigator.userAgent) ? 'Prima accendi Windows Hello: Impostazioni di Windows, Account, Opzioni di accesso. Bastano il PIN, l\'impronta o il volto.' : 'Prima imposta impronta, volto o PIN nelle impostazioni del dispositivo.', true);
   BIO.ci = true; BIO.perche = ''; ridisegna();
+}
+// Una riga da mandare a chi aiuta: niente di personale
+function codiceBio() {
+  const u = navigator.userAgent, t = (e) => (e.exec(u) || [])[1], v = t(/Edg\w*\/(\d+)/), br = v ? 'Edge ' + v : t(/CriOS\/(\d+)/) ? 'Chrome ' + t(/CriOS\/(\d+)/) : t(/Chrome\/(\d+)/) ? 'Chrome ' + t(/Chrome\/(\d+)/) : t(/Firefox\/(\d+)/) ? 'Firefox ' + t(/Firefox\/(\d+)/) : t(/Version\/([\d.]+)/) ? 'Safari ' + t(/Version\/([\d.]+)/) : 'browser';
+  const os = suIphone() ? 'iPhone ' + (t(/OS (\d+_\d+)/) || '').replace('_', '.') : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'altro';
+  return [BIO.cod || 'nessun errore', 'registrazione ' + (BIO.prf || '–'), 'prova ' + (BIO.prf2 || '–'), br, os + (daIcona() ? ', da icona' : ''), 'app ' + VERSIONE].join(' · ');
+}
+const consiglioBio = () => (/Windows/.test(navigator.userAgent) ? 'Su Windows la protezione forte vuole Windows 11 aggiornato e Chrome o Edge 147 o più nuovo. Quando chiede dove salvare la passkey, scegli Windows Hello o Google Password Manager: con quello di Microsoft la prova non riesce.' : suIphone() ? 'Su iPhone la protezione forte vuole iOS 18.4 o più nuovo. Quando chiede dove salvare la passkey, scegli Password di Apple: con altre app può non riuscire.' : 'Aggiorna il sistema e il browser. Quando chiede dove salvare la passkey, scegli il gestore di password del telefono.');
+// La chiave della protezione semplice: sta nel browser, non si può leggere né copiare via codice
+function cassettoBio(fai) {
+  return new Promise((ok, no) => {
+    const r = indexedDB.open('spese-sblocco', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('chiavi');
+    r.onerror = () => no(r.error);
+    r.onsuccess = () => { const t = r.result.transaction('chiavi', 'readwrite'), q = fai(t.objectStore('chiavi')); t.oncomplete = () => { r.result.close(); ok(q.result); }; t.onerror = () => { r.result.close(); no(t.error); }; };
+  });
 }
 const bioAttivo = () => !!memoria.leggi('impronta') && BIO.ci !== false;
 async function chiaveBio(segreto, sale) { // dal segreto del dispositivo alla chiave che apre la copia
   const m = await crypto.subtle.importKey('raw', segreto, 'HKDF', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: sale, info: utf8('app-spese sblocco') }, m, { name: 'AES-GCM', length: 256 }, false, ['wrapKey', 'unwrapKey']);
 }
-async function segretoBio(id, sale) {
-  const c = await navigator.credentials.get({ publicKey: { challenge: caso(32), allowCredentials: [{ type: 'public-key', id }], userVerification: 'required', timeout: 60000, extensions: { prf: { eval: { first: sale } } } } });
-  const r = c && c.getClientExtensionResults().prf;
+// Chiede il riconoscimento. forte = chiede anche il segreto
+async function riconosci(id, sale, forte = true) {
+  const c = await navigator.credentials.get({ publicKey: { challenge: caso(32), allowCredentials: [{ type: 'public-key', id, transports: ['internal'] }], userVerification: 'required', timeout: 120000, ...(forte ? { extensions: { prf: { eval: { first: sale } } } } : {}) } });
+  if (!c) throw new Error('vuoto');
+  if (!forte) return null;
+  const r = c.getClientExtensionResults().prf;
   return r && r.results && r.results.first ? new Uint8Array(r.results.first) : null;
 }
 const annullato = (e) => e && (e.name === 'NotAllowedError' || e.name === 'AbortError');
-async function accendiBio() {
+const lasciaBio = (o = {}) => { BIO.chiave = null; BIO.id = null; BIO.no = 0; set({ bioOn: false, bioF: 1, pw: '', pwErr: '', pwAttesa: false, ...o }); };
+// Tre passi, ognuno parte da un tocco: alcuni browser rifiutano il riconoscimento se tra il tocco e la richiesta passa tempo
+async function passoPassword() {
   if (U.pwAttesa) return;
   if (!U.pw) return set({ pwErr: 'Scrivi la password dell\'app.' });
   set({ pwAttesa: true, pwErr: '' });
-  let chiave;
-  try { chiave = await apriCassaforte(U.pw.trim(), true); } catch { return set({ pwAttesa: false, pwErr: 'Password sbagliata. Controlla maiuscole e spazi.' }); }
-  try {
-    const sale = caso(32), nome = 'Le mie spese, ' + dispositivo();
-    const c = await navigator.credentials.create({ publicKey: { rp: { name: 'Le mie spese' }, user: { id: caso(16), name: nome, displayName: nome }, challenge: caso(32), pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'required', requireResidentKey: true, userVerification: 'required' }, timeout: 60000, extensions: { prf: { eval: { first: sale } } } } });
-    const r = c.getClientExtensionResults().prf, id = new Uint8Array(c.rawId);
-    // alcuni dispositivi consegnano il segreto subito, altri solo al primo sblocco
-    const segreto = r && r.results && r.results.first ? new Uint8Array(r.results.first) : r && r.enabled === false ? null : await segretoBio(id, sale);
-    if (!segreto) return set({ pwAttesa: false, pwErr: 'Questo dispositivo riconosce te, ma non sa proteggere la chiave dei dati. Aggiorna il sistema, oppure continua con la password.' });
-    const iv = caso(12), busta = new Uint8Array(await crypto.subtle.wrapKey('raw', chiave, await chiaveBio(segreto, sale), { name: 'AES-GCM', iv }));
-    if (!memoria.scrivi('impronta', JSON.stringify({ v: 1, id: b64(id), sale: b64(sale), iv: b64(iv), chiave: b64(busta) }))) throw new Error('memoria');
-    set({ pwAttesa: false, bioOn: false, pw: '', toast: 'Acceso su questo dispositivo', prima: null });
-  } catch (e) { set({ pwAttesa: false, pwErr: annullato(e) ? 'Riconoscimento annullato. Riprova quando vuoi.' : 'Non ci riesco su questo dispositivo. Continua con la password.' }); }
+  try { BIO.chiave = await apriCassaforte(U.pw.trim(), true); } catch { return set({ pwAttesa: false, pwErr: 'Password sbagliata. Controlla maiuscole e spazi.' }); }
+  BIO.prf = BIO.prf2 = BIO.cod = ''; BIO.no = 0;
+  set({ pwAttesa: false, pw: '', bioF: 2 });
 }
-function spegniBio(toast) { memoria.togli('impronta'); set({ bioOn: false, pw: '', pwErr: '', toast, prima: null }); }
+async function passoRegistra() {
+  if (U.pwAttesa) return;
+  if (!BIO.chiave) return set({ bioF: 1 });
+  const sale = caso(32), nome = 'Le mie spese, ' + dispositivo();
+  // lo stesso numero a ogni tentativo: così una seconda registrazione prende il posto della prima
+  let chi = memoria.leggi('passkey'); if (!chi) { chi = b64(caso(16)); memoria.scrivi('passkey', chi); }
+  const attesa = navigator.credentials.create({ publicKey: { rp: { name: 'Le mie spese' }, user: { id: daB64(chi), name: nome, displayName: nome }, challenge: caso(32), pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }], authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'required', requireResidentKey: true, userVerification: 'required' }, hints: ['client-device'], timeout: 120000, extensions: { prf: { eval: { first: sale } } } } });
+  set({ pwAttesa: true, pwErr: '' });
+  try {
+    const c = await attesa, r = c.getClientExtensionResults().prf;
+    BIO.id = new Uint8Array(c.rawId); BIO.sale = sale; BIO.cod = ''; BIO.prf = !r ? 'senza risposta' : r.results && r.results.first ? 'sì' : r.enabled ? 'sì, dopo' : 'no';
+    set({ pwAttesa: false, bioF: 3 });
+  } catch (e) { BIO.cod = e.name || 'errore'; set({ pwAttesa: false, pwErr: annullato(e) ? 'Registrazione annullata o scaduta. Riprova.' : 'Il dispositivo non ha registrato la passkey.' }); }
+}
+async function chiudiBio(chiusura, semplice) { // salva la seconda copia della chiave dei dati
+  const iv = caso(12), busta = new Uint8Array(await crypto.subtle.wrapKey('raw', BIO.chiave, chiusura, { name: 'AES-GCM', iv }));
+  if (!memoria.scrivi('impronta', JSON.stringify({ v: 1, id: b64(BIO.id), sale: b64(BIO.sale), iv: b64(iv), chiave: b64(busta), ...(semplice ? { semplice: true } : {}) }))) throw new Error('memoria');
+  lasciaBio({ toast: 'Acceso su questo dispositivo', prima: null });
+}
+async function passoProva() { // la prova vera: se qui funziona, funziona anche alla prossima apertura
+  if (U.pwAttesa) return;
+  const attesa = riconosci(BIO.id, BIO.sale); set({ pwAttesa: true, pwErr: '' });
+  try {
+    const segreto = await attesa;
+    BIO.prf2 = segreto ? 'sì' : 'no'; BIO.cod = '';
+    if (!segreto) return set({ pwAttesa: false, bioF: 4 });
+    await chiudiBio(await chiaveBio(segreto, BIO.sale));
+  } catch (e) { BIO.cod = e.name || 'errore'; BIO.prf2 = 'errore'; BIO.no++; set({ pwAttesa: false, pwErr: annullato(e) ? 'Il dispositivo non ha completato la prova. Riprova.' : 'La prova non è riuscita.', ...(BIO.no > 1 || !annullato(e) ? { bioF: 4, pwErr: '' } : {}) }); }
+}
+async function passoSemplice() {
+  if (U.pwAttesa) return;
+  const attesa = riconosci(BIO.id, BIO.sale, false); set({ pwAttesa: true, pwErr: '' });
+  try {
+    await attesa;
+    const k = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['wrapKey', 'unwrapKey']);
+    await cassettoBio((c) => c.put(k, 'sblocco'));
+    await chiudiBio(k, true);
+  } catch (e) { BIO.cod = e.name || 'errore'; set({ pwAttesa: false, pwErr: annullato(e) ? 'Il dispositivo non ti ha riconosciuto. Riprova.' : 'Non ci riesco su questo dispositivo. Continua con la password.' }); }
+}
+function spegniBio(toast) { memoria.togli('impronta'); if (window.indexedDB) cassettoBio((c) => c.delete('sblocco')).catch(() => {}); lasciaBio({ toast, prima: null }); }
 async function entraBio() {
   if (U.pwAttesa) return;
+  const p = JSON.parse(memoria.leggi('impronta')), sale = daB64(p.sale), attesa = riconosci(daB64(p.id), sale, !p.semplice); let segreto = null;
   set({ pwAttesa: true, pwErr: '' });
-  const p = JSON.parse(memoria.leggi('impronta')), sale = daB64(p.sale); let segreto = null;
-  try { segreto = await segretoBio(daB64(p.id), sale); } catch (e) { return set({ pwAttesa: false, pwErr: annullato(e) ? 'Riconoscimento annullato. Riprova, oppure usa la password.' : 'Il riconoscimento non risponde. Usa la password.', usaPw: !annullato(e) }); }
+  try { segreto = await attesa; } catch (e) {
+    BIO.no++; BIO.cod = e.name || 'errore';
+    return set({ pwAttesa: false, pwErr: BIO.no > 1 ? 'Il riconoscimento non riesce. Entra con la password, poi in "Password e impronta" spegnilo e riaccendilo. Codice: ' + codiceBio() : annullato(e) ? 'Riconoscimento annullato. Riprova, oppure usa la password.' : 'Il riconoscimento non risponde. Usa la password.', usaPw: !annullato(e) });
+  }
   try {
-    if (!segreto) throw new Error('segreto');
-    CHIAVE = await crypto.subtle.unwrapKey('raw', daB64(p.chiave), await chiaveBio(segreto, sale), { name: 'AES-GCM', iv: daB64(p.iv) }, 'AES-GCM', false, ['encrypt', 'decrypt']);
-  } catch { memoria.togli('impronta'); return set({ pwAttesa: false, usaPw: true, pwErr: 'Questo sblocco non vale più. Entra con la password e riaccendilo in Impostazioni.' }); }
+    const k = p.semplice ? await cassettoBio((c) => c.get('sblocco')) : segreto && await chiaveBio(segreto, sale);
+    if (!k) throw new Error('segreto');
+    CHIAVE = await crypto.subtle.unwrapKey('raw', daB64(p.chiave), k, { name: 'AES-GCM', iv: daB64(p.iv) }, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  } catch { memoria.togli('impronta'); return set({ pwAttesa: false, usaPw: true, pwErr: 'Questo sblocco non vale più. Entra con la password e riaccendilo in "Password e impronta".' }); }
+  BIO.no = 0;
   await carica();
 }
 // Riquadro nelle Impostazioni
 function vistaBio() {
-  const on = !!memoria.leggi('impronta'), puo = BIO.ci;
+  const x = memoria.leggi('impronta'), on = !!x, puo = BIO.ci, F = U.bioF || 1, semplice = on && !!JSON.parse(x).semplice, att = U.pwAttesa ? 'Attendi…' : '';
   return {
-    leva: puo || on ? [inter('Impronta o volto', on ? 'Attivo solo su questo dispositivo' : 'Entri con la password', on, () => (on ? spegniBio('Spento: ora serve la password') : set({ bioOn: !U.bioOn, pw: '', pwErr: '', pwCambio: false })))] : [], no: !puo && !on ? BIO.perche : '', chiedi: U.bioOn && !on, err: U.bioOn ? U.pwErr : '',
-    campi: [base({ l: 'Password dell\'app', v: U.pw, t: 'password', ac: 'current-password', set: (e) => set({ pw: e.target.value, pwErr: '' }) })], bottone: U.pwAttesa ? 'Attendi…' : 'Accendi impronta o volto', accendi: accendiBio, lascia: () => set({ bioOn: false, pw: '', pwErr: '' })
+    leva: puo || on || (BIO.forse && U.bioForse) ? [inter('Impronta o volto', on ? 'Attivo solo su questo dispositivo' + (semplice ? ', protezione semplice' : '') : 'Entri con la password', on, () => (on ? spegniBio('Spento: ora serve la password') : U.bioOn ? lasciaBio() : set({ bioOn: true, bioF: 1, pw: '', pwErr: '', pwCambio: false })))] : [],
+    no: !puo && !on && !U.bioForse ? BIO.perche : '', forse: BIO.forse && !on && !U.bioForse ? () => set({ bioForse: true, bioOn: true, bioF: 1, pw: '', pwErr: '' }) : null, chiedi: U.bioOn && !on, err: U.bioOn ? U.pwErr : '', cod: U.bioOn && BIO.cod ? codiceBio() : '',
+    f1: F === 1, f2: F === 2, f3: F === 3, f4: F === 4, f4t: BIO.prf2 === 'errore' ? 'La prova della protezione forte non riesce' : 'Il dispositivo ti riconosce, ma non sa proteggere la chiave dei dati', passo: F < 4 ? 'Passo ' + F + ' di 3' : '', consiglio: F === 4 ? consiglioBio() : '', codice: F === 4 ? codiceBio() : '', copia: () => copiaTesto(codiceBio(), 'Codice copiato'),
+    campi: [base({ l: 'Password dell\'app', v: U.pw, t: 'password', ac: 'current-password', set: (e) => set({ pw: e.target.value, pwErr: '' }) })], b1: att || 'Continua', b2: att || 'Registra impronta o volto', b3: att || 'Prova adesso', b4: att || 'Usa la protezione semplice', accendi: passoPassword, registra: passoRegistra, prova: passoProva, usaSemplice: passoSemplice, lascia: () => lasciaBio()
   };
+}
+
+// MODULO 25: il modello Excel con tutto quello che si può caricare
+// Ogni foglio ha: k codice, n nome del foglio, ic icona, d che cosa ci va, col colonne.
+// Ogni colonna: chiave, titolo, tipo, serve (1 = obbligatoria), spiegazione, esempio, scelte.
+// Tipi: t testo, e euro, d data, m mese, n numero, s sì o no, l scelta da un elenco
+const SCELTE = {
+  conto: () => [...TIPI, ['credito', 'Carta di credito']],
+  gruppo: () => [['bisogni', 'Necessario'], ['desideri', 'Piacere']],
+  mov: () => [['spesa', 'Spesa'], ['entrata', 'Entrata'], ['giroconto', 'Spostamento'], ['rimborso', 'Rimborso']],
+  ent: () => [['stip', 'Stipendio'], ...Object.entries(VOCI_S), ['sec', 'Seconda entrata'], ['reg', 'Regalo'], ['una', 'Una volta sola']],
+  verso: () => [['spesa', 'Uscita'], ['entrata', 'Entrata']],
+  freq: () => Object.entries(FREQ).map(([k, n]) => [+k, grande(n)]),
+  chi: () => [['io', 'Pago io'], ['banca', 'Paga la banca da sola']],
+  genere: () => [['fissa', 'Spesa fissa'], ['abb', 'Abbonamento'], ['assic', 'Assicurazione'], ['tassa', 'Tassa']],
+  forma: () => FORME.map((f) => [f[1], f[2]]),
+  fine: () => [['pago', 'Pago'], ['restituisco', 'Restituisco']],
+  dove: () => [['altro', 'In un altro conto'], ['conto', 'Su un conto dell\'app']],
+  lavoro: () => Object.entries(LAVORI).map(([k, x]) => [k, x.n]),
+  sett: () => [['prima', 'Arriva il venerdì prima'], ['dopo', 'Arriva il lunedì dopo'], ['no', 'Non cambia']],
+  mese: () => [['stipendio', 'Dallo stipendio'], ['calendario', 'Dal giorno 1']],
+  busta: () => BUSTE_TIPI.map((x) => [x, x]),
+  unita: () => [['g', 'Giorni'], ['o', 'Ore']],
+  affitto: () => [['libero', 'Contratto libero, 4+4'], ['conc', 'Contratto concordato, 3+2'], ['giovani', 'Ho 20-30 anni, reddito basso']]
+};
+const MODELLO = [
+  { k: 'conti', n: 'Conti', ic: 'conti', d: 'Banche, carte, contanti e quanto c\'è dentro', col: [
+    ['nome', 'Nome', 't', 1, 'Come lo chiami tu. Usa lo stesso nome negli altri fogli', 'Banca'],
+    ['tipo', 'Tipo', 'l', 0, 'Che conto è', 'corrente', 'conto'],
+    ['saldo', 'Saldo', 'e', 1, 'Quanto c\'è. Con il meno se sei in rosso', 1250],
+    ['data', 'Saldo del giorno', 'd', 0, 'Vuota = è il saldo di adesso. Con una data = è il saldo all\'inizio di quel giorno, e i movimenti da lì in poi lo cambiano', ''],
+    ['seguito', 'Nel totale', 's', 0, 'Sì se conta nel totale dei tuoi conti. Vuota = sì', true]] },
+  { k: 'salv', n: 'Salvadanai', ic: 'risp', d: 'I tuoi obiettivi e quanto hai già messo da parte', col: [
+    ['nome', 'Nome', 't', 1, 'Per che cosa metti da parte', 'Vacanze'],
+    ['obiettivo', 'Obiettivo', 'e', 1, 'Quanto vuoi raggiungere', 1200],
+    ['gia', 'Già messi da parte', 'e', 0, 'Quanto c\'è dentro adesso', 300],
+    ['scadenza', 'Entro il', 'd', 1, 'Quando ti servono', '+200'],
+    ['mensile', 'Quanto al mese', 'e', 0, 'Vuota = lo calcola l\'app', ''],
+    ['dove', 'Dove stanno i soldi', 'l', 0, 'Su un conto che segui nell\'app, oppure altrove. Vuota = in un altro conto', 'altro', 'dove'],
+    ['acceso', 'Acceso', 's', 0, 'No = resta scritto ma non pesa sul mese. Vuota = sì', true]] },
+  { k: 'cat', n: 'Categorie', ic: 'etic', d: 'Le categorie delle spese e quanto vuoi spendere al massimo', col: [
+    ['nome', 'Nome', 't', 1, 'Usa lo stesso nome negli altri fogli', 'Animali'],
+    ['limite', 'Limite al mese', 'e', 0, 'Quanto vuoi spendere al massimo', 60],
+    ['gruppo', 'Necessario o piacere', 'l', 0, 'Vuota = piacere', 'bisogni', 'gruppo'],
+    ['ogni', 'Spesa di ogni giorno', 's', 0, 'Sì per spesa, bar, benzina. No per affitto e bollette. Vuota = sì', true],
+    ['essenziale', 'Essenziale', 's', 0, 'Sì = quello che avanza resta qui per i mesi più cari. Vuota = no', false],
+    ['cosa', 'Che cosa ci va', 't', 0, 'Una nota per te', 'Crocchette, veterinario'],
+    ['attiva', 'In uso', 's', 0, 'Vuota = sì', true]] },
+  { k: 'mov', n: 'Movimenti', ic: 'mov', d: 'Spese, entrate, spostamenti e rimborsi', col: [
+    ['data', 'Data', 'd', 1, 'Oggi o prima. Le spese future vanno in Spese fisse', '-3'],
+    ['tipo', 'Tipo', 'l', 0, 'Vuota = spesa se l\'importo ha il meno, entrata se non ce l\'ha', 'spesa', 'mov'],
+    ['importo', 'Importo', 'e', 1, 'Solo il numero', 45.2],
+    ['nome', 'Descrizione', 't', 0, 'Il negozio o il motivo. Per un rimborso, il nome della spesa rimborsata', 'Supermercato'],
+    ['cat', 'Categoria', 't', 0, 'Solo per le spese. Vuota = la propone l\'app', 'Cibo'],
+    ['conto', 'Conto', 't', 0, 'Da dove escono o dove entrano i soldi. Vuota = il tuo unico conto', 'Banca'],
+    ['verso', 'Verso', 't', 0, 'Solo per uno spostamento: il conto o il salvadanaio dove vanno i soldi', ''],
+    ['ent', 'Che entrata è', 'l', 0, 'Solo per le entrate', '', 'ent'],
+    ['mese', 'Stipendio di', 'm', 0, 'Solo per lo stipendio: il mese lavorato. Vuota = lo ricava l\'app', ''],
+    ['dentro', 'Dentro lo stipendio c\'è anche', 't', 0, 'Per esempio: Rimborso 730 400,00; Arretrati 80,00', ''],
+    ['parte', 'La tua parte', 'e', 0, 'Se la spesa è divisa con altri', ''],
+    ['salv', 'Pagata con', 't', 0, 'Il salvadanaio da cui prendi i soldi. Vuota = i soldi del mese', ''],
+    ['una', 'Una volta sola', 's', 0, 'Sì per una spesa grossa e rara. Vuota = no', ''],
+    ['dich', 'Va nel 730', 's', 0, 'Solo per una seconda entrata', ''],
+    ['nota', 'Nota', 't', 0, 'Quello che vuoi', '']] },
+  { k: 'fisse', n: 'Spese fisse', ic: 'casa', d: 'Affitto, bollette, abbonamenti e tutto quello che si ripete', col: [
+    ['nome', 'Nome', 't', 1, 'Meglio il nome che scrive la banca', 'Affitto'],
+    ['importo', 'Importo', 'e', 1, 'Ogni volta, non al mese', 450],
+    ['ogni', 'Ogni quanto', 'l', 0, 'Vuota = ogni mese', 1, 'freq'],
+    ['prossima', 'Prossima data', 'd', 1, 'Quando la paghi la prossima volta', '+5'],
+    ['tipo', 'Uscita o entrata', 'l', 0, 'Vuota = uscita', 'spesa', 'verso'],
+    ['varia', 'Importo che cambia', 's', 0, 'Sì per luce e gas. Vuota = no', false],
+    ['conto', 'Conto', 't', 0, 'Vuota = il tuo unico conto', 'Banca'],
+    ['cat', 'Categoria', 't', 0, 'Vuota = la propone l\'app', 'Casa'],
+    ['genere', 'Che cosa è', 'l', 0, 'Vuota = spesa fissa', 'fissa', 'genere'],
+    ['chi', 'Chi paga', 'l', 0, 'Vuota = paghi tu a mano', 'io', 'chi'],
+    ['fine', 'Finisce il', 'd', 0, 'Solo se ha una fine', '']] },
+  { k: 'rate', n: 'Rate e prestiti', ic: 'rata', d: 'Auto, mutuo, telefono, prestiti', col: [
+    ['nome', 'Nome', 't', 1, 'Come lo chiami tu', 'Auto'],
+    ['forma', 'Che cosa è', 'l', 0, 'Vuota = prestito personale', 'classico', 'forma'],
+    ['importo', 'Rata', 'e', 0, 'Quanto paghi ogni mese. Serve se non usi il foglio Rate una per una', 200],
+    ['prima', 'Prima rata il', 'd', 0, 'Anche se è passata. Per una carta revolving: la prossima rata', '-150'],
+    ['quante', 'Quante rate', 'n', 0, 'In tutto, comprese quelle pagate', 48],
+    ['pagate', 'Rate già pagate', 'n', 0, 'Vuota = quelle con la data passata', 5],
+    ['anticipo', 'Anticipo', 'e', 0, 'Quanto hai dato all\'inizio', ''],
+    ['finale', 'Rata finale', 'e', 0, 'La cifra alta dopo l\'ultima rata, se c\'è', ''],
+    ['fine', 'Alla fine', 'l', 0, 'Paghi la rata finale o restituisci. Vuota = pago', '', 'fine'],
+    ['salv', 'Salvadanaio per la rata finale', 't', 0, 'Se lo hai già. Vuota = lo crea l\'app', ''],
+    ['gia', 'Già da parte per la rata finale', 'e', 0, 'Solo se il salvadanaio lo crea l\'app', ''],
+    ['varia', 'Rata che cambia', 's', 0, 'Sì per un mutuo variabile. Vuota = no', false],
+    ['debito', 'Debito di oggi', 'e', 0, 'Solo per una carta revolving', ''],
+    ['conto', 'Conto', 't', 0, 'Vuota = il tuo unico conto', 'Banca'],
+    ['cat', 'Categoria', 't', 0, 'Vuota = la sceglie l\'app', 'Auto e trasporti']] },
+  { k: 'piano', n: 'Rate una per una', ic: 'data', d: 'Solo se le rate hanno date o importi diversi', col: [
+    ['nome', 'Rata o prestito', 't', 1, 'Lo stesso nome del foglio Rate e prestiti', 'Auto'],
+    ['data', 'Data', 'd', 1, 'Quando scade', '+20'],
+    ['importo', 'Importo', 'e', 1, 'Quanto paghi quel mese', 200],
+    ['pagata', 'Pagata', 's', 0, 'Vuota = sì se la data è passata', false],
+    ['finale', 'È la rata finale', 's', 0, 'Sì solo per la cifra alta alla fine', false]] },
+  { k: 'date', n: 'Date da ricordare', ic: 'data', d: 'Bollo, revisione, fine di un\'offerta', col: [
+    ['nome', 'Nome', 't', 1, 'Che cosa ricordare', 'Bollo auto'],
+    ['data', 'Data', 'd', 1, 'Quando', '+60'],
+    ['preavviso', 'Avvisami, giorni prima', 'n', 0, 'Vuota = 30', 30]] },
+  { k: 'lavoro', n: 'Lavoro e mese', ic: 'azienda', d: 'Che lavoro fai e quando parte il tuo mese. Una riga sola', una: true, col: [
+    ['chi', 'Il tuo lavoro', 'l', 0, 'Cambia i calcoli della busta paga', 'priv', 'lavoro'],
+    ['mens', 'Mensilità', 'n', 0, '12, 13 o 14', 13],
+    ['dal', 'Assunto dal', 'd', 0, 'Solo se hai iniziato quest\'anno', ''],
+    ['al', 'Fino al', 'd', 0, 'Solo se il contratto finisce quest\'anno', ''],
+    ['fam', 'Detrazione per familiari', 'e', 0, 'La cifra di un anno, se ce l\'hai', ''],
+    ['feste', 'Feste di domenica pagate', 's', 0, 'Vuota = come di solito per il tuo lavoro', ''],
+    ['aumento', 'Lordo dopo un aumento', 'e', 0, 'Se sai già quanto prenderai', ''],
+    ['aumentoM', 'Aumento da', 'm', 0, 'Il primo mese con il lordo nuovo', ''],
+    ['tfr0', 'TFR prima della prima busta', 'e', 0, 'Quanto avevi già maturato', ''],
+    ['ore', 'Ore di una giornata', 'n', 0, 'Vuota = 8', 8],
+    ['entrate', 'Entrate di un mese normale', 'e', 0, 'Serve per proporti i limiti', 1500],
+    ['parte', 'Quando parte il mese', 'l', 0, 'Vuota = resta com\'è', 'stipendio', 'mese'],
+    ['giorno', 'Giorno dello stipendio', 'n', 0, 'Da 1 a 31', 27],
+    ['sett', 'Se cade nel fine settimana', 'l', 0, 'Vuota = resta com\'è', 'prima', 'sett']] },
+  { k: 'buste', n: 'Buste paga', ic: 'file', d: 'Una riga per ogni cedolino, dal più vecchio', col: [
+    ['mese', 'Mese', 'm', 1, 'Il mese del cedolino', '-1m'],
+    ['tipo', 'Tipo', 'l', 0, 'Vuota = mensile', 'Mensile', 'busta'],
+    ['acc', 'Arrivata il', 'd', 0, 'Vuota = la data di sempre', ''],
+    ['netto', 'Netto', 'e', 1, 'Quello che arriva sul conto', 1500],
+    ['lordo', 'Lordo', 'e', 1, 'Totale competenze. Con NoiPA: fisse più accessorie', 2000],
+    ['contr', 'Contributi', 'e', 0, 'INPS a tuo carico', 183.8],
+    ['irpef', 'IRPEF', 'e', 0, 'IRPEF netta, dopo le detrazioni', 260],
+    ['addiz', 'Regione e Comune', 'e', 0, 'Le addizionali di quel mese', 40],
+    ['impo', 'Imponibile fiscale', 'e', 0, 'Vuota = lordo meno contributi', ''],
+    ['acces', 'Competenze accessorie', 'e', 0, 'Solo NoiPA: la parte del lordo che non è fissa', ''],
+    ['stra', 'Straordinari e turni', 'e', 0, 'Già dentro il lordo: dice che valgono solo quel mese', ''],
+    ['pre', 'Premio', 'e', 0, 'Già dentro il lordo', ''],
+    ['arr', 'Arretrati', 'e', 0, 'Già dentro il lordo', ''],
+    ['fest', 'Feste di domenica pagate', 'n', 0, 'Quanti giorni', ''],
+    ['ass', 'Assenza non pagata', 'n', 0, 'Quanti giorni', ''],
+    ['rid', 'Soldi a tassa ridotta', 'e', 0, 'Già dentro il lordo', ''],
+    ['al', 'Tassa ridotta', 'n', 0, '1, 5 o 15. Vuota = 15', ''],
+    ['s7', 'Rimborso del 730', 'e', 0, 'Se è arrivato in questa busta', ''],
+    ['cong', 'Tasse a fine anno', 'e', 0, 'Se in questa busta c\'è il conguaglio: con il meno se te l\'hanno tolto', ''],
+    ['ese', 'Rimborsi senza tasse', 'e', 0, 'Trasferte, spese anticipate', ''],
+    ['bon', 'Bonus in busta', 'e', 0, 'Trattamento integrativo o bonus del mese', ''],
+    ['tfrM', 'TFR del mese', 'e', 0, 'La quota maturata', ''],
+    ['tfr', 'TFR totale', 'e', 0, 'Il totale maturato, se c\'è scritto', ''],
+    ['ferie', 'Ferie che restano', 'n', 0, 'Solo nell\'ultima busta', ''],
+    ['ferieU', 'Ferie in', 'l', 0, 'Vuota = giorni', '', 'unita'],
+    ['perm', 'Permessi che restano', 'n', 0, 'Solo nell\'ultima busta', ''],
+    ['permU', 'Permessi in', 'l', 0, 'Vuota = ore', '', 'unita'],
+    ['impoA', 'Imponibile da gennaio', 'e', 0, 'Solo se non hai le buste di prima', ''],
+    ['irpefA', 'IRPEF da gennaio', 'e', 0, 'Solo se non hai le buste di prima', ''],
+    ['bonA', 'Bonus da gennaio', 'e', 0, 'Solo se non hai le buste di prima', '']] },
+  { k: 's730', n: 'Spese 730', ic: 'file', d: 'Una riga per ogni anno', col: [
+    ['anno', 'Anno', 'n', 1, 'L\'anno in cui hai pagato, non quello della dichiarazione', '0a'],
+    ['mediche', 'Spese mediche', 'e', 0, 'Tutte insieme', 400],
+    ['rimb', 'Di cui rimborsate', 'e', 0, 'Da un\'assicurazione o da un fondo', ''],
+    ['casa', 'Lavori in casa', 'e', 0, 'Quanto hai speso in tutto', ''],
+    ['casaP', 'Percentuale dei lavori', 'n', 0, '50 o 36. Vuota = 50', ''],
+    ['mutuo', 'Interessi del mutuo', 'e', 0, 'Solo gli interessi', ''],
+    ['affitto', 'Affitto', 'l', 0, 'Solo se il contratto è registrato', '', 'affitto'],
+    ['scuola', 'Scuola e università', 'e', 0, '', ''],
+    ['pens', 'Fondo pensione', 'e', 0, 'Quanto hai versato tu', ''],
+    ['altre', 'Altre spese al 19%', 'e', 0, '', ''],
+    ['detrazioni', 'Altre detrazioni', 'e', 0, 'La cifra già calcolata', ''],
+    ['deduzioni', 'Altre deduzioni', 'e', 0, '', ''],
+    ['altri', 'Altri redditi', 'e', 0, 'Un secondo lavoro, per esempio', ''],
+    ['altriT', 'IRPEF già tolta sugli altri redditi', 'e', 0, '', '']] },
+  { k: 'parole', n: 'Parole', ic: 'cerca', d: 'Quale parola va in quale categoria', col: [
+    ['parola', 'Se il nome contiene', 't', 1, 'Almeno 3 lettere', 'edicola'],
+    ['cat', 'Categoria', 't', 1, 'La categoria da mettere', 'Cibo']] },
+  { k: 'mesi', n: 'Inizio dei mesi', ic: 'mese', d: 'Solo se non carichi gli stipendi: quando è partito ogni mese', col: [
+    ['dal', 'Il mese è iniziato il', 'd', 1, 'Di solito il giorno dello stipendio', '']] }
+];
+const foglioM = (k) => MODELLO.find((f) => f.k === k);
+// Testo da confrontare: minuscole, senza accenti e simboli
+const piano_ = (t) => semplice(String(t ?? '')).replace(/[^a-z0-9]+/g, ' ').trim();
+const scelteDi = (c) => (c[6] ? SCELTE[c[6]]() : []);
+
+// ---------- scrive un file Excel, senza librerie ----------
+const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+const crc32 = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function faiZip(file) { // [nome, testo]
+  const pezzi = [], indice = []; let dove = 0;
+  const testa = (firma, n) => { const v = new DataView(new ArrayBuffer(n)); v.setUint32(0, firma, true); return v; };
+  for (const [nome, testo] of file) {
+    const n = utf8(nome), b = utf8(testo), c = crc32(b), l = testa(0x04034b50, 30), i = testa(0x02014b50, 46);
+    l.setUint16(4, 20, true); l.setUint16(6, 0x800, true); l.setUint16(12, 0x21, true); l.setUint32(14, c, true); l.setUint32(18, b.length, true); l.setUint32(22, b.length, true); l.setUint16(26, n.length, true);
+    i.setUint16(4, 20, true); i.setUint16(6, 20, true); i.setUint16(8, 0x800, true); i.setUint16(14, 0x21, true); i.setUint32(16, c, true); i.setUint32(20, b.length, true); i.setUint32(24, b.length, true); i.setUint16(28, n.length, true); i.setUint32(42, dove, true);
+    pezzi.push(new Uint8Array(l.buffer), n, b); indice.push(new Uint8Array(i.buffer), n); dove += 30 + n.length + b.length;
+  }
+  const f = testa(0x06054b50, 22), peso = indice.reduce((t, x) => t + x.length, 0);
+  f.setUint16(8, file.length, true); f.setUint16(10, file.length, true); f.setUint32(12, peso, true); f.setUint32(16, dove, true);
+  const tutto = [...pezzi, ...indice, new Uint8Array(f.buffer)], esito = new Uint8Array(tutto.reduce((t, x) => t + x.length, 0)); let p = 0;
+  for (const x of tutto) { esito.set(x, p); p += x.length; }
+  return esito;
+}
+const xmlT = (t) => String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const colonna = (n) => { let t = ''; for (n++; n > 0; n = Math.floor((n - 1) / 26)) t = String.fromCharCode(65 + (n - 1) % 26) + t; return t; };
+const serie = (d) => Math.round((Date.parse(d + 'T00:00:00Z') + 25569 * GIORNO) / GIORNO);
+// Stili: 0 testo, 1 titolo, 2 titolo obbligatorio, 3 esempio, 4 data, 5 euro, 6 mese, 7 esempio data, 8 esempio euro, 9 esempio mese, 10 grande, 11 forte, 12 a capo
+const STILI = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="3"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="#,##0.00"/><numFmt numFmtId="166" formatCode="mm/yyyy"/></numFmts><fonts count="6"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><i/><sz val="11"/><color rgb="FF6B7280"/><name val="Arial"/></font><font><b/><sz val="16"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FF14213D"/><name val="Arial"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE2EBF6"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4FBF"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="13">'
+  + [[0, 0, 0], [0, 5, 2, 1], [0, 1, 3, 1], [0, 2, 0], [164, 0, 0], [165, 0, 0], [166, 0, 0], [164, 2, 0], [165, 2, 0], [166, 2, 0], [0, 3, 0], [0, 4, 0], [0, 0, 0, 1]].map(([f, c, r, w]) => '<xf numFmtId="' + f + '" fontId="' + c + '" fillId="' + r + '" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"' + (w ? ' applyAlignment="1"><alignment vertical="' + (c ? 'center' : 'top') + '" wrapText="1"/></xf>' : '/>')).join('') + '</cellXfs><cellStyles count="1"><cellStyle name="Normale" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+// fogli: [{ nome, larghe: [n], stili: [stile delle colonne], righe: [[{ v, s }]], blocca, menu: [[colonna, formula, libero]] }]
+function faiXlsx(fogli) {
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', S = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', P = 'http://schemas.openxmlformats.org/package/2006/relationships';
+  const cella = (x, r, c) => (x == null || x.v === '' || x.v == null ? '' : typeof x.v === 'number' ? '<c r="' + colonna(c) + r + '" s="' + (x.s || 0) + '"><v>' + x.v + '</v></c>' : '<c r="' + colonna(c) + r + '" s="' + (x.s || 0) + '" t="inlineStr"><is><t xml:space="preserve">' + xmlT(x.v) + '</t></is></c>');
+  const foglio = (f) => X + '<worksheet xmlns="' + S + '"><sheetViews><sheetView workbookViewId="0"' + (f.griglia === false ? ' showGridLines="0"' : '') + '>' + (f.blocca ? '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' : '') + '</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>' + f.larghe.map((w, n) => '<col min="' + (n + 1) + '" max="' + (n + 1) + '" width="' + w + '" customWidth="1"' + (f.stili && f.stili[n] ? ' style="' + f.stili[n] + '"' : '') + '/>').join('') + '</cols><sheetData>'
+    + f.righe.map((l, n) => '<row r="' + (n + 1) + '"' + (n === 0 && f.blocca ? ' ht="32" customHeight="1"' : '') + '>' + l.map((x, c) => cella(x, n + 1, c)).join('') + '</row>').join('') + '</sheetData>'
+    + (f.menu && f.menu.length ? '<dataValidations count="' + f.menu.length + '">' + f.menu.map(([c, formula, libero]) => '<dataValidation type="list" allowBlank="1" showErrorMessage="' + (libero ? 0 : 1) + '" errorTitle="Scegli dal menu" error="Usa una delle scelte del menu." sqref="' + colonna(c) + '2:' + colonna(c) + '3000"><formula1>' + xmlT(formula) + '</formula1></dataValidation>').join('') + '</dataValidations>' : '') + '</worksheet>';
+  return faiZip([
+    ['[Content_Types].xml', X + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + fogli.map((_, n) => '<Override PartName="/xl/worksheets/sheet' + (n + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '</Types>'],
+    ['_rels/.rels', X + '<Relationships xmlns="' + P + '"><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', X + '<workbook xmlns="' + S + '" xmlns:r="' + R + '"><sheets>' + fogli.map((f, n) => '<sheet name="' + xmlT(f.nome) + '" sheetId="' + (n + 1) + '" r:id="rId' + (n + 1) + '"/>').join('') + '</sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels', X + '<Relationships xmlns="' + P + '">' + fogli.map((_, n) => '<Relationship Id="rId' + (n + 1) + '" Type="' + R + '/worksheet" Target="worksheets/sheet' + (n + 1) + '.xml"/>').join('') + '<Relationship Id="rId' + (fogli.length + 1) + '" Type="' + R + '/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml', STILI],
+    ...fogli.map((f, n) => ['xl/worksheets/sheet' + (n + 1) + '.xml', foglio(f)])
+  ]);
+}
+
+// ---------- il modello ----------
+const REGOLE_M = ['Compila solo i fogli che ti servono. Gli altri lasciali vuoti.', 'Non cambiare i nomi dei fogli e i titoli delle colonne.', 'Le colonne con il titolo blu scuro e l\'asterisco servono sempre. Le altre sono facoltative.', 'Date: 15/01/2027. Mesi: 01/2027. Importi: solo il numero, con la virgola.', 'Dove c\'è un menu, scegli una voce. Sono tutte nel foglio Elenchi.', 'Usa sempre lo stesso nome per un conto, una categoria, un salvadanaio.', 'La riga in grigio con scritto ESEMPIO non viene caricata: puoi lasciarla.', 'Le righe già scritte sono i conti, i salvadanai e le categorie che hai nell\'app. Puoi completarle, ma non cambiare i nomi.', 'Una casella vuota non cancella niente: nell\'app resta quello che c\'è.', 'Non scrivere IBAN, numeri di carta, codice fiscale o password.', 'Quando carichi il file, l\'app ti mostra che cosa cambia prima di salvare. Quello che c\'è già non si ripete.'];
+// valore dell'app -> cella. es = stile dell'esempio
+function cellaM(c, v, es) {
+  if (v === '' || v == null) return null;
+  const s = es ? { d: 7, e: 8, m: 9 }[c[2]] || 3 : { d: 4, e: 5, m: 6 }[c[2]] || 0;
+  if (c[2] === 'l') { const x = scelteDi(c).find((y) => y[0] === v); return x ? { v: x[1], s } : null; }
+  if (c[2] === 's') return { v: v ? 'Sì' : 'No', s };
+  if (c[2] === 'e') return { v: v / 100, s };
+  if (c[2] === 'd') return { v: serie(v), s };
+  if (c[2] === 'm') return { v: serie(v + '-01'), s };
+  return { v, s };
+}
+function esempioM(c) { // gli esempi con il più o il meno sono giorni da oggi, così le date hanno sempre senso
+  const v = c[5];
+  if (v === '' || v == null) return '';
+  if (c[2] === 'd') return aggiungi(oggi(), +v);
+  if (c[2] === 'm') return avanza(oggi().slice(0, 7) + '-01', parseInt(v, 10)).slice(0, 7);
+  if (v === '0a') return +oggi().slice(0, 4);
+  return c[2] === 'e' ? Math.round(v * 100) : v;
+}
+function faiModello(pieno) {
+  const elenchi = [...new Set(MODELLO.flatMap((f) => f.col.map((c) => c[6]).filter(Boolean)))], TIT = { conto: 'Tipo di conto', gruppo: 'Necessario o piacere', mov: 'Tipo di movimento', ent: 'Che entrata è', verso: 'Uscita o entrata', freq: 'Ogni quanto', chi: 'Chi paga', genere: 'Spesa fissa: che cosa è', forma: 'Rata o prestito: che cosa è', fine: 'Alla fine', dove: 'Dove stanno i soldi', lavoro: 'Il tuo lavoro', sett: 'Fine settimana', mese: 'Quando parte il mese', busta: 'Tipo di busta', unita: 'Giorni o ore', affitto: 'Affitto' };
+  const area = (k) => { const c = colonna(elenchi.indexOf(k)); return 'Elenchi!$' + c + '$2:$' + c + '$' + (SCELTE[k]().length + 1); }, // nel modello vuoto ci sono già i nomi di conti, salvadanai e categorie: così i menu li propongono
+    solo = { conti: ['nome', 'tipo', 'seguito'], salv: ['nome'], cat: ['nome', 'gruppo', 'ogni', 'essenziale', 'attiva'] }, datiDi = (k) => (pieno ? righeM(k) : solo[k] ? righeM(k).map((v) => Object.fromEntries(solo[k].map((c) => [c, v[c]]))) : []),
+    nomi = Object.fromEntries([['conto', 'conti'], ['cat', 'cat'], ['salv', 'salv']].map(([c, k]) => [c, foglioM(k).n + '!$A$' + (pieno && datiDi(k).length ? 2 : 3) + ':$A$300']));
+  const larga = (c) => Math.max(12, Math.min(34, Math.max(c[1].length + 4, c[2] === 't' ? 20 : 0, ...scelteDi(c).map((x) => x[1].length + 3))));
+  const fogli = MODELLO.map((f) => {
+    const dati = datiDi(f.k);
+    const esempio = pieno && dati.length ? [] : [[...f.col.map((c) => cellaM(c, esempioM(c), true)), { v: 'ESEMPIO: questa riga non viene caricata', s: 3 }]];
+    return { nome: f.n, blocca: true, larghe: [...f.col.map(larga), 42], stili: f.col.map((c) => ({ d: 4, e: 5, m: 6 }[c[2]] || 0)),
+      righe: [[...f.col.map((c) => ({ v: c[1] + (c[3] ? ' *' : ''), s: c[3] ? 2 : 1 })), ...(esempio.length ? [{ v: 'Esempio', s: 1 }] : [])], ...esempio, ...dati.map((v) => f.col.map((c) => cellaM(c, v[c[0]])))],
+      menu: f.col.flatMap((c, n) => (c[6] ? [[n, area(c[6])]] : c[2] === 's' ? [[n, '"Sì,No"']] : c[0] === 'conto' ? [[n, nomi.conto, true]] : c[0] === 'cat' ? [[n, nomi.cat, true]] : c[0] === 'salv' ? [[n, nomi.salv, true]] : [])) };
+  });
+  const leggimi = { nome: 'Leggimi', griglia: false, larghe: [24, 34, 14, 78], righe: [[{ v: 'Le mie spese: ' + (pieno ? 'i tuoi dati' : 'modello da compilare'), s: 10 }], [], ...REGOLE_M.map((t, n) => [{ v: n + 1 + '. ' + t, s: 0 }]), [], [{ v: 'Foglio', s: 1 }, { v: 'Colonna', s: 1 }, { v: 'Serve', s: 1 }, { v: 'Che cosa scrivere', s: 1 }],
+    ...MODELLO.flatMap((f) => [[{ v: f.n, s: 11 }, { v: f.d, s: 11 }], ...f.col.map((c) => [null, { v: c[1] }, { v: c[3] ? 'Sempre' : 'Facoltativa' }, { v: c[4] || 'Se ce l\'hai', s: 12 }])])] };
+  const alto = Math.max(...elenchi.map((k) => SCELTE[k]().length)), ele = { nome: 'Elenchi', blocca: true, larghe: elenchi.map((k) => Math.max(18, ...SCELTE[k]().map((x) => x[1].length + 3))), righe: [elenchi.map((k) => ({ v: TIT[k] || k, s: 1 })), ...Array.from({ length: alto }, (_, r) => elenchi.map((k) => { const x = SCELTE[k]()[r]; return x ? { v: x[1] } : null; }))] };
+  return faiXlsx([leggimi, ...fogli, ele]);
+}
+// Che cosa chiedere a Claude, o a un altro assistente, per farsi compilare il modello
+const richiestaM = () => 'Compila il file Excel che ti allego, "Modello-Le-mie-spese.xlsx", con i dati che trovi nei miei documenti: schermate, PDF, fogli di calcolo o appunti.\n\nRegole:\n1. Leggi prima il foglio Leggimi: spiega ogni colonna.\n2. Non cambiare i nomi dei fogli e i titoli delle colonne.\n3. Scrivi una riga per ogni cosa, sotto la riga di esempio.\n4. Date come 15/01/2027, mesi come 01/2027, importi solo con il numero.\n5. Dove una colonna ha un menu, usa una delle voci del foglio Elenchi, scritta uguale.\n6. Usa sempre lo stesso nome per lo stesso conto, categoria o salvadanaio.\n7. Se un dato non c\'è, lascia la casella vuota. Non inventare e non stimare.\n8. Non scrivere nomi di persone, codice fiscale, IBAN o numeri di carta.\n9. Alla fine controlla i totali, ridammi il file .xlsx e dimmi che cosa non hai trovato o non era chiaro.\n\nI miei documenti sono qui sotto o allegati.';
+
+// MODULO 26: legge il modello compilato, lo confronta con i dati di adesso e li unisce. Non cambia niente prima del sì della persona
+const nomeDi = (id) => ((D.conti.find((c) => c.id === id) || D.salvadanai.find((s) => s.id === id)) || {}).nome || '';
+const catDi = (id) => (D.categorie.find((c) => c.id === id) || {}).nome || '';
+const pieni = (o) => Object.fromEntries(Object.entries(o).filter(([, x]) => x !== '' && x != null));
+// I dati di adesso, scritti come righe del modello
+function esistenti(k) {
+  const C = conti_(), i = D.impostazioni, p = i.paga;
+  if (k === 'conti') return vivi(D.conti).map((c) => ({ id: c.id, adesso: C.saldi.get(c.id), v: { nome: c.nome, tipo: c.tipo, saldo: c.saldoIniziale, data: c.dataSaldo, seguito: !!c.seguito } }));
+  if (k === 'salv') return vivi(D.salvadanai).map((s) => ({ id: s.id, adesso: C.salv.get(s.id), v: pieni({ nome: s.nome, obiettivo: s.obiettivo, gia: C.salv.get(s.id), scadenza: s.scadenza, mensile: s.quotaMia ? s.mensile : '', dove: s.dove || 'altro', acceso: accesa(s) }) }));
+  if (k === 'cat') return vivi(D.categorie).map((c) => ({ id: c.id, v: pieni({ nome: c.nome, limite: (D.buste.find((b) => b.categoria === c.id && !b.via) || {}).quota || '', gruppo: (D.aree.find((a) => a.id === c.id) || {}).gruppo || 'desideri', ogni: !!c.quotidiana, essenziale: !!c.essenziale, cosa: c.cosa, attiva: c.attiva !== false }) }));
+  if (k === 'mov') return vivi(D.movimenti).filter((m) => m.origine !== 'fondo').sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : a.id < b.id ? -1 : 1)).map((m) => {
+    const g = m.tipo === 'entrata' ? genereE(m) : '', ent = m.tipo !== 'entrata' ? '' : g === 'sec' ? 'sec' : m.voce === 'reg' ? 'reg' : VOCI_S[m.voce] ? m.voce : g === 'stip' ? 'stip' : 'una', orig = m.tipo === 'rimborso' && m.collegato && D.movimenti.find((x) => x.id === m.collegato);
+    return { id: m.id, v: pieni({ data: m.data, tipo: m.tipo, importo: m.centesimi, nome: orig ? orig.nome : m.nome, cat: m.tipo === 'spesa' ? catDi(m.categoria) : '', conto: nomeDi(m.conto), verso: m.tipo === 'giroconto' ? nomeDi(m.versoConto) : '', ent, mese: ent === 'stip' ? (eMese(m.voce) ? m.voce : mesePaga(m.data)) : '', dentro: ent === 'stip' ? (m.dentro || []).map((x) => VOCI_S[x.k] + ' ' + eu(x.c)).join('; ') : '', parte: m.quotaPersonale ?? '', salv: m.da ? nomeDi(m.da) : '', una: m.una && !m.da ? true : '', dich: m.dich ? m.dich === 'si' : '', nota: m.nota }) };
+  });
+  if (k === 'fisse') return vivi(D.ricorrenze).map((r) => ({ id: r.id, v: pieni({ nome: r.nome, importo: r.centesimi, ogni: r.ogniMesi, prossima: r.prossima, tipo: r.tipo, varia: !!r.variabile, conto: nomeDi(r.conto), cat: catDi(r.categoria), genere: r.genere || 'fissa', chi: r.chi || 'io', fine: r.fine }) }));
+  if (k === 'rate') return vivi(D.finanziamenti).map((f) => { const r = perData(f.rate || []), rev = f.forma === 'revolving'; return { id: f.id, v: pieni({ nome: f.nome, forma: f.forma, importo: f.rata || (r[0] || {}).centesimi, prima: rev ? f.prossima : (r[0] || {}).data, quante: rev ? '' : r.length, pagate: rev ? '' : r.filter((x) => x.pagata).length, anticipo: f.anticipo || '', finale: f.maxi || '', fine: f.maxi ? f.fine || 'pago' : '', salv: f.maxi && f.salvadanaio ? nomeDi(f.salvadanaio) : '', varia: !!f.variabile, debito: rev ? f.debito : '', conto: nomeDi(f.conto), cat: catDi(f.categoria) }) }; });
+  if (k === 'piano') return vivi(D.finanziamenti).filter((f) => f.forma !== 'revolving').flatMap((f) => { const r = perData(f.rate || []), n = r.filter((x) => x.pagata).length, liscio = r.length > 0 && pianoRate(r[0].data, r.length, f.rata || r[0].centesimi, n).every((x, j) => x.data === r[j].data && x.centesimi === r[j].centesimi && !!x.pagata === !!r[j].pagata); return r.map((x) => ({ id: f.id + x.id, liscio, v: { nome: f.nome, data: x.data, importo: x.centesimi, pagata: !!x.pagata, finale: false } })); });
+  if (k === 'date') return vivi(D.scadenze).map((x) => ({ id: x.id, v: { nome: x.nome, data: x.data, preavviso: x.preavviso } }));
+  if (k === 'parole') return vivi(D.regole).map((r) => ({ id: r.id, v: { parola: r.testo, cat: catDi(r.categoria) } }));
+  if (k === 'mesi') return mesiVeri().reverse().map((m) => ({ id: m.id, v: { dal: m.dal } }));
+  if (k === 'lavoro') return [{ id: 'lavoro', v: pieni({ chi: p.scelto || vivi(D.bustePaga).length ? p.chi : '', mens: i.mensilita, dal: p.tutto ? '' : p.dal, al: p.tutto ? '' : p.al, fam: p.famOn ? p.fam : '', feste: p.feste ?? '', aumento: p.aum && p.aum.lordo ? p.aum.lordo : '', aumentoM: p.aum && p.aum.lordo ? p.aum.m : '', tfr0: p.tfr0 || '', ore: p.oreG || '', entrate: i.entrateMese || '', parte: i.pronta ? i.tipoMese : '', giorno: i.pronta ? i.giornoStipendio : '', sett: i.pronta ? i.fineSettimana : '' }) }];
+  if (k === 's730') { const anni = [...new Set([...Object.keys(i.d730 || {}).map(Number), ...(Object.values({ ...i.dati730, altriOn: 0 }).some(Boolean) ? [annoVecchio730()] : [])])].sort(); return anni.map((a) => { const z = dati730(a); return { id: a, v: pieni({ anno: a, ...Object.fromEntries(['mediche', 'rimb', 'casa', 'mutuo', 'affitto', 'scuola', 'pens', 'altre', 'detrazioni', 'deduzioni'].map((q) => [q, z[q] || ''])), casaP: z.casa ? z.casaP : '', altri: z.altriOn ? z.altri || '' : '', altriT: z.altriOn ? z.altriT || '' : '' }) }; }).filter((x) => Object.keys(x.v).length > 1); }
+  if (k === 'buste') return [...busteOrdinate()].reverse().map((b) => ({ id: b.id, v: pieni({ mese: b.mese, tipo: b.tipo, acc: b.accredito, netto: b.netto, lordo: b.lordo, contr: b.contributi || '', irpef: b.irpef || '', addiz: b.addizionali || '', impo: b.imponibile || '', acces: b.accessorie || '', stra: (b.vari || 0) - (b.arr || 0) - (b.pre || 0) - (b.festeC || 0) || '', pre: b.pre || '', arr: b.arr || '', fest: b.feste || '', ass: b.menoG || '', rid: b.rid || '', al: b.rid ? b.ridA : '', s7: b.s7 || '', cong: b.cong || '', ese: (b.esenti || 0) - (b.s7 || 0) || '', bon: b.bonusM || '', tfrM: b.tfrM || '', tfr: b.tfr || '', ferie: b.ferie || '', ferieU: b.ferie ? b.ferieU || 'o' : '', perm: b.permessi || '', permU: b.permessi ? b.permU || 'o' : '', impoA: b.cat ? '' : b.imponibileAnno || '', irpefA: b.cat ? '' : b.irpefAnno || '', bonA: b.cat ? '' : b.bonus || '' }) }));
+  return [];
+}
+const righeM = (k) => esistenti(k).filter((x) => !x.liscio).map((x) => x.v);
+
+// ---------- lettura ----------
+const MESE3 = (t) => MESI.findIndex((m) => m.startsWith(t.slice(0, 3))) + 1;
+function leggiMeseM(x) {
+  if (typeof x === 'number') { const d = leggiData(x); return d.slice(0, 7); }
+  const t = String(x).trim().toLowerCase(); let m;
+  if ((m = /^(\d{4})[-/.](\d{1,2})(?:[-/.]\d{1,2})?/.exec(t))) return +m[2] >= 1 && +m[2] <= 12 ? m[1] + '-' + m[2].padStart(2, '0') : '';
+  if ((m = /^(\d{1,2})[-/.](\d{4})$/.exec(t))) return +m[1] >= 1 && +m[1] <= 12 ? m[2] + '-' + m[1].padStart(2, '0') : '';
+  if ((m = /^([a-z]{3,})\.? (\d{4})$/.exec(t))) { const n = MESE3(m[1]); return n ? m[2] + '-' + String(n).padStart(2, '0') : ''; }
+  return leggiData(x).slice(0, 7);
+}
+// una casella: { v } se va bene, { e } se non si capisce, null se è vuota
+function leggiCellaM(c, x) {
+  if (x === '' || x == null || (typeof x === 'string' && !x.trim())) return null;
+  const t = typeof x === 'string' ? x.trim() : x, q = '"' + String(t).slice(0, 24) + '"';
+  if (c[2] === 't') return { v: String(t) };
+  if (c[2] === 'e') { const n = leggiSoldi(t); return n == null || !Number.isFinite(n) ? { e: c[1] + ': ' + q + ' non è un importo' } : { v: n }; }
+  if (c[2] === 'd') { const d = leggiData(t); return d ? { v: d } : { e: c[1] + ': ' + q + ' non è una data. Scrivi per esempio 15/01/2027' }; }
+  if (c[2] === 'm') { const m = leggiMeseM(t); return m ? { v: m } : { e: c[1] + ': ' + q + ' non è un mese. Scrivi per esempio 01/2027' }; }
+  if (c[2] === 'n') { const n = typeof t === 'number' ? t : parseFloat(String(t).replace(',', '.')); return Number.isFinite(n) ? { v: Math.round(n * 100) / 100 } : { e: c[1] + ': ' + q + ' non è un numero' }; }
+  if (c[2] === 's') { const p = piano_(t); return /^(s|si|x|yes|y|vero|true|1)$/.test(p) ? { v: true } : /^(n|no|falso|false|0)$/.test(p) ? { v: false } : { e: c[1] + ': scrivi Sì o No' }; }
+  const l = scelteDi(c), p = piano_(t), giusta = l.find((y) => piano_(y[1]) === p) || l.find((y) => piano_(y[0]) === p), vicine = p.length > 2 ? l.filter((y) => piano_(y[1]).startsWith(p)) : [];
+  return giusta ? { v: giusta[0] } : vicine.length === 1 ? { v: vicine[0][0] } : { e: c[1] + ': ' + q + ' non è tra le scelte del foglio Elenchi' };
+}
+// Dai fogli del file alle righe. Un foglio si riconosce dal nome; se è cambiato, dai titoli
+function leggiModello(fogli) {
+  const righe = [], visti = new Set();
+  const colonne = (f, r) => { const t = r.map((x) => piano_(x)); return f.col.map((c) => t.indexOf(piano_(c[1]))); };
+  for (const g of fogli) {
+    const testa = (f) => { for (let r = 0; r < Math.min(12, g.length); r++) { const c = colonne(f, g[r]); if (f.col.every((x, n) => !x[3] || c[n] >= 0) && c.filter((x) => x >= 0).length >= Math.min(2, f.col.length)) return { r, c }; } return null; };
+    const nome = piano_(g.nome || ''); let f = MODELLO.find((x) => piano_(x.n) === nome), h = f && testa(f);
+    if (!f && !['leggimi', 'elenchi'].includes(nome)) for (const x of MODELLO) { const y = testa(x), forza = y ? y.c.filter((z) => z >= 0).length : 0; if (y && forza >= Math.min(3, x.col.length) && (!h || forza > h.c.filter((z) => z >= 0).length)) { f = x; h = y; } }
+    if (f && !h && g.length > 1) { righe.push({ f: f.k, r: 1, v: {}, err: ['Mancano dei titoli: ' + f.col.filter((c) => c[3] && !colonne(f, g[0] || []).some((n, j) => f.col[j] === c && n >= 0)).map((c) => c[1]).join(', ') + '. Scarica di nuovo il modello'] }); visti.add(f.k); }
+    if (!f || !h) continue;
+    visti.add(f.k);
+    g.slice(h.r + 1).forEach((l, n) => {
+      if (!l.some((x) => String(x ?? '').trim() !== '') || l.some((x) => typeof x === 'string' && /^ESEMPIO\b/.test(x.trim()))) return;
+      const v = {}, err = [];
+      f.col.forEach((c, j) => { const x = h.c[j] < 0 ? null : leggiCellaM(c, l[h.c[j]]); if (!x) return; if (x.e) err.push(x.e); else v[c[0]] = x.v; });
+      if (!Object.keys(v).length && !err.length) return;
+      const manca = f.col.filter((c) => c[3] && !(c[0] in v) && !err.some((e) => e.startsWith(c[1] + ':')));
+      righe.push({ f: f.k, r: l.riga || h.r + 2 + n, v, err, manca: manca.map((c) => c[1]) });
+    });
+  }
+  return { righe, visti };
+}
+
+// ---------- confronto ----------
+const RIF = { conto: ['conti'], cat: ['cat'], salv: ['salv'], verso: ['conti', 'salv'] }; // colonne che nominano altre cose
+function uguali(c, a, b) { return c[2] === 't' ? (['cosa', 'nota'].includes(c[0]) ? a === b : piano_(a) === piano_(b)) : a === b; }
+const differenze = (f, v, w, salta = []) => f.col.filter((c) => c[0] in v && !salta.includes(c[0]) && !(c[0] in w ? uguali(c, v[c[0]], w[c[0]]) : v[c[0]] === false || (c[2] !== 's' && c[2] !== 'l' && !v[c[0]])));
+const CHIAVI = { conti: (v) => piano_(v.nome), salv: (v) => piano_(v.nome), cat: (v) => piano_(v.nome), fisse: (v) => piano_(v.nome) + '|' + (v.tipo || 'spesa'), rate: (v) => piano_(v.nome), piano: (v) => piano_(v.nome) + '|' + v.data.slice(0, 7), date: (v) => piano_(v.nome) + '|' + v.data, buste: (v) => v.mese + '|' + (v.tipo || 'Mensile'), s730: (v) => v.anno, parole: (v) => piano_(v.parola), mesi: (v) => v.dal, lavoro: () => 'lavoro' };
+const DI_SERIE = { conti: { tipo: 'corrente', seguito: true }, salv: { dove: 'altro', acceso: true }, cat: { gruppo: 'desideri', ogni: true, essenziale: false, attiva: true }, fisse: { ogni: 1, tipo: 'spesa', varia: false, genere: 'fissa', chi: 'io' }, rate: { forma: 'personale', varia: false, fine: 'pago' }, date: { preavviso: 30 }, buste: { tipo: 'Mensile' } };
+function preparaCarico(fogli) {
+  const { righe, visti } = leggiModello(fogli), di = (k) => righe.filter((r) => r.f === k), buone = (k) => di(k).filter((r) => !r.err.length), o = oggi(), avvisi = [];
+  // se una cosa c'è già nell'app, basta il nome: le caselle vuote restano come sono
+  for (const r of righe) if (r.manca && r.manca.length) {
+    const nome = { conti: 'nome', salv: 'nome', cat: 'nome', fisse: 'nome', rate: 'nome', buste: 'mese', s730: 'anno' }[r.f], ch = CHIAVI[r.f];
+    if (!(nome && nome in r.v && esistenti(r.f).some((x) => ch({ ...DI_SERIE[r.f], ...x.v }) === ch(r.v)))) r.err.push('Manca: ' + r.manca.join(', '));
+  }
+  // importi sempre positivi, tranne dove il segno dice qualcosa
+  for (const r of righe) for (const c of foglioM(r.f).col) if (c[2] === 'e' && c[0] in r.v && r.v[c[0]] < 0 && !(r.f === 'conti' && c[0] === 'saldo') && c[0] !== 'cong' && r.f !== 'mov') r.v[c[0]] = -r.v[c[0]];
+  // nomi che si possono usare: quelli dell'app e quelli del file
+  const nomi = Object.fromEntries(['conti', 'salv', 'cat', 'rate'].map((k) => [k, new Map([...esistenti(k), ...buone(k)].map((x) => [piano_(x.v.nome), x.v.nome]))])), unico = nomi.conti.size === 1 ? [...nomi.conti.values()][0] : '', nuoveCat = new Map();
+  for (const r of righe) {
+    const v = r.v, no = (t) => r.err.push(t);
+    if (r.f === 'mov' && !r.err.some((e) => e.startsWith('Tipo:'))) {
+      if (v.importo != null) { if (!v.tipo) v.tipo = v.importo < 0 ? 'spesa' : 'entrata'; v.importo = Math.abs(v.importo); if (!v.importo) no('Importo: scrivi una cifra diversa da zero'); }
+      if (v.data > o) no('Data futura: mettila nel foglio Spese fisse');
+      if (!v.conto) { if (unico) v.conto = unico; else no('Manca: Conto'); }
+      if (v.tipo === 'entrata' && !v.ent) { const g = tipoEntrata({ nome: v.nome || '', descrizione: '', gruppo: '' }); if (v.mese || (g && g.genere === 'stip')) v.ent = 'stip'; else if (g) v.ent = g.voce || g.genere; else { v.ent = 'una'; r.chiedi = true; } } // se non si capisce, lo sceglie la persona nell'anteprima
+      if (v.tipo === 'entrata' && v.dentro) { const l = v.dentro.split(/[;\n]/).map((x) => x.trim()).filter(Boolean).map((x) => { const m = /^(.*?)[\s:]+([\d.,]+)\s*€?$/.exec(x), k = m && Object.keys(VOCI_S).find((q) => piano_(VOCI_S[q]) === piano_(m[1]) || piano_(m[1]).startsWith(piano_(VOCI_S[q]).split(' o ')[0])); return k ? { k, c: Math.abs(leggiSoldi(m[2])) } : null; }); if (l.some((x) => !x || !x.c)) no('Dentro lo stipendio c\'è anche: scrivi per esempio Rimborso 730 400,00'); else if (l.reduce((t, x) => t + x.c, 0) >= v.importo) no('Le voci comprese superano lo stipendio'); else r.dentro = l; }
+      if (v.tipo === 'giroconto') { if (v.verso && piano_(v.verso) === piano_(v.conto)) no('Conto e Verso sono uguali'); } else delete v.verso;
+      if (!v.nome) { if (v.tipo === 'spesa') no('Manca: Descrizione'); else if (v.tipo === 'giroconto') v.nome = 'Spostamento'; else if (v.tipo === 'rimborso') no('Manca: Descrizione, cioè il nome della spesa rimborsata'); }
+      if (v.tipo !== 'spesa') { delete v.cat; delete v.parte; delete v.salv; delete v.una; }
+      if (v.tipo !== 'entrata') { delete v.ent; delete v.mese; delete v.dentro; delete v.dich; }
+    }
+    if (r.f === 'fisse' && !r.err.length && v.prossima < aggiungi(o, -5)) { // una data vecchia si porta avanti, se nell'app non è scritta uguale
+      r.giorno = +v.prossima.slice(8); if (!esistenti('fisse').some((x) => piano_(x.v.nome) === piano_(v.nome) && x.v.prossima === v.prossima)) while (v.prossima < aggiungi(o, -5)) v.prossima = avanza(v.prossima, v.ogni || 1, r.giorno);
+    }
+    if (r.f === 'lavoro') { if (v.mens && ![12, 13, 14].includes(v.mens)) no('Mensilità: scrivi 12, 13 o 14'); if (v.giorno != null && !(v.giorno >= 1 && v.giorno <= 31)) no('Giorno dello stipendio: da 1 a 31'); if (di('lavoro')[0] !== r) no('Serve una riga sola'); }
+    if (r.f === 'buste') { if (v.contr > v.lordo) no('Contributi più alti del lordo'); if (v.irpef > v.lordo) no('IRPEF più alta del lordo'); if (v.al && ![1, 5, 15].includes(v.al)) no('Tassa ridotta: scrivi 1, 5 o 15'); if (v.mese && v.mese > avanza(o.slice(0, 7) + '-01', 1).slice(0, 7)) no('Mese futuro'); }
+    if (r.f === 's730') { if (v.anno && !(v.anno >= 2015 && v.anno <= +o.slice(0, 4) + 1)) no('Anno: scrivilo con quattro cifre'); }
+    if (r.f === 'parole' && v.parola && v.parola.trim().length < 3) no('Se il nome contiene: almeno 3 lettere');
+    if (r.f === 'rate' && !r.err.length) {
+      const c = esistenti('rate').some((x) => piano_(x.v.nome) === piano_(v.nome)), rev = v.forma === 'revolving', serve = c ? [] : rev ? ['debito', 'importo', 'prima'] : buone('piano').some((x) => piano_(x.v.nome) === piano_(v.nome)) ? [] : ['importo', 'prima', 'quante'], m = serve.filter((q) => !v[q]);
+      if (m.length) no('Manca: ' + m.map((q) => foglioM('rate').col.find((x) => x[0] === q)[1]).join(', '));
+      if (v.quante && v.quante > 600) no('Quante rate: al massimo 600');
+    }
+    if (r.f === 'piano' && v.nome && !nomi.rate.has(piano_(v.nome))) no('"' + v.nome + '" non c\'è nel foglio Rate e prestiti');
+    if (r.f === 'mesi' && v.dal > o) no('Data futura');
+    for (const [c, dove] of Object.entries(RIF)) {
+      if (!v[c] || !foglioM(r.f).col.some((x) => x[0] === c)) continue;
+      const p = piano_(v[c]), giusto = dove.map((k) => nomi[k].get(p)).find(Boolean);
+      if (giusto) v[c] = giusto;
+      else if (c === 'conto' && r.f === 'mov' && v.tipo === 'giroconto' && nomi.salv.get(p)) v[c] = nomi.salv.get(p);
+      else if (c === 'cat') { if (!nuoveCat.has(p)) nuoveCat.set(p, v[c].trim()); v[c] = nuoveCat.get(p); }
+      else { const ci = dove.flatMap((k) => [...nomi[k].values()]); no('"' + v[c] + '" non c\'è' + (ci.length ? ' tra i tuoi: ' + ci.slice(0, 6).join(', ') + (ci.length > 6 ? '…' : '') + '. Correggi il nome, o aggiungilo' : ': aggiungilo') + ' nel foglio ' + dove.map((k) => foglioM(k).n).join(' o ')); }
+    }
+  }
+  for (const n of nuoveCat.values()) if (righe.some((r) => !r.err.length && r.v.cat === n)) righe.push({ f: 'cat', r: 0, v: { nome: n }, err: [], auto: true });
+  if (nuoveCat.size) avvisi.push('Categorie che non avevi: ' + [...nuoveCat.values()].join(', ') + '. Le aggiungo io. Se è solo un nome scritto male, correggi il file.');
+  // ogni riga: nuovo, uguale, diverso, dubbio oppure errore
+  for (const f of MODELLO) {
+    const mie = di(f.k), ok = mie.filter((r) => !r.err.length), ES = esistenti(f.k).map((x) => ({ ...x })); mie.filter((r) => r.err.length).forEach((r) => { r.st = 'errore'; });
+    if (f.k === 'mov') { confrontaMov(ok, ES); continue; }
+    if (f.k === 'mesi') { for (const r of ok) { const x = ES.find((e) => e.v.dal === r.v.dal), y = ES.find((e) => Math.abs(giorni(e.v.dal, r.v.dal)) <= 6); r.st = x ? 'uguale' : y ? 'diverso' : 'nuovo'; if (y && !x) { r.id = y.id; r.dif = [['Inizio', giornoMese(y.v.dal), giornoMese(r.v.dal)]]; } } continue; }
+    const ch = CHIAVI[f.k], gruppi = new Map(); for (const r of ok) { const k = ch(r.v); gruppi.set(k, [...(gruppi.get(k) || []), r]); }
+    for (const [k, l0] of gruppi) {
+      let l = l0;
+      if (['cat', 'conti', 'salv'].includes(f.k) && l.length > 1 && !['saldo', 'data', 'obiettivo', 'gia', 'scadenza'].some((c) => new Set(l.filter((r) => c in r.v).map((r) => r.v[c])).size > 1)) { const u = l[l.length - 1]; u.v = Object.assign({}, ...l.map((r) => r.v)); u.manca = []; l.slice(0, -1).forEach((r) => { r.st = 'uguale'; }); l = [u]; } // la stessa cosa scritta due volte: la seconda riga completa la prima
+      const E = ES.filter((x) => ch({ ...DI_SERIE[f.k], ...x.v }) === k), salta = f.k === 'conti' ? ['saldo', 'data'] : f.k === 'salv' ? ['gia'] : f.k === 'rate' ? ['gia'] : [], usa = (r, x, st) => { r.st = st; r.id = x.id; r.di = x; x.preso = true; };
+      const senza = (r) => (f.k === 'conti' ? ['data', ...(r.v.data ? [] : ['saldo'])] : salta), dif = (r, x) => (f.k === 'conti' && r.v.data && x.v.data !== r.v.data ? [f.col.find((c) => c[0] === 'data')] : []).concat(differenze(f, r.v, f.k === 'lavoro' ? x.v : { ...DI_SERIE[f.k], ...x.v }, senza(r)));
+      for (const r of l) { const x = E.find((y) => !y.preso && !dif(r, y).length); if (x) usa(r, x, 'uguale'); }
+      const R = l.filter((r) => !r.st), V = E.filter((x) => !x.preso), scrivi = (r, x) => { // una casella che da me è vuota si riempie senza chiedere; se dentro c'è altro, decide la persona
+        const d = dif(r, x), w = { ...DI_SERIE[f.k], ...x.v }, urta = d.filter((c) => c[0] in w); r.vuoti = d.filter((c) => !(c[0] in w)).map((c) => c[0]); usa(r, x, urta.length ? 'diverso' : 'nuovo'); r.completa = !urta.length;
+        r.dif = (urta.length ? urta : d).map((c) => [c[1], mostraM(c, x.v[c[0]]), mostraM(c, r.v[c[0]])]);
+      };
+      for (const r of R) { const x = R.length === 1 && V.length === 1 ? V[0] : V.find((y) => !y.preso && y.v.importo === r.v.importo); if (x) scrivi(r, x); }
+      R.filter((r) => !r.st).forEach((r, n) => { if (r.manca && r.manca.length) { r.st = 'errore'; r.err.push('Manca: ' + r.manca.join(', ')); } else if (f.k !== 'fisse' && (E.length || l.indexOf(r) > 0)) { r.st = 'errore'; r.err.push('Riga doppia: c\'è già più in alto'); } else r.st = 'nuovo'; });
+    }
+  }
+  const I = { righe, visti, avvisi, sc: {}, du: {}, en: '', ap: '' };
+  // saldo e soldi già da parte senza data: il confronto si fa dopo i movimenti nuovi
+  const S = simulaCarico(I);
+  for (const r of righe) if (r.di && ['uguale', 'diverso'].includes(r.st)) {
+    const s = r.f === 'conti' && !r.v.data && r.v.saldo != null ? [r.v.saldo, S.saldi.get(r.id), 'Saldo di adesso'] : r.f === 'salv' && r.v.gia != null ? [r.v.gia, S.salv.get(r.id), 'Già messi da parte'] : null;
+    if (s && s[0] !== s[1]) { r.dif = [...(r.dif || []), [s[2], eu(s[1]) + ' €', eu(s[0]) + ' €']]; r.st = 'diverso'; r.saldo = true; }
+  }
+  return I;
+}
+function mostraM(c, v) {
+  if (v == null || v === '') return 'vuoto';
+  return c[2] === 'e' ? eu(v) + ' €' : c[2] === 'd' ? giornoMese(v) + ' ' + v.slice(0, 4) : c[2] === 'm' ? MESI[+v.slice(5) - 1] + ' ' + v.slice(0, 4) : c[2] === 's' ? (v ? 'sì' : 'no') : c[2] === 'l' ? (scelteDi(c).find((x) => x[0] === v) || ['', String(v)])[1] : String(v);
+}
+// I movimenti si riconoscono da data, tipo, importo e conto. Il nome può essere diverso: la banca scrive in un altro modo
+function confrontaMov(righe, ES) {
+  const base = (v) => [v.tipo, v.importo, piano_(v.conto), v.tipo === 'giroconto' ? piano_(v.verso) : ''].join('|'), per = new Map();
+  for (const x of ES) { const k = base(x.v) + '|' + x.v.data; per.set(k, [...(per.get(k) || []), x]); }
+  const trova = (r, g, stesso_) => (per.get(base(r.v) + '|' + aggiungi(r.v.data, g)) || []).find((x) => !x.preso && (!stesso_ || piano_(x.v.nome) === piano_(r.v.nome) || ['entrata', 'giroconto'].includes(r.v.tipo)));
+  const lega = (r, x, st) => { x.preso = true; r.st = st; r.id = x.id; r.di = x; };
+  for (const r of righe) { const x = trova(r, 0, true); if (x) lega(r, x, 'uguale'); }
+  for (const r of righe) if (!r.st) { const x = trova(r, 0) || trova(r, 1) || trova(r, -1); if (x) { lega(r, x, 'dubbio'); r.dif = [['Movimento', giornoMese(x.v.data) + ', ' + (x.v.nome || ''), giornoMese(r.v.data) + ', ' + (r.v.nome || '')]]; } }
+  const stip = new Map(ES.filter((x) => x.v.ent === 'stip' && x.v.mese).map((x) => [x.v.mese, x]));
+  for (const r of righe) if (!r.st) { const ms = r.v.ent === 'stip' ? r.v.mese || mesePaga(r.v.data) : '', x = ms && stip.get(ms); if (x) { r.st = 'dubbio'; r.solo = true; r.di = x; r.dif = [['Stipendio', MESI[+ms.slice(5) - 1] + ', ' + eu(x.v.importo) + ' €', eu(r.v.importo) + ' €']]; } else r.st = 'nuovo'; }
+}
+
+// ---------- unione ----------
+// Un numero ricavato dal contenuto: lo stesso file caricato su telefono e PC non crea doppioni
+function codiceDa(t) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); }
+function idNuovo(lista, pre, chiave) { let id = pre + codiceDa(chiave), n = 1; while (D[lista].some((x) => x.id === id && !x.via)) id = pre + codiceDa(chiave + '#' + ++n); return id; }
+const siApplica = (I, r) => r.st === 'nuovo' || (r.st === 'diverso' && (I.sc[r.f] === 'file' || (r.vuoti || []).length > 0)) || (r.st === 'dubbio' && I.du[r.f] === 'file');
+// Prova l'unione su una copia dei dati e restituisce il risultato. I dati veri non cambiano
+function simulaCarico(I) {
+  const vera = D;
+  try {
+    // "Tieni i miei": della riga passano solo le caselle che da me sono vuote
+    const parte_ = (r) => (r.st !== 'diverso' || I.sc[r.f] === 'file' ? r : { ...r, saldo: false, v: Object.fromEntries(Object.entries(r.v).filter(([c]) => foglioM(r.f).col.find((x) => x[0] === c)[3] ? !['saldo', 'obiettivo', 'importo', 'netto', 'lordo', 'prossima', 'scadenza'].includes(c) : r.vuoti.includes(c))) });
+    const usa = (k) => I.righe.filter((r) => r.f === k && siApplica(I, r)).map(parte_), o = oggi(), scrivi = (lista, ...x) => { D = { ...D, [lista]: metti(lista, ...x) }; }, trova = (lista, n) => (n ? vivi(D[lista]).find((x) => piano_(x.nome) === piano_(n)) : null), idC = (n) => (trova('conti', n) || {}).id || null, idK = (n) => (trova('categorie', n) || {}).id || '', unico = vivi(D.conti).length === 1 ? vivi(D.conti)[0].id : null;
+    const tolte = (v, w) => ({ ...w, ...pieni(v) });
+    for (const r of usa('lavoro')) {
+      const v = r.v, i = D.impostazioni, p = { ...i.paga }; if (v.chi) { if (p.chi !== v.chi) p.feste = undefined; p.chi = v.chi; p.scelto = true; } if (v.dal || v.al) { p.tutto = false; p.dal = v.dal || p.dal; p.al = v.al || p.al; } if (v.fam) { p.famOn = true; p.fam = v.fam; } if (v.feste != null) p.feste = v.feste; if (v.aumento || v.aumentoM) p.aum = { ...(p.aum || {}), ...(v.aumento ? { lordo: v.aumento } : {}), ...(v.aumentoM ? { m: v.aumentoM } : {}) }; if (v.tfr0) { p.tfr0 = v.tfr0; p.tfr = p.tfr && p.tfr !== 'no' ? p.tfr : 'mese'; } if (v.ore) p.oreG = v.ore;
+      const M = lavoroDi(p.chi).mens, mens = v.mens || i.mensilita;
+      D = { ...D, impostazioni: { ...i, paga: p, mensilita: M.includes(mens) ? mens : M[0], ...(v.entrate ? { entrateMese: v.entrate } : {}), ...(v.parte ? { tipoMese: v.parte } : {}), ...(v.giorno ? { giornoStipendio: Math.round(v.giorno) } : {}), ...(v.sett ? { fineSettimana: v.sett } : {}) } };
+    }
+    for (const r of usa('cat')) {
+      const v = tolte(r.v, r.di ? r.di.v : DI_SERIE.cat), id = r.id || chiaveTesto(v.nome), c = D.categorie.find((x) => x.id === id && !x.via), a = D.aree.find((x) => x.id === id && !x.via), b = D.buste.find((x) => x.categoria === id && !x.via);
+      scrivi('categorie', { ...(c || {}), id, nome: v.nome.trim(), area: id, quotidiana: v.ogni, essenziale: v.essenziale, attiva: v.attiva, ...(v.cosa ? { cosa: v.cosa } : {}), via: undefined });
+      scrivi('aree', { ...(a || {}), id, nome: v.nome.trim(), gruppo: v.gruppo, quota: v.limite ?? (a ? a.quota : 0), via: undefined }); scrivi('buste', { ...(b || { saldo: 0 }), id: b ? b.id : 'b-' + id, categoria: id, quota: v.limite ?? (b ? b.quota : 0), via: undefined });
+    }
+    for (const r of usa('conti')) { if (r.di) { const c = D.conti.find((x) => x.id === r.id), v = r.v; scrivi('conti', { ...c, ...(v.tipo ? { tipo: v.tipo } : {}), ...(v.seguito != null ? { seguito: v.seguito } : {}), ...(v.data ? { dataSaldo: v.data, saldoIniziale: v.saldo } : {}) }); } else { const v = tolte(r.v, DI_SERIE.conti); r.nid = idNuovo('conti', 'c', 'conto|' + piano_(v.nome)); scrivi('conti', { id: r.nid, nome: v.nome.trim(), tipo: v.tipo, seguito: v.seguito, saldoIniziale: v.saldo, dataSaldo: v.data || o, profiloImport: null }); } }
+    const me = tuttiMesi()[0], mensile = (ob, gia, sc) => Math.round(quotaPerMese(ob, gia, mesiDa(me.dal, sc)));
+    for (const r of usa('salv')) {
+      const s = r.di && D.salvadanai.find((x) => x.id === r.id), v = r.di ? tolte(r.v, r.di.v) : tolte(r.v, { gia: 0, ...DI_SERIE.salv }), mia = r.v.mensile != null || !!(s && s.quotaMia);
+      if (!s) r.nid = idNuovo('salvadanai', 's', 'salv|' + piano_(v.nome));
+      scrivi('salvadanai', { ...(s || { nato: o, saldo: v.gia, saldoFermo: v.dove === 'conto' ? v.gia : 0 }), id: s ? s.id : r.nid, nome: v.nome.trim(), obiettivo: v.obiettivo, scadenza: v.scadenza, mensile: r.v.mensile ?? (s && s.quotaMia ? s.mensile : mensile(v.obiettivo, v.gia, v.scadenza)), quotaMia: mia, dove: v.dove, acceso: v.acceso });
+    }
+    // movimenti
+    const conto = (n) => idC(n) || (trova('salvadanai', n) || {}).id || null, conta = new Map(), nuovi = [], stipendi = [], rimborsi = [], suo = (id) => { const s = vivi(D.salvadanai).find((x) => x.id === id); return !!s && sulConto(s); }, vivo_ = new Set(vivi(D.movimenti).map((m) => m.id)), regole = vivi(D.regole);
+    for (const r of [...usa('mov')].sort((a, b) => (a.v.data < b.v.data ? -1 : a.v.data > b.v.data ? 1 : a.r - b.r))) {
+      const v = r.v, k = [v.data, v.tipo, v.importo, piano_(v.conto), piano_(v.verso), piano_(v.nome)].join('|'), n = (conta.get(k) || 0) + 1; conta.set(k, n);
+      let id = 'x' + codiceDa(k + '#' + n), j = n; while (vivo_.has(id)) id = 'x' + codiceDa(k + '#' + ++j); vivo_.add(id); r.nid = id;
+      const da = conto(v.conto), a = v.tipo === 'giroconto' ? conto(v.verso) : null, stip = v.ent === 'stip', mese = stip ? v.mese || mesePaga(v.data) : '', sal = v.salv ? trova('salvadanai', v.salv) : null;
+      const m = { id, data: v.data, tipo: v.tipo, centesimi: v.importo, conto: da, versoConto: a, nome: v.tipo === 'entrata' ? v.nome || (stip ? 'Stipendio di ' + nomeS(mese) : VOCI_S[v.ent] || (v.ent === 'reg' ? 'Regalo' : 'Entrata')) : v.tipo === 'rimborso' ? 'Rimborso ' + v.nome.replace(/^rimborso\s+/i, '') : v.nome, descrizione: '', categoria: v.tipo === 'spesa' ? idK(v.cat) || proponiCategoria(v.nome, '', regole) : '', nota: v.nota || '', origine: 'manuale', impronta: null, ricorrenza: null, collegato: null, quotaPersonale: v.parte != null ? Math.min(v.importo, Math.abs(v.parte)) : null, fermo: v.tipo !== 'giroconto' ? undefined : suo(a) ? 'entra' : suo(da) ? 'libera' : undefined };
+      if (v.tipo === 'entrata') { m.genere = stip ? 'stip' : v.ent === 'sec' ? 'sec' : 'una'; m.voce = stip ? mese : VOCI_S[v.ent] || v.ent === 'reg' ? v.ent : undefined; if (stip && r.dentro && r.dentro.length) m.dentro = r.dentro; if (v.ent === 'sec' && v.dich != null) m.dich = v.dich ? 'si' : 'no'; if (stip) stipendi.push(v.data); }
+      if (v.tipo === 'spesa' && (v.una || sal)) m.una = true;
+      if (v.tipo === 'rimborso') rimborsi.push(m);
+      nuovi.push(m);
+      if (sal) { m.da = sal.id; nuovi.push({ id: 'ds-' + id, data: v.data, tipo: 'giroconto', centesimi: v.importo, conto: sal.id, versoConto: da, nome: 'Da ' + sal.nome + ': ' + m.nome, descrizione: '', categoria: '', nota: '', origine: 'fondo', fermo: sulConto(sal) ? 'libera' : undefined, impronta: null, ricorrenza: null, collegato: id, quotaPersonale: null }); }
+    }
+    if (nuovi.length) {
+      scrivi('movimenti', ...nuovi);
+      const spese = vivi(D.movimenti).filter((m) => m.tipo === 'spesa').sort((a, b) => (a.data < b.data ? 1 : -1));
+      for (const m of rimborsi) { const n = piano_(m.nome.slice(9)), s = spese.find((x) => x.data <= m.data && piano_(x.nome) === n) || spese.find((x) => x.data <= m.data && stesso(x.nome, m.nome.slice(9))); if (s) m.collegato = s.id; }
+      if (rimborsi.length) scrivi('movimenti', ...rimborsi);
+    }
+    // mesi: dalle date degli stipendi e dal foglio Inizio dei mesi
+    const inizi = [...stipendi, ...usa('mesi').map((r) => r.v.dal)];
+    if (inizi.length && D.impostazioni.tipoMese === 'stipendio') D = { ...D, mesi: mesiDaStipendi(inizi) };
+    // il saldo scritto nel file è quello vero: sistemo il punto di partenza
+    let C = conti_();
+    const prima = { saldi: C.saldi, salv: C.salv };
+    for (const r of usa('conti')) if (!r.v.data && r.v.saldo != null && (!r.di || r.saldo || r.st === 'diverso')) { const id = r.nid || r.id, c = D.conti.find((x) => x.id === id), d = r.v.saldo - C.saldi.get(id); if (d) scrivi('conti', { ...c, saldoIniziale: c.saldoIniziale + d }); }
+    for (const r of usa('salv')) if (r.v.gia != null || r.nid) { const id = r.nid || r.id, s = D.salvadanai.find((x) => x.id === id), g = r.v.gia ?? 0, d = r.di && r.v.gia == null ? 0 : g - C.salv.get(id); if (d || sulConto(s)) scrivi('salvadanai', { ...s, saldo: s.saldo + d, saldoFermo: sulConto(s) ? (s.saldoFermo || 0) + g - C.fermi.get(id) : s.saldoFermo || 0 }); }
+    // la cifra scritta comprende già la parte di questo mese: l'app non la aggiunge un'altra volta
+    const mv = mesiVeri()[0]; if (mv) for (const r of usa('salv')) if (r.nid && sulConto(D.salvadanai.find((x) => x.id === r.nid))) scrivi('movimenti', { id: 'av-' + mv.id + '-' + r.nid, data: mv.dal, tipo: 'giroconto', centesimi: 0, conto: null, versoConto: r.nid, nome: 'Già compresa', origine: 'fondo', fermo: 'entra', via: true });
+    // spese fisse
+    for (const r of usa('fisse')) {
+      const x = r.di && D.ricorrenze.find((y) => y.id === r.id), v = r.di ? tolte(r.v, r.di.v) : tolte(r.v, DI_SERIE.fisse);
+      const y = { ...(x || { fondoDal: '' }), id: x ? x.id : (r.nid = idNuovo('ricorrenze', 'k', 'fissa|' + piano_(v.nome) + '|' + v.importo + '|' + v.tipo)), nome: v.nome.trim(), tipo: v.tipo, centesimi: v.importo, variabile: v.varia, conto: idC(v.conto) || (x ? x.conto : unico), categoria: v.tipo === 'spesa' ? idK(v.cat) || proponiCategoria(v.nome, '', regole) : '', ogniMesi: v.ogni, prossima: v.prossima, giorno: r.giorno || (x && !('prossima' in r.v) ? x.giorno : +v.prossima.slice(8)), fine: v.fine || null, chi: v.chi, genere: v.genere };
+      scrivi('ricorrenze', y); if (!x) { const vecchi = vecchiDi(y); if (vecchi.length) scrivi('movimenti', ...vecchi); }
+    }
+    // rate e prestiti
+    const piani = usa('piano'), toccati = new Set(piani.map((r) => piano_(r.v.nome))), scritte = (n) => piani.filter((r) => !r.v.finale && piano_(r.v.nome) === piano_(n)).length;
+    for (const r of usa('rate')) {
+      const x = r.di && D.finanziamenti.find((y) => y.id === r.id), v = r.di ? tolte(r.v, r.di.v) : tolte(r.v, DI_SERIE.rate), rev = v.forma === 'revolving', fo = forma(v.forma), quinto = v.forma === 'quinto', q = Math.round(v.quante || 0); toccati.add(piano_(v.nome));
+      const pag = v.pagate != null ? Math.min(q, Math.round(v.pagate)) : rev || !v.prima ? 0 : rateScadute(v.prima, q, o), cambiaPiano = !x || ['prima', 'quante', 'importo', 'pagate'].some((c) => c in r.v && r.v[c] !== r.di.v[c]);
+      // se il foglio Rate una per una le ha tutte, valgono quelle. Se ne ha solo alcune, correggono il piano
+      let rate = x ? x.rate : []; if (!x && scritte(v.nome) >= Math.max(1, q)) rate = []; else if (!rev && v.prima && q && v.importo && cambiaPiano) { const vecchie = new Map((x ? x.rate : []).filter((y) => y.movimento).map((y) => [y.data.slice(0, 7), y])); rate = pianoRate(v.prima, q, v.importo, pag).map((y) => { const w = vecchie.get(y.data.slice(0, 7)); return w ? { ...y, pagata: w.pagata, movimento: w.movimento } : y; }); }
+      scrivi('finanziamenti', { ...(x || { chi: 'banca', versato: 0, maxiPagata: '', salvadanaio: '' }), id: x ? x.id : (r.nid = idNuovo('finanziamenti', 'f', 'rata|' + piano_(v.nome))), nome: v.nome.trim(), forma: v.forma, conto: quinto ? null : idC(v.conto) || (x ? x.conto : unico), categoria: quinto ? '' : idK(v.cat) || (x ? x.categoria : vivi(D.categorie).some((c) => c.id === (CAT_FORMA[fo[0]] || 'svago')) ? CAT_FORMA[fo[0]] || 'svago' : ''), anticipo: v.anticipo || 0, variabile: v.varia, rate, rata: v.importo || 0, debito: rev ? v.debito || 0 : 0, prossima: rev ? v.prima || '' : '', giorno: v.prima ? +v.prima.slice(8) : 1, maxi: v.finale || 0, fine: v.finale ? v.fine : '', ...(x ? {} : { maxiData: '' }), ...(r.v.salv && trova('salvadanai', r.v.salv) ? { salvadanaio: trova('salvadanai', r.v.salv).id } : {}), _gia: r.v.gia || 0 });
+      const suo_ = r.v.salv && trova('salvadanai', r.v.salv); if (suo_) scrivi('salvadanai', { ...suo_, finanziamento: x ? x.id : r.nid });
+    }
+    for (const r of piani) {
+      const f = trova('finanziamenti', r.v.nome); if (!f) continue; const v = r.v, l = [...f.rate], j = l.findIndex((x) => x.data.slice(0, 7) === v.data.slice(0, 7));
+      if (v.finale) { scrivi('finanziamenti', { ...f, maxi: v.importo, maxiData: v.data, maxiPagata: v.pagata ? v.data : '', fine: f.fine || 'pago' }); continue; }
+      const y = { ...(j >= 0 ? l[j] : { id: 'r' + codiceDa(v.data) }), data: v.data, centesimi: v.importo, pagata: (v.pagata ?? v.data < o) ? (j >= 0 && l[j].pagata) || (v.data > o ? o : v.data) : '' }; if (j >= 0) l[j] = y; else l.push(y);
+      scrivi('finanziamenti', { ...f, rate: perData(l), rata: f.rata || v.importo, giorno: f.rate.length ? f.giorno : +v.data.slice(8) });
+    }
+    for (const n of toccati) {
+      const f0 = trova('finanziamenti', n); if (!f0) continue; const { _gia, ...f } = f0, ult = perData(f.rate).slice(-1)[0], can = ['leasing', 'noleggio'].includes(f.forma);
+      if (f.maxi && !f.maxiData && ult) f.maxiData = avanza(ult.data, 1);
+      if (f.maxi && f.maxiData && !f.maxiPagata && f.fine === 'pago' && !vivi(D.salvadanai).some((s) => s.id === f.salvadanaio)) {
+        const nome = (can ? 'Riscatto ' : 'Rata finale ') + f.nome, c = trova('salvadanai', nome), dS = aggiungi(f.maxiData.slice(0, 8) + '01', -1), sc = dS > o ? dS : f.maxiData, s = c || { id: idNuovo('salvadanai', 's', 'finale|' + piano_(f.nome)), nome, obiettivo: f.maxi, saldo: _gia || 0, saldoFermo: 0, scadenza: sc, acceso: true, dove: 'altro', mensile: mensile(f.maxi, _gia || 0, sc), nato: o };
+        scrivi('salvadanai', { ...s, finanziamento: f.id }); f.salvadanaio = s.id;
+      }
+      // rate già scritte tra i movimenti: le collego, così non contano due volte
+      const presi = [], liberi = vivi(D.movimenti).filter((m) => m.tipo === 'spesa' && !fissa(m) && !m.tassa && (!f.conto || m.conto === f.conto));
+      if (!['revolving', 'quinto'].includes(f.forma)) f.rate = f.rate.map((r) => { if (r.movimento) return r; const m = liberi.find((y) => !presi.some((p) => p.id === y.id) && y.centesimi === r.centesimi && Math.abs(giorni(y.data, r.data)) <= 10 && (stesso(y.nome, f.nome) || r.centesimi >= 5000)); if (!m) return r; presi.push({ ...m, finanziamento: f.id, scadenza: r.data, categoria: f.categoria, una: undefined }); return { ...r, pagata: m.data, movimento: m.id }; });
+      scrivi('finanziamenti', f); if (presi.length) scrivi('movimenti', ...presi);
+    }
+    for (const r of usa('date')) { const x = r.di && D.scadenze.find((y) => y.id === r.id); scrivi('scadenze', { ...(x || {}), id: x ? x.id : idNuovo('scadenze', 'd', 'data|' + piano_(r.v.nome) + r.v.data), nome: r.v.nome.trim(), data: r.v.data, preavviso: Math.max(0, Math.round(r.v.preavviso ?? (x ? x.preavviso : 30))) }); }
+    for (const r of usa('parole')) { const c = idK(r.v.cat); if (c) D = { ...D, regole: impara(r.v.parola, c, D.regole) }; }
+    for (const r of usa('s730')) { const { anno, ...v } = r.v; D = { ...D, impostazioni: { ...D.impostazioni, ...con730(anno, { ...v, ...(v.altri != null || v.altriT != null ? { altriOn: true } : {}) }) } }; }
+    // buste paga: gli stessi calcoli del modulo
+    const buste = [...usa('buste')].sort((a, b) => (a.v.mese < b.v.mese ? -1 : 1)), noi = D.impostazioni.paga.chi === 'noipa';
+    for (const r of buste) {
+      const v = r.di ? tolte(r.v, r.di.v) : tolte(r.v, DI_SERIE.buste), t = (c) => (c ? eu(c) : ''), co = [], x = {}, piu = (k, q) => { if (q) { co.push(k); x[k] = String(q); } };
+      ['stra', 'pre', 'arr', 'rid', 's7', 'ese', 'bon'].forEach((k) => piu(k, v[k] ? eu(v[k]) : '')); piu('fest', v.fest ? String(v.fest).replace('.', ',') : ''); piu('ass', v.ass ? String(v.ass).replace('.', ',') : '');
+      const b = { ...BP0(), id: r.di ? r.id : '', m: v.mese, t: v.tipo, acc: v.acc || '', co, x, al: v.al || 15, sempre: true, v: { ...V0(), netto: t(v.netto), lordo: t(v.lordo), fisse: t(v.lordo - (noi ? v.acces || 0 : 0)), acc: t(v.acces), contr: t(v.contr), irpef: t(v.irpef), addiz: t(v.addiz), impo: t(v.impo) }, mano: { netto: true, lordo: true, fisse: true, acc: true, contr: true, irpef: true, addiz: true, impo: v.impo != null }, tI: v.impoA ? t(v.impoA) : '', tR: t(v.irpefA) || '0', tB: t(v.bonA) };
+      const y = bustaDa(b, null, calcolaBusta(b, null)); r.nid = y.id;
+      Object.assign(y, { cong: v.cong || 0, tfrM: v.tfrM || y.tfrM || 0, tfr: v.tfr || y.tfr || 0, ferie: v.ferie || 0, permessi: v.perm || 0, ferieU: v.ferie ? v.ferieU || 'g' : y.ferieU, permU: v.perm ? v.permU || 'o' : y.permU, via: undefined });
+      if (!v.acc) y.accredito = accreditoPer(v.mese); if (!noi) { y.fisse = 0; y.accessorie = 0; }
+      scrivi('bustePaga', y);
+    }
+    if (buste.length) { const p = D.impostazioni.paga, tf = buste.some((r) => r.v.tfr) ? 'tot' : buste.some((r) => r.v.tfrM) ? 'mese' : ''; D = { ...D, bustePaga: conTotali(D.bustePaga), impostazioni: { ...D.impostazioni, paga: { ...p, scelto: true, ...(tf && !p.tfr ? { tfr: tf } : {}) } } }; }
+    C = conti_();
+    // saldi e salv: con i movimenti nuovi, prima di sistemare il punto di partenza. dopo e dopoS: alla fine
+    return { dati: D, saldi: prima.saldi, salv: prima.salv, dopo: C.saldi, dopoS: C.salv };
+  } finally { D = vera; }
+}
+
+// ---------- pagina ----------
+const RIGA_M = { // come si legge una riga nell'anteprima: [titolo, sotto, a destra]
+  conti: (v) => [v.nome, NOTIPO[v.tipo || 'corrente'], v.saldo != null ? eu(v.saldo) + ' €' : ''], salv: (v) => [v.nome, 'Entro il ' + giornoMese(v.scadenza) + ' ' + v.scadenza.slice(0, 4), eu(v.gia || 0) + ' di ' + eu(v.obiettivo) + ' €'], cat: (v) => [v.nome, v.cosa || '', v.limite ? eu(v.limite) + ' €' : ''],
+  mov: (v) => [v.nome || (v.ent === 'stip' ? 'Stipendio' : grande(({ spesa: 'spesa', entrata: 'entrata', giroconto: 'spostamento', rimborso: 'rimborso' })[v.tipo])), giornoMese(v.data) + ' ' + v.data.slice(0, 4) + ' · ' + v.conto + (v.verso ? ' verso ' + v.verso : v.cat ? ' · ' + v.cat : ''), (v.tipo === 'spesa' ? MENO : v.tipo === 'giroconto' ? '' : PIU) + eu(v.importo) + ' €'],
+  fisse: (v) => [v.nome, grande(FREQ[v.ogni || 1]) + ', la prossima il ' + giornoMese(v.prossima), eu(v.importo) + ' €'], rate: (v) => [v.nome, forma(v.forma || 'personale')[2] + (v.quante ? ', ' + v.quante + ' rate' : ''), v.importo ? eu(v.importo) + ' €' : ''], piano: (v) => [v.nome, (v.finale ? 'Rata finale del ' : 'Rata del ') + giornoMese(v.data) + ' ' + v.data.slice(0, 4), eu(v.importo) + ' €'],
+  date: (v) => [v.nome, giornoMese(v.data) + ' ' + v.data.slice(0, 4), ''], lavoro: (v) => ['Lavoro e mese', [v.chi && lavoroDi(v.chi).n, v.mens && v.mens + ' mensilità', v.giorno && 'stipendio il giorno ' + v.giorno].filter(Boolean).join(', '), ''], buste: (v) => [(v.tipo && v.tipo !== 'Mensile' ? v.tipo + ', ' : '') + MESI[+v.mese.slice(5) - 1] + ' ' + v.mese.slice(0, 4), 'Lordo ' + eu(v.lordo) + ' €', eu(v.netto) + ' €'],
+  s730: (v) => ['Anno ' + v.anno, Object.keys(v).length - 1 + ' voci', ''], parole: (v) => ['"' + v.parola + '"', 'va in ' + v.cat, ''], mesi: (v) => ['Mese dal ' + giornoMese(v.dal), v.dal.slice(0, 4), '']
+};
+const NOMI_ST = { nuovo: ['nuovo', 'nuovi'], uguale: ['già presente', 'già presenti'], diverso: ['diverso dal tuo', 'diversi dai tuoi'], dubbio: ['forse già presente', 'forse già presenti'], errore: ['da correggere', 'da correggere'] };
+async function scaricaModelloM(pieno) {
+  const nome = pieno ? 'I-miei-dati-Le-mie-spese.xlsx' : 'Modello-Le-mie-spese.xlsx';
+  await scaricaTesto(nome, faiModello(pieno), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  set({ ctF: nome, toast: 'File pronto: ' + nome, prima: null });
+}
+async function apriCarico(file, campo_) {
+  if (!file) return;
+  let ct = null;
+  try {
+    const fogli = await leggiFile(file); ct = preparaCarico(fogli);
+    if (!ct.righe.length) ct = { err: ct.visti.size ? 'Il file è vuoto: scrivi almeno una riga sotto l\'esempio.' : 'Questo file non è il modello. Se è un estratto conto della banca, usa "Carica dalla banca".' };
+  } catch (e) { ct = { err: e.message && !/undefined|null|not a|cannot|invalid|function/i.test(e.message) ? e.message : 'Non riesco a leggere questo file. Salvalo in formato Excel, .xlsx, e riprova.' }; }
+  if (campo_) campo_.value = '';
+  set({ ct, toast: '', y: 0 }); const m = document.querySelector('main'); if (m) m.scrollTop = 0;
+}
+function confermaCarico() {
+  const I = U.ct, S = simulaCarico(I), n = {}, prima = D, quanti = I.righe.filter((r) => siApplica(I, r)).length;
+  for (const l of LISTE) if (S.dati[l] !== D[l]) n[l] = S.dati[l];
+  if (S.dati.impostazioni !== D.impostazioni) n.impostazioni = S.dati.impostazioni;
+  if (!Object.keys(n).length) return set({ toast: 'Non c\'è niente di nuovo da caricare', prima: null });
+  cambia(n, { toast: '' }, false);
+  // per annullare: che cosa ho aggiunto e com'era quello che ho cambiato
+  const diario = { liste: {}, imp: n.impostazioni ? { prima: prima.impostazioni, mod: D.impostazioni.mod } : null };
+  for (const l of LISTE) if (D[l] !== prima[l]) { const v = new Map(prima[l].map((x) => [x.id, x])); diario.liste[l] = D[l].filter((x) => v.get(x.id) !== x).map((x) => ({ id: x.id, mod: x.mod, prima: v.get(x.id) || null })); }
+  set({ ct: { fatto: true, quanti, diario, fuori: I.righe.filter((r) => r.st === 'errore').length, riv: vivi(D.movimenti).filter((m) => m.tipo === 'spesa' && !m.categoria && !m.tassa).length } });
+}
+function annullaCarico() { // toglie quello che ha aggiunto e rimette quello che ha cambiato. Le modifiche fatte dopo restano
+  const g = U.ct.diario, n = {};
+  for (const [l, v] of Object.entries(g.liste)) { const m = new Map(v.map((x) => [x.id, x])); n[l] = D[l].map((x) => { const y = m.get(x.id); return !y ? x : !y.prima || y.prima.via ? { ...x, via: true, mod: adesso() } : x.mod === y.mod ? { ...y.prima, mod: adesso() } : x; }); }
+  if (g.imp && D.impostazioni.mod === g.imp.mod) n.impostazioni = g.imp.prima;
+  cambia(n, { ct: null, toast: 'Caricamento annullato: dati come prima' }, false);
+}
+// le prime differenze, da leggere sopra la domanda: chi, che cosa, com'è da te e com'è nel file
+const diffM = (l) => [...l.slice(0, 4).map((r, j) => ({ $id: j, n: RIGA_M[r.f]({ ...(r.di ? r.di.v : {}), ...r.v })[0], d: (r.dif || []).slice(0, 3).map(([c, a, b]) => c + ': da te ' + a + ', nel file ' + b).join('. ') + ((r.dif || []).length > 3 ? ' e altro.' : '') })), ...(l.length > 4 ? [{ $id: 'x', n: 'E altre ' + (l.length - 4), d: 'Tocca il foglio per vederle tutte.' }] : [])];
+let memoCt = null;
+function vistaCarica({ conti, salvad }) {
+  if (U.screen !== 'carica') return { ct: {} };
+  const I = U.ct, q = (n, k) => n + ' ' + NOMI_ST[k][n === 1 ? 0 : 1];
+  const ct = { p1: !I || !!I.err, p2: !!I && !!I.righe, p3: !!I && !!I.fatto, err: (I && I.err) || '', vuoto: () => scaricaModelloM(false), pieno: () => scaricaModelloM(true), pronto: U.ctF || '', copia: () => copiaTesto(richiestaM(), 'Richiesta copiata: incollala in una chat con Claude e allega il modello'), file: (e) => apriCarico(e.target.files[0], e.target), fogliM: MODELLO.map((f) => ({ $id: f.k, n: f.n, d: f.d, ic: IC[f.ic] })), lascia: () => set({ ct: null }) };
+  if (ct.p3) return { ct: Object.assign(ct, { fine: I.quanti === 1 ? 'Ho caricato 1 riga' : 'Ho caricato ' + I.quanti + ' righe', fuori: I.fuori ? (I.fuori === 1 ? '1 riga era' : I.fuori + ' righe erano') + ' da correggere e non l\'ho caricata.' : '', riv: I.riv ? (I.riv === 1 ? '1 spesa è' : I.riv + ' spese sono') + ' senza categoria. ' + (I.riv === 1 ? 'La trovi' : 'Le trovi') + ' in "Da fare".' : '', annulla: annullaCarico, home: () => set({ screen: 'home', ct: null, toast: '' }), altro: () => set({ ct: null }), avvio: !D.impostazioni.pronta, vaiAvvio: () => set({ screen: 'avvio', ct: null, toast: '' }) }) };
+  if (!ct.p2) return { ct };
+  const chiave = JSON.stringify([I.sc, I.du, I.en]); if (!memoCt || memoCt.I !== I.righe || memoCt.chiave !== chiave) memoCt = { I: I.righe, chiave, S: simulaCarico(I) };
+  const S = memoCt.S, C = conti_(), quanti = I.righe.filter((r) => siApplica(I, r) && !r.auto).length, setI = (o) => set({ ct: { ...U.ct, ...o } });
+  const errori = new Map(); for (const r of I.righe) if (r.st === 'errore') for (const e of r.err) { const k = foglioM(r.f).n + '|' + e; errori.set(k, [...(errori.get(k) || []), r.r]); }
+  const fogli = MODELLO.map((f) => {
+    const l = I.righe.filter((r) => r.f === f.k && !r.auto); if (!l.length) return null;
+    const ch = f.k === 'mov' ? l.filter((r) => r.chiedi && siApplica(I, r)) : [], scelta = I.en || '', N = (k) => l.filter((r) => r.st === k), on = I.ap === f.k, mostra_ = l.filter((r) => r.st !== 'errore' && r.st !== 'uguale'), dv = N('diverso').length, du = N('dubbio').length;
+    return { $id: f.k, n: f.n, ic: IC[f.ic], d: ['nuovo', 'diverso', 'dubbio', 'uguale', 'errore'].filter((k) => N(k).length).map((k) => q(N(k).length, k)).join(' · '), on, fr: on ? SU_ : GIU_, apri: () => setI({ ap: on ? '' : f.k }),
+      dvL: diffM(N('diverso')), duL: diffM(N('dubbio')),
+      dv: dv > 0, dvT: dv === 1 ? 'Una riga è diversa da quella che hai. Quale tengo?' : dv + ' righe sono diverse da quelle che hai. Quali tengo?', dvS: [['', 'Tieni i miei'], ['file', 'Usa il file']].map(([k, n]) => ({ n, ...chip((I.sc[f.k] || '') === k), pick: () => setI({ sc: { ...I.sc, [f.k]: k } }) })),
+      du: du > 0, duT: du === 1 ? (N('dubbio')[0].solo ? 'C\'è già lo stipendio di quel mese. È lo stesso?' : 'Una riga ha lo stesso importo di un movimento che c\'è già, lo stesso giorno o quello vicino. È lo stesso?') : du + ' righe sembrano già presenti: stesso importo negli stessi giorni, o stipendio dello stesso mese. Sono gli stessi?', duS: [['', du === 1 ? 'Sì, saltalo' : 'Sì, saltali'], ['file', du === 1 ? 'No, aggiungilo' : 'No, aggiungili']].map(([k, n]) => ({ n, ...chip((I.du[f.k] || '') === k), pick: () => setI({ du: { ...I.du, [f.k]: k } }) })),
+      en: ch.length > 0, enT: ch.length === 1 ? 'Un\'entrata non dice che cos\'è: ' + (ch[0].v.nome || 'senza nome') + ', ' + eu(ch[0].v.importo) + ' €. Scegli tu.' : ch.length + ' entrate non dicono che cosa sono: ' + ch.slice(0, 4).map((r) => (r.v.nome || 'senza nome') + ' ' + eu(r.v.importo) + ' €').join(', ') + (ch.length > 4 ? '…' : '') + '. Scegli tu.', enS: [['una', 'Una volta sola'], ['sec', 'Seconda entrata'], ['reg', 'Regalo']].map(([k, n]) => ({ n, ...chip(scelta === k), pick: () => { I.righe.forEach((r) => { if (r.chiedi) r.v.ent = k; }); setI({ en: k }); } })),
+      righe: on ? mostra_.slice(0, 40).map((r, j) => { const [n, d, v] = RIGA_M[f.k]({ ...(r.di ? r.di.v : {}), ...r.v }); return { $id: j, n, d: r.dif ? r.dif.map(([c, a, b]) => c + ': ' + a + ' → ' + b).join(' · ') : d, v, st: r.completa ? 'Completa' : r.st === 'nuovo' ? 'Nuovo' : (r.st === 'diverso' ? I.sc : I.du)[r.f] === 'file' ? 'Dal file' : r.st === 'dubbio' ? 'Saltato' : 'Resta il tuo' }; }) : [], altre: on && mostra_.length > 40 ? 'E altre ' + (mostra_.length - 40) + ' righe.' : '', solo: on && !mostra_.length ? 'Niente di nuovo in questo foglio.' : '' };
+  }).filter(Boolean);
+  const manca_ = !I.en && I.righe.some((r) => r.chiedi && siApplica(I, r));
+  const saldi = [...vivi(S.dati.conti).map((c) => ({ n: c.nome, a: C.saldi.get(c.id), b: S.dopo.get(c.id) })), ...vivi(S.dati.salvadanai).map((s) => ({ n: s.nome, a: C.salv.get(s.id), b: S.dopoS.get(s.id) }))].filter((x) => x.a !== x.b).map((x) => ({ $id: x.n, n: x.n, v: x.a == null ? eu(x.b) + ' €' : eu(x.a) + ' → ' + eu(x.b) + ' €' }));
+  return { ct: Object.assign(ct, { fogli, avvisi: I.avvisi, saldi, conSaldi: saldi.length > 0, errN: [...errori].slice(0, 30).map(([k, l], j) => { const [n, e] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)]; return { $id: j, t: n + ', ' + (l.length === 1 ? 'riga ' + l[0] : 'righe ' + l.slice(0, 8).join(', ') + (l.length > 8 ? ' e altre ' + (l.length - 8) : '')), d: e }; }), conErr: errori.size > 0, errT: (() => { const n = I.righe.filter((r) => r.st === 'errore').length; return n === 1 ? '1 riga da correggere' : n + ' righe da correggere'; })(),
+    ok: quanti > 0 && !manca_, prima_: quanti > 0 && manca_ ? 'Prima di unire, scegli che cosa sono le entrate senza tipo, qui sopra in Movimenti.' : '', bott: quanti === 1 ? 'Unisci ai miei dati: 1 riga' : 'Unisci ai miei dati: ' + quanti + ' righe', nien: quanti ? '' : errori.size ? 'Per ora non c\'è niente da aggiungere: correggi le righe qui sopra e carica di nuovo il file.' : I.righe.some((r) => r.st === 'diverso' || r.st === 'dubbio') ? 'Con queste scelte non c\'è niente da aggiungere.' : 'Non c\'è niente da aggiungere: quello che si legge nel file c\'è già.', unisci: confermaCarico }) };
 }
 
 // Indirizzo web: icona sulla schermata Home e apertura senza internet. Un file locale salta tutto questo
@@ -4338,12 +5076,12 @@ async function blocca() {
   if (!D || !memoria.leggi('cassaforte')) return;
   await fila;
   clearTimeout(pianoSync); D = BASE = G = CHIAVE = null; CONFL = []; S.stato = 'no'; S.prove = null;
-  U = { ...U0(), porta: 'entra', scuro: U.scuro }; ridisegna();
+  BIO.chiave = null; BIO.no = 0; U = { ...U0(), porta: 'entra', scuro: U.scuro }; ridisegna();
 }
 async function cancellaTutto() {
   await fila;
   clearTimeout(pianoSync); D = BASE = G = CHIAVE = null; CONFL = [];
-  ['cassaforte', 'impronta', 'dati', 'base', 'github', 'conflitti', 'attesa', 'copiavecchia'].forEach((k) => memoria.togli(k));
+  ['cassaforte', 'impronta', 'dati', 'base', 'github', 'conflitti', 'attesa', 'copiavecchia', 'passkey'].forEach((k) => memoria.togli(k)); if (window.indexedDB) indexedDB.deleteDatabase('spese-sblocco');
   U = { ...U0(), porta: puoCifrare() ? 'crea' : 'senza', scuro: U.scuro, toast: 'Dati cancellati da questo dispositivo' }; ridisegna();
 }
 

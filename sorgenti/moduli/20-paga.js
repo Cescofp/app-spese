@@ -35,12 +35,13 @@ function conTotali(lista) {
 const Z0 = { mediche: 0, rimb: 0, casa: 0, casaP: 50, mutuo: 0, affitto: '', scuola: 0, pens: 0, altre: 0, detrazioni: 0, deduzioni: 0, altriOn: false, altri: 0, altriT: 0 };
 const annoVecchio730 = () => { const b = busteOrdinate().find((x) => x.tipo === 'Mensile'); return b ? annoB(b) : +oggi().slice(0, 4); };
 function dati730(anno) { const i = D.impostazioni, t = i.d730; return { ...Z0, ...(t ? t[anno] : anno === annoVecchio730() ? i.dati730 : null) }; }
-function scrivi730(anno, o, ui) {
+function con730(anno, o) { // le impostazioni con le spese di quell'anno
   const i = D.impostazioni, t = { ...(i.d730 || { [annoVecchio730()]: i.dati730 }) }, z = { ...dati730(anno), ...o }; t[anno] = z;
   // la versione 1.2.1 legge ancora le vecchie sei caselle
   const u = t[Math.max(...Object.keys(t).map(Number))], v = { ...Z0, ...u };
-  imposta({ d730: t, dati730: { mediche: v.mediche, rimb: v.rimb, altriOn: v.altriOn, altri: v.altri, altriT: v.altriT, altre: v.altre + v.scuola + Math.min(v.mutuo, 400000), detrazioni: v.detrazioni + Math.round(v.casa * v.casaP / 1000), deduzioni: v.deduzioni + v.pens } }, ui);
+  return { d730: t, dati730: { mediche: v.mediche, rimb: v.rimb, altriOn: v.altriOn, altri: v.altri, altriT: v.altriT, altre: v.altre + v.scuola + Math.min(v.mutuo, 400000), detrazioni: v.detrazioni + Math.round(v.casa * v.casaP / 1000), deduzioni: v.deduzioni + v.pens } };
 }
+const scrivi730 = (anno, o, ui) => imposta(con730(anno, o), ui);
 const euro730 = (z) => { const e = (c) => (c || 0) / 100; return { mediche: e(z.mediche), rimb: e(z.rimb), casa: e(z.casa), casaP: z.casaP || 50, mutuo: e(z.mutuo), affitto: z.affitto, scuola: e(z.scuola), pens: e(z.pens), altre: e(z.altre), detr: e(z.detrazioni), ded: e(z.deduzioni), altri: z.altriOn ? e(z.altri) : 0, altriT: e(z.altriT) }; };
 
 const inEuro = (b) => { const e = (c) => (c || 0) / 100; return { m: b.mese, impo: e(b.imponibile), irpef: e(b.irpef), lordo: e(b.lordo), contr: e(b.contributi), addiz: e(b.addizionali), netto: e(b.netto), vari: e(b.vari), esenti: e(b.esenti), rid: e(b.rid), ridT: e(b.ridT), meno: e(b.meno), cong: e(b.cong), bonusM: e(b.bonusM) }; };
@@ -141,7 +142,9 @@ function modificaBusta(b) {
 }
 // I numeri del modulo. Quelli scritti a mano restano; gli altri li calcolo dalla proposta e da quello che c'è di diverso
 function calcolaBusta(b, p) {
-  const L = lavoroDi(D.impostazioni.paga.chi), noi = D.impostazioni.paga.chi === 'noipa', e = (k) => cent(b.v[k] ?? '') / 100, q = (k) => (b.co.includes(k) ? Math.abs(cent(b.x[k] ?? '')) / 100 : 0), man = (k) => !!b.mano[k] || !p, norm = p ? p.norm : e('lordo') || e('fisse');
+  const L = lavoroDi(D.impostazioni.paga.chi), noi = D.impostazioni.paga.chi === 'noipa', e = (k) => cent(b.v[k] ?? '') / 100, q = (k) => (b.co.includes(k) ? Math.abs(cent(b.x[k] ?? '')) / 100 : 0), man = (k) => !!b.mano[k] || !p, 
+    // senza una proposta il lordo di un mese normale si ricava dal totale: tolgo le voci in più, e feste e assenze valgono un ventiseiesimo l'una
+    norm = p ? p.norm : Math.max(0, (e('lordo') ? e('lordo') - q('stra') - q('pre') - q('arr') - q('rid') : e('fisse')) / Math.max(0.1, 1 + (q('fest') - q('ass')) / 26));
   const giorno_ = norm / 26, festeN = b.co.includes('fest') ? q('fest') : p && !b.id ? p.feste.length : 0, festeE = r2(giorno_ * festeN), meno = r2(giorno_ * q('ass')), rid = q('rid'), solo = r2(q('stra') + q('pre') + q('arr') + festeE), c = p ? p.c : 0;
   const atteso = p ? r2(p.lordo - p.ex + solo + rid - meno) : 0;
   const acc = noi ? (man('acc') ? e('acc') : r2(q('stra') + q('pre') + rid)) : 0, fisse = noi ? (man('fisse') ? e('fisse') : r2(atteso - acc)) : 0, lordo = noi ? r2(fisse + acc) : man('lordo') ? e('lordo') : atteso;
@@ -151,18 +154,23 @@ function calcolaBusta(b, p) {
   return { lordo, fisse, acc, contr, impo, irpef, addiz, netto, rid, impRid, ridT, solo, meno, menoG: q('ass'), festeN, festeE, s7, ese, bon, altre, resta: r2(r2(lordo - contr - irpef - ridT - addiz + bon + s7 + ese) - netto), giusto, norm, cambio: p ? r2(lordo - atteso) : 0, cong: p && !b.mano.irpef ? p.cong : 0, cr };
 }
 function salvaBusta(b, p) {
-  const x = calcolaBusta(b, p), L = lavoroDi(D.impostazioni.paga.chi), C = (n) => Math.round(n * 100), no = (toast) => set({ toast, prima: null });
+  const x = calcolaBusta(b, p), no = (toast) => set({ toast, prima: null });
   if (!/^\d{4}-\d{2}$/.test(b.m || '')) return no('Scegli il mese della busta');
   if (!x.netto && !x.impo) return no('Scrivi almeno il netto e il lordo');
   if (!x.lordo && !x.impo) return no('Scrivi il lordo');
   if (x.contr > x.lordo && x.lordo) return no('I contributi non possono superare il lordo');
   if (x.irpef > Math.max(x.impo, x.lordo)) return no('L\'IRPEF non può superare il lordo');
-  const v = vivi(D.bustePaga).find((y) => y.id === b.id) || vivi(D.bustePaga).find((y) => y.mese === b.m && y.tipo === b.t), pg = D.impostazioni.paga, da = !pg.tutto && pg.dal > b.m.slice(0, 5) + '01-01' ? pg.dal : b.m.slice(0, 5) + '01-01', conT = b.tI.trim() !== '' && cent(b.tI) > 0;
+  const nuova = bustaDa(b, p, x);
+  const lista = conTotali(metti('bustePaga', nuova)), pagaN = { ...D.impostazioni.paga, scelto: true };
+  cambia({ bustePaga: lista, impostazioni: { ...D.impostazioni, paga: pagaN } }, { bp: { ...b, id: nuova.id, f: 'fatto' }, toast: '' });
+}
+// La busta da salvare, dai numeri del modulo
+function bustaDa(b, p, x) {
+  const C = (n) => Math.round(n * 100), v = vivi(D.bustePaga).find((y) => y.id === b.id) || vivi(D.bustePaga).find((y) => y.mese === b.m && y.tipo === b.t), pg = D.impostazioni.paga, da = !pg.tutto && pg.dal > b.m.slice(0, 5) + '01-01' ? pg.dal : b.m.slice(0, 5) + '01-01', conT = b.tI.trim() !== '' && cent(b.tI) > 0;
   const solo = b.sempre || !p ? x.solo : r2(x.solo + Math.max(0, x.cambio)), meno = b.sempre || !p ? x.meno : r2(x.meno + Math.max(0, -x.cambio));
   const nuova = { ...(v || {}), id: v ? v.id : 'l-' + b.m + '-' + chiaveTesto(b.t), mese: b.m, tipo: b.t, accredito: dataValida(b.acc) ? b.acc : accreditoPer(b.m), lordo: C(x.lordo), contributi: C(x.contr), imponibile: C(x.impo), irpef: C(x.irpef), addizionali: C(x.addiz), netto: C(x.netto), vari: C(solo), meno: C(meno), menoG: x.menoG || 0, feste: x.festeN || 0, festeC: C(x.festeE), arr: b.co.includes('arr') ? Math.abs(cent(b.x.arr)) : 0, pre: b.co.includes('pre') ? Math.abs(cent(b.x.pre)) : 0, rid: C(x.rid), ridA: x.rid ? b.al : 0, ridT: C(x.ridT), s7: C(x.s7), esenti: C(x.s7 + x.ese), bonusM: C(x.bon), cong: C(x.cong), fisse: C(x.fisse), accessorie: C(x.acc), movimento: b.mov || (v ? v.movimento : ''), giorni: Math.max(1, Math.min(365, giorni(da, aggiungi(avanza(b.m + '-01', 1), -1)) + 1 - (pg.tutto ? 0 : pg.nonPag || 0))), ferie: v ? v.ferie : 0, permessi: v ? v.permessi : 0, tfr: v ? v.tfr : 0, premio: v ? v.premio : 0, imponibileAnno: 0, irpefAnno: 0, bonus: 0, cat: !conT };
   if (conT) Object.assign(nuova, { imponibileAnno: cent(b.tI), irpefAnno: cent(b.tR), bonus: cent(b.tB) || C(x.bon) });
-  const lista = conTotali(metti('bustePaga', nuova)), pagaN = { ...D.impostazioni.paga, scelto: true };
-  cambia({ bustePaga: lista, impostazioni: { ...D.impostazioni, paga: pagaN } }, { bp: { ...b, id: nuova.id, f: 'fatto' }, toast: '' });
+  return nuova;
 }
 
 // ---------- viste ----------

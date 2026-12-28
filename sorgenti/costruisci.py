@@ -3,7 +3,7 @@
 import base64, os, re, shutil
 QUI = os.path.dirname(os.path.abspath(__file__)); FUORI = os.path.dirname(QUI)
 r = lambda f: open(os.path.join(QUI, f), encoding='utf-8').read()
-MODULI = ['01-06-moduli', '07-simulatore', '08-lettura', '09-ricorrenze', '09b-piani', '09c-paga', '10-memoria-github', '11-motore', '11b-icone', '12-stato', '12b-quadro', '13-vista', '14-vista2', '15-vista3', '16-importa', '17-stipendio', '18-finanziamenti', '20-paga', '21-entrate', '22-casa', '23-sblocco', '16-porta']
+MODULI = ['01-06-moduli', '07-simulatore', '08-lettura', '09-ricorrenze', '09b-piani', '09c-paga', '10-memoria-github', '11-motore', '11b-icone', '12-stato', '12b-quadro', '13-vista', '14-vista2', '15-vista3', '16-importa', '17-stipendio', '18-finanziamenti', '20-paga', '21-entrate', '22-casa', '23-sblocco', '24-modello', '25-unisci', '16-porta']
 js = '\n'.join(r('moduli/' + m + '.js').strip() + '\n' for m in MODULI)
 js=js.replace('// p: valori già letti come numeri. puro','// MODULO 7: simulatore di investimento\n// p: valori già letti come numeri. puro',1) if 'MODULO 7' not in js else js
 assert '</script' not in js

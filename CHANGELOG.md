@@ -4,11 +4,53 @@ Qui trovi che cosa cambia in ogni versione, che cosa è stato corretto e che cos
 
 | Versione | Data | In breve | Formato dei dati |
 | --- | --- | --- | --- |
+| [1.3.1](#131) | 28 dicembre 2026 | Modello Excel per caricare tutti i dati insieme, impronta e volto rifatti per Windows e iPhone | 2 |
 | [1.3](#13) | 27 dicembre 2026 | Tutto in vista, nomi chiari, busta paga in una domanda, previsione a tre mesi, 730 rifatto | 2 |
 | [1.2.1](#121) | 26 dicembre 2026 | Home spiegata, tipi di entrata, buste paga nuove anche per NoiPA, sblocco con impronta | 2 |
 | [1.2](#12) | 24 dicembre 2026 | Potenza di spesa, finanziamenti, confronto con la banca, tasse | 2 |
 | [1.1](#11) | 23 dicembre 2026 | L'app funziona anche su iPhone, da un indirizzo web | 1 |
 | [1.0](#10) | 23 dicembre 2026 | Prima versione completa, in un solo file | 1 |
+
+## 1.3.1
+
+### Novità
+
+| Dove | Che cosa fa |
+| --- | --- |
+| Carica i tuoi dati | Scarichi dall'app un modello Excel, lo compili e carichi tutto insieme. Sta in **Menu**. Ci arrivi anche dal primo avvio, da "Tutte le buste", da "Carica dalla banca" e da "Salva una copia" |
+| Il modello | 13 fogli: conti, salvadanai, categorie, movimenti, spese fisse, rate e prestiti, rate una per una, date da ricordare, lavoro e mese, buste paga, spese del 730, parole, inizio dei mesi. Ogni colonna è spiegata nel foglio "Leggimi" |
+| Con i tuoi dati dentro | Lo stesso file già pieno: correggi tante cose insieme e lo ricarichi |
+| Fallo compilare a Claude | L'app ti dà il testo da incollare in una chat, insieme al modello e alle tue schermate |
+| Anteprima | Prima di salvare vedi che cosa è nuovo, già presente, diverso o sbagliato, e come cambiano i saldi. Le righe sbagliate restano fuori, con il loro numero in Excel |
+| Unione | I dati si aggiungono. Una casella vuota non cancella niente. Se una cosa è diversa scegli tu: "Tieni i miei" o "Usa il file". Lo stesso file caricato due volte non crea doppioni |
+| Annulla | Finché resti nella pagina togli tutto quello che hai caricato |
+| Impronta o volto | Tre passi: password, registrazione, prova. Si accende solo se la prova riesce. Se no l'app dice perché e che cosa puoi fare |
+| Protezione semplice | Per i dispositivi che ti riconoscono ma non sanno proteggere la chiave dei dati. È meno forte: la scegli tu, sapendolo |
+| Codice per l'aiuto | Una riga con browser, sistema ed errore, senza dati tuoi. Si copia con un tocco |
+
+### Correzioni
+
+| Problema | Adesso |
+| --- | --- |
+| Su Windows e iPhone impronta e volto potevano non accendersi, anche se il dispositivo ne era capace | L'app non si fida più di quello che il browser dichiara: fa una prova vera |
+| Tra il tocco e la richiesta passava il calcolo della password, e alcuni browser la rifiutavano | Ogni richiesta parte subito dal tocco |
+| Lo sblocco si accendeva senza sapere se avrebbe funzionato alla prossima apertura | Si accende solo dopo la prova |
+| Ripetendo la registrazione si creavano più passkey uguali | Ne resta una sola |
+| Nella prima busta un giorno di festa o di assenza valeva un po' troppo: si calcolava sul lordo già cambiato | Si calcola sul lordo di un mese normale |
+
+### Dati
+
+- Il formato resta 2. Non cambia niente nei dati che hai.
+- Un dispositivo ancora alla 1.2, alla 1.2.1 o alla 1.3 continua a sincronizzare e riceve anche i dati caricati con il modello.
+- Impronta o volto già accesi con la versione vecchia continuano a funzionare.
+- Il modello Excel non è cifrato. Quando hai finito, cancellalo.
+
+### Che cosa non fa ancora
+
+- Dal modello non si caricano password, chiave di GitHub, impostazioni degli avvisi e prove di investimento.
+- Togliere una riga dal file non cancella niente nell'app: per eliminare si usa l'app.
+- Impronta e volto: abbiamo provato il comportamento di ogni caso con dispositivi simulati. Su un PC o un iPhone particolare può servire ancora la password.
+- Regole IRPEF del 2027: si aggiungono quando la legge è pubblicata. Fino ad allora l'app usa quelle del 2026 e lo scrive.
 
 ## 1.3
 

@@ -20,13 +20,13 @@ if __name__=='__main__':
       # il PC resta sulla 1.1 e senza internet scrive una spesa
       p.tocca('Home',0,True); h.giu=True; p.scrivi('Importo in euro','11'); p.scrivi('Dove hai speso','scritta con la 1.1'); p.p.keyboard.press('Enter'); p.p.wait_for_timeout(200); p.ev('fila'); p.p.wait_for_timeout(300); h.giu=False
       # il telefono passa alla 1.2
-      prima=t.D(); apri(t,V12); verifica('chiede la password','Scrivi la password' in t.t(),t.t()); n0=h.n; entra(t); dopo=t.D(); verifica('versione nuova',t.ev('VERSIONE')=='1.3' and dopo['formato']==2)
+      prima=t.D(); apri(t,V12); verifica('chiede la password','Scrivi la password' in t.t(),t.t()); n0=h.n; entra(t); dopo=t.D(); verifica('versione nuova',t.ev('VERSIONE')=='1.3.1' and dopo['formato']==2)
       for k,v in prima.items():
           if isinstance(v,list): 
               A={x['id']:x for x in v}; B={x['id']:x for x in dopo[k]}; manca=[i for i in A if i not in B]; cambiati=[i for i in A if i in B and {q:w for q,w in A[i].items() if q!='mod'}!={q:w for q,w in B[i].items() if q!='mod' and q in A[i]}]
               verifica('%s: tutto uguale (%d)'%(k,len(v)),not manca and not cambiati,(manca[:3],[ (A[i],B[i]) for i in cambiati[:2]]))
       verifica('impostazioni uguali',all((dopo['impostazioni'][k]==v if not isinstance(v,dict) else all(dopo['impostazioni'][k].get(a)==b for a,b in v.items())) for k,v in prima['impostazioni'].items() if k!='mod'),[(k,v,dopo['impostazioni'].get(k)) for k,v in prima['impostazioni'].items() if k!='mod' and dopo['impostazioni'].get(k)!=v]); verifica('copia sul dispositivo',bool(t.ev("memoria.leggi('copiavecchia')")))
-      s0=t.ev("(()=>{const C=conti_();return [...C.saldi.values(),...C.salv.values()]})()"); t.p.wait_for_timeout(800); sync(t); verifica('su GitHub: copia vecchia identica','copia-prima-della-1.2.json' in h.altri and {k:v for k,v in json.loads(h.altri['copia-prima-della-1.2.json']).items()}==vecchi,list(h.altri)); verifica('su GitHub: formato nuovo',h.dati()['formato']==2 and h.dati()['app']=='1.3'); verifica('nessun movimento perso',len(h.dati()['movimenti'])>=len(vecchi['movimenti']))
+      s0=t.ev("(()=>{const C=conti_();return [...C.saldi.values(),...C.salv.values()]})()"); t.p.wait_for_timeout(800); sync(t); verifica('su GitHub: copia vecchia identica','copia-prima-della-1.2.json' in h.altri and {k:v for k,v in json.loads(h.altri['copia-prima-della-1.2.json']).items()}==vecchi,list(h.altri)); verifica('su GitHub: formato nuovo',h.dati()['formato']==2 and h.dati()['app']=='1.3.1'); verifica('nessun movimento perso',len(h.dati()['movimenti'])>=len(vecchi['movimenti']))
       t.tocca('Home',0,True); t.foto('m1'); print(t.t()[:420].replace('\n',' | '))
       # il PC con la 1.1 si ferma senza rovinare niente
       n=h.n; p.ev('sincronizza(true)'); p.p.wait_for_timeout(500); verifica('1.1: si ferma e non scrive',p.ev('S.errore')=='vecchia' and h.n==n,p.ev('S')); p.ev("set({screen:'github'})"); p.p.wait_for_timeout(100); verifica('1.1: spiega che cosa fare','più vecchia dei tuoi dati' in p.t(),p.t()[:900])
@@ -42,5 +42,5 @@ if __name__=='__main__':
       f.value.save_as('/tmp/app/vecchia.json'); c=json.load(open('/tmp/app/vecchia.json')); verifica('copia vecchia scaricata',c['formato']==1 and len(c['movimenti'])==len(prima['movimenti']),c.get('formato')); t.foto('m2')
       # una copia della 1.1 si può ancora ricaricare
       t.p.locator('input[type=file]').set_input_files('/tmp/app/vecchia.json'); t.p.wait_for_timeout(400); verifica('copia 1.1 accettata','File valido' in t.t(),t.t()[-500:])
-      t.tocca('Strumenti',0,True); t.tocca("Aggiorna l'app"); t.foto('m3'); verifica('novità scritte','Che cosa cambia nella 1.3' in t.t() and 'Ricopia il file degli avvisi' in t.t(),t.t())
+      t.tocca('Strumenti',0,True); t.tocca("Aggiorna l'app"); t.foto('m3'); verifica('novità scritte','Che cosa cambia nella 1.3.1' in t.t() and 'Ricopia il file degli avvisi' in t.t(),t.t())
       verifica('nessun errore',not t.err and not p.err,(t.err,p.err)); b.close(); print('errori:',verifica.no)

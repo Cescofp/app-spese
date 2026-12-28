@@ -67,12 +67,12 @@ async function blocca() {
   if (!D || !memoria.leggi('cassaforte')) return;
   await fila;
   clearTimeout(pianoSync); D = BASE = G = CHIAVE = null; CONFL = []; S.stato = 'no'; S.prove = null;
-  U = { ...U0(), porta: 'entra', scuro: U.scuro }; ridisegna();
+  BIO.chiave = null; BIO.no = 0; U = { ...U0(), porta: 'entra', scuro: U.scuro }; ridisegna();
 }
 async function cancellaTutto() {
   await fila;
   clearTimeout(pianoSync); D = BASE = G = CHIAVE = null; CONFL = [];
-  ['cassaforte', 'impronta', 'dati', 'base', 'github', 'conflitti', 'attesa', 'copiavecchia'].forEach((k) => memoria.togli(k));
+  ['cassaforte', 'impronta', 'dati', 'base', 'github', 'conflitti', 'attesa', 'copiavecchia', 'passkey'].forEach((k) => memoria.togli(k)); if (window.indexedDB) indexedDB.deleteDatabase('spese-sblocco');
   U = { ...U0(), porta: puoCifrare() ? 'crea' : 'senza', scuro: U.scuro, toast: 'Dati cancellati da questo dispositivo' }; ridisegna();
 }
 
